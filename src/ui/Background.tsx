@@ -131,7 +131,7 @@ export function Background({ theme, intensity = 1, particles = true }: { theme: 
   const rise = id !== 'legendary' && id !== 'beyond';
   const big = Math.max(w, h);
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
       <LinearGradient colors={[theme.bg[0], theme.bg[1], theme.bg[2]]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
       <Blob t={t} color={withAlpha(theme.primary, 0.16)} size={big * 0.9} x={w * 0.15} y={h * 0.18} dx={w * 0.12} dy={h * 0.05} phase={0} />
       <Blob t={t} color={withAlpha(theme.secondary, 0.13)} size={big * 0.8} x={w * 0.9} y={h * 0.78} dx={w * 0.1} dy={h * 0.06} phase={0.5} />
