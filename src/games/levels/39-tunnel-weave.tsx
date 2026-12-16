@@ -1,0 +1,160 @@
+/**
+ * Level 39 — Tunnel Weave. Steer your ship (it follows your finger sideways) through a
+ * winding tunnel that scrolls toward you and slowly narrows. Touch a wall for longer than
+ * the grace time, or lift, and it's over. Every second survived counts.
+ */
+import { useMemo } from 'react';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
+import { defineGame } from '../kit/define';
+import { clamp } from '../kit/geometry';
+import { Mover, StageText } from '../kit/primitives';
+import { STAGE_W, type GameProps } from '../kit/types';
+
+const ACCENT = '#7CF7FF';
+const WALL = '#2A1B4A';
+const SHIP_Y = 1120;
+const SHIP_R = 34;
+const CHUNK = 1400;
+
+function makeTunnel(seed: number, amp: number, w0: number, wMin: number, shrink: number) {
+  const p1 = seed * 0.37;
+  const p2 = seed * 1.13;
+  const center = (w: number) => STAGE_W / 2 + amp * 0.62 * Math.sin(w / 340 + p1) + amp * 0.38 * Math.sin(w / 170 + p2);
+  const width = (w: number) => Math.max(wMin, w0 - w * shrink);
+  return { center, width };
+}
+
+function Chunk({ k, s0, v, start, d }: { k: number; s0: number; v: number; start: number; d: { left: string; right: string } }) {
+  const clock = useClock();
+  const st = useAnimatedStyle(() => {
+    const s = start < 0 ? s0 : s0 + Math.max(0, clock.value - start) * v;
+    return { transform: [{ translateY: SHIP_Y - ((k + 1) * CHUNK - s) }] };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: CHUNK }, st]}>
+      <Svg width={STAGE_W} height={CHUNK + 2}>
+        <Path d={d.left} fill={WALL} stroke={ACCENT} strokeWidth={6} />
+        <Path d={d.right} fill={WALL} stroke="#FF7CF2" strokeWidth={6} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+function TunnelWeave({ api }: GameProps) {
+  const rerender = useRerender();
+  const shipX = useSharedValue(STAGE_W / 2);
+  const v = 0.3 * api.d.speed;
+  const grace = Math.round(110 + 30 * api.d.factor);
+  const tunnel = useMemo(() => makeTunnel(api.rng.range(0, 100), 140 + 120 * api.d.complexity, 470, 230 - 40 * api.d.complexity, 0.012), [api]);
+  const sim = useSim(() => ({ start: -1, finger: -1, x: STAGE_W / 2, offSince: -1, ticks: 0, chunk: 0 }));
+  // world distance under the ship before the run starts: the tunnel mouth sits at the ship
+  const s0 = 0;
+
+  const paths = useMemo(() => {
+    const cache = new Map<number, { left: string; right: string }>();
+    return (k: number) => {
+      const hit = cache.get(k);
+      if (hit) return hit;
+      let left = `M0 0`;
+      let right = `M${STAGE_W} 0`;
+      const pts: [number, number, number][] = [];
+      for (let y = 0; y <= CHUNK; y += 20) {
+        const w = (k + 1) * CHUNK - y;
+        const c = tunnel.center(w);
+        const half = tunnel.width(w) / 2;
+        pts.push([y, c - half, c + half]);
+      }
+      for (const [y, l] of pts) left += ` L${l.toFixed(1)} ${y}`;
+      left += ` L0 ${CHUNK} Z`;
+      for (const [y, , r] of pts) right += ` L${r.toFixed(1)} ${y}`;
+      right += ` L${STAGE_W} ${CHUNK} Z`;
+      const out = { left, right };
+      cache.set(k, out);
+      return out;
+    };
+  }, [tunnel]);
+
+  useTicker((t) => {
+    if (sim.start < 0 || !api.isActive()) return;
+    const s = s0 + Math.max(0, t - sim.start) * v;
+    const c = tunnel.center(s);
+    const half = tunnel.width(s) / 2;
+    const touching = sim.finger < 0 || Math.abs(sim.x - c) > half - SHIP_R;
+    if (!touching) sim.offSince = -1;
+    else if (sim.offSince < 0) sim.offSince = t;
+    else if (t - sim.offSince > grace) {
+      api.fail(sim.finger < 0 ? 'Lifted your finger' : 'Scraped the tunnel wall', { x: sim.x, y: SHIP_Y }, Math.round(t - sim.offSince - grace));
+      return;
+    }
+    const ticks = Math.floor((t - sim.start) / 1000);
+    if (ticks > sim.ticks) {
+      sim.ticks = ticks;
+      api.success(undefined, { x: sim.x, y: SHIP_Y - 140 });
+    }
+    const chunk = Math.floor(s / CHUNK);
+    if (chunk !== sim.chunk) {
+      sim.chunk = chunk;
+      rerender();
+    }
+  });
+
+  usePointer({
+    down: (p) => {
+      sim.finger = p.id;
+      sim.x = clamp(p.x, 40, STAGE_W - 40);
+      shipX.value = sim.x;
+      if (sim.start < 0) {
+        sim.start = p.t + 400;
+        api.callout('Weave!', 'info');
+        api.sfx('cue', 0.7);
+        rerender();
+      }
+    },
+    move: (p) => {
+      if (p.id !== sim.finger) return;
+      sim.x = clamp(p.x, 40, STAGE_W - 40);
+      shipX.value = sim.x;
+    },
+    up: (p) => {
+      if (p.id === sim.finger) sim.finger = -1;
+    },
+  });
+
+  const pos = (): [number, number] => {
+    'worklet';
+    return [shipX.value, SHIP_Y];
+  };
+  const visible = [sim.chunk - 1, sim.chunk, sim.chunk + 1].filter((k) => k >= 0);
+  return (
+    <>
+      {visible.map((k) => (
+        <Chunk key={k} k={k} s0={s0} v={v} start={sim.start} d={paths(k)} />
+      ))}
+      <Mover pos={pos} size={SHIP_R * 3}>
+        <Svg width={SHIP_R * 3} height={SHIP_R * 3} viewBox="0 0 100 100">
+          <Path d="M50 4 L80 80 L50 64 L20 80 Z" fill="#F2FBFF" stroke={ACCENT} strokeWidth={5} strokeLinejoin="round" />
+        </Svg>
+      </Mover>
+      {sim.start < 0 ? (
+        <StageText x={STAGE_W / 2} y={SHIP_Y - 200} size={38} color={ACCENT}>
+          Touch & drag to steer
+        </StageText>
+      ) : null}
+    </>
+  );
+}
+
+export default defineGame({
+  id: 'tunnel-weave',
+  level: 39,
+  title: 'Tunnel Weave',
+  rule: 'Steer through the winding tunnel.',
+  hint: 'Touch to start, then slide left and right — the ship follows your finger. The tunnel curves and narrows. A brief scrape is forgiven.',
+  category: 'track',
+  inputs: ['drag'],
+  rtBase: 280,
+  accent: ACCENT,
+  Component: TunnelWeave,
+});
