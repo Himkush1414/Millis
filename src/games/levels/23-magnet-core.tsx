@@ -1,0 +1,145 @@
+/**
+ * Level 23 — Magnet Core. Orbs are pulled toward the core from every side.
+ * Spiky orbs (✱) must be flicked away with a tap before they reach it.
+ * Smooth orbs (●) are fuel — let them in; tapping one is a mistake.
+ */
+import { View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
+import { defineGame } from '../kit/define';
+import { dist } from '../kit/geometry';
+import { Backdrop, Glyph, Pulse } from '../kit/primitives';
+import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
+
+const ACCENT = '#FFD45E';
+const BAD = '#FF5D73';
+const GOOD = '#7CF7FF';
+const CX = STAGE_W / 2;
+const CY = 720;
+const CORE_R = 90;
+const R = 56;
+
+interface Orb {
+  id: number;
+  from: Point;
+  t0: number;
+  dur: number;
+  spiky: boolean;
+  doneAt?: number;
+}
+
+const posAt = (o: Orb, t: number): Point => {
+  const k = Math.min(1, Math.max(0, (t - o.t0) / o.dur));
+  return { x: o.from.x + (CX - o.from.x) * k, y: o.from.y + (CY - o.from.y) * k };
+};
+
+function OrbView({ o }: { o: Orb }) {
+  const clock = useClock();
+  const fx = o.from.x;
+  const fy = o.from.y;
+  const done = o.doneAt ?? -1;
+  const st = useAnimatedStyle(() => {
+    const t = done >= 0 ? done : clock.value;
+    const k = Math.min(1, Math.max(0, (t - o.t0) / o.dur));
+    const x = fx + (CX - fx) * k;
+    const y = fy + (CY - fy) * k;
+    const fade = done >= 0 ? Math.max(0, 1 - (clock.value - done) / 220) : 1;
+    return { opacity: fade, transform: [{ translateX: x - R }, { translateY: y - R }, { rotate: `${clock.value / 300}rad` }, { scale: done >= 0 ? 1 + (clock.value - done) / 300 : 1 }] };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' }, st]}>
+      {o.spiky ? <Glyph shape="spike" size={R * 2} color={BAD} /> : <Glyph shape="circle" size={R * 1.7} color={GOOD} />}
+    </Animated.View>
+  );
+}
+
+function MagnetCore({ api }: GameProps) {
+  const rerender = useRerender();
+  const clock = useClock();
+  const sim = useSim(() => ({ orbs: [] as Orb[], nextAt: api.firstEventAt, id: 0 }));
+  const smoothRate = 0.3 + 0.2 * api.d.complexity;
+  const travel = api.window(360) + 220;
+
+  useTicker((t) => {
+    for (const o of sim.orbs) {
+      if (o.doneAt !== undefined) continue;
+      if (t >= o.t0 + o.dur + (o.spiky ? EXPIRY_GRACE_MS : 0)) {
+        if (o.spiky) {
+          api.fail('A spiky orb hit the core', { x: CX, y: CY });
+          return;
+        }
+        o.doneAt = t;
+        api.success(undefined, { x: CX, y: CY - 120 });
+        rerender();
+      }
+    }
+    const before = sim.orbs.length;
+    sim.orbs = sim.orbs.filter((o) => o.doneAt === undefined || t - o.doneAt < 400);
+    let changed = before !== sim.orbs.length;
+    if (api.isActive() && t >= sim.nextAt) {
+      const a = api.rng.range(0, Math.PI * 2);
+      const rad = 620;
+      const from = { x: CX + Math.cos(a) * rad * 0.62, y: CY + Math.sin(a) * rad };
+      const spiky = sim.id < 1 || !api.rng.chance(smoothRate);
+      sim.orbs.push({ id: ++sim.id, from, t0: t, dur: travel, spiky });
+      sim.nextAt = t + api.gap(900);
+      api.sfx('cue', 0.4, spiky ? 0.8 : 1.3);
+      changed = true;
+    }
+    if (changed) rerender();
+  });
+
+  usePointer({
+    down: (p) => {
+      let best: Orb | null = null;
+      let bestD = Infinity;
+      for (const o of sim.orbs) {
+        if (o.doneAt !== undefined) continue;
+        const d = dist(p, posAt(o, p.t));
+        if (d < bestD) {
+          bestD = d;
+          best = o;
+        }
+      }
+      if (!best || bestD > R * 1.5) return;
+      const at = posAt(best, p.t);
+      if (!best.spiky) {
+        api.fail('That one was fuel — let smooth orbs in', at);
+        return;
+      }
+      if (p.t > best.t0 + best.dur) {
+        api.fail('Flicked it just after impact', at, Math.round(p.t - best.t0 - best.dur));
+        return;
+      }
+      best.doneAt = p.t;
+      api.success(p.t - best.t0, at);
+      rerender();
+    },
+  });
+
+  return (
+    <>
+      <Backdrop motif="rings" color={ACCENT} />
+      <Pulse x={CX} y={CY} size={CORE_R * 3.2} color={ACCENT} clock={clock} period={1400} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE_R, top: CY - CORE_R, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#2A2004', borderWidth: 8, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
+        <Glyph shape="hex" size={CORE_R * 1.1} color={ACCENT} />
+      </View>
+      {sim.orbs.map((o) => (
+        <OrbView key={o.id} o={o} />
+      ))}
+    </>
+  );
+}
+
+export default defineGame({
+  id: 'magnet-core',
+  level: 23,
+  title: 'Magnet Core',
+  rule: 'Flick away spiky orbs. Let the smooth ones in.',
+  hint: 'Tap spiky orbs before they reach the core. Smooth round orbs are fuel — never tap them.',
+  category: 'go-no-go',
+  inputs: ['tap'],
+  rtBase: 360,
+  accent: ACCENT,
+  Component: MagnetCore,
+});
