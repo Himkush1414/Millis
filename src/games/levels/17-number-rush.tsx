@@ -84,7 +84,9 @@ function NumberRush({ api }: GameProps) {
       if (c.bubbles.every((b) => b.done)) {
         sim.c = null;
         sim.nextAt = p.t + api.gap(700);
-        api.success(p.t - c.t0, hit);
+        // a whole cluster is a sequence, not a single reaction: show its time, don't log it as RT
+        api.callout(`${((p.t - c.t0) / 1000).toFixed(2)} s`, 'good');
+        api.success(undefined, hit);
       } else {
         api.sfx('ok', 0.45, 1 + 0.08 * c.bubbles.filter((b) => b.done).length);
       }
