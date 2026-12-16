@@ -5,8 +5,13 @@
 import type { GameDef } from './kit/types';
 import g01 from './levels/01-first-spark';
 import g02 from './levels/02-mole-mash';
+import g03 from './levels/03-green-light';
+import g04 from './levels/04-dot-trail';
+import g05 from './levels/05-light-chain';
+import g06 from './levels/06-zero-stop';
+import g07 from './levels/07-pulse-sync';
 
-export const GAMES: readonly GameDef[] = [g01, g02].sort((a, b) => a.level - b.level);
+export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07].sort((a, b) => a.level - b.level);
 
 const BY_LEVEL = new Map(GAMES.map((g) => [g.level, g]));
 
