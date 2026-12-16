@@ -4,8 +4,9 @@
  */
 import type { GameDef } from './kit/types';
 import g01 from './levels/01-first-spark';
+import g02 from './levels/02-mole-mash';
 
-export const GAMES: readonly GameDef[] = [g01].sort((a, b) => a.level - b.level);
+export const GAMES: readonly GameDef[] = [g01, g02].sort((a, b) => a.level - b.level);
 
 const BY_LEVEL = new Map(GAMES.map((g) => [g.level, g]));
 
