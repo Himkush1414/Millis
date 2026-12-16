@@ -1,0 +1,99 @@
+/**
+ * The app's single persistent store. Offline only: AsyncStorage holds one JSON document.
+ * Components read with `useSave(selector)`; writes go through `updateSave` and are
+ * debounced to storage (flushed immediately when the app goes to the background).
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
+import { defaultSave, parseSave, SAVE_KEY, type SaveData } from '@/engine/save';
+
+let state: SaveData = defaultSave();
+let loaded = false;
+let writeTimer: ReturnType<typeof setTimeout> | null = null;
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getSave(): SaveData {
+  return state;
+}
+
+export function isSaveLoaded(): boolean {
+  return loaded;
+}
+
+export async function flushSave(): Promise<void> {
+  if (writeTimer) {
+    clearTimeout(writeTimer);
+    writeTimer = null;
+  }
+  try {
+    await AsyncStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Millis: could not write save', e);
+  }
+}
+
+function scheduleWrite() {
+  if (writeTimer) clearTimeout(writeTimer);
+  writeTimer = setTimeout(() => {
+    writeTimer = null;
+    void flushSave();
+  }, 400);
+}
+
+export function updateSave(updater: (s: SaveData) => SaveData): void {
+  const next = updater(state);
+  if (next === state) return;
+  state = next;
+  emit();
+  scheduleWrite();
+}
+
+export async function loadSave(): Promise<SaveData> {
+  if (loaded) return state;
+  try {
+    const json = await AsyncStorage.getItem(SAVE_KEY);
+    state = parseSave(json);
+  } catch (e) {
+    console.warn('Millis: could not read save, starting fresh', e);
+    state = defaultSave();
+  }
+  loaded = true;
+  emit();
+  return state;
+}
+
+/** Wipes local progress (Settings → Reset progress). Settings are kept. */
+export async function resetProgress(): Promise<void> {
+  const settings = state.settings;
+  state = { ...defaultSave(), settings, photoWarningAck: true };
+  emit();
+  await flushSave();
+}
+
+AppState.addEventListener('change', (s) => {
+  if (s !== 'active') void flushSave();
+});
+
+/**
+ * Subscribe to a slice of the save. The selector must return a primitive or an
+ * existing reference from the save (never a freshly built object).
+ */
+export function useSave<T>(selector: (s: SaveData) => T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => selector(state),
+    () => selector(state),
+  );
+}
