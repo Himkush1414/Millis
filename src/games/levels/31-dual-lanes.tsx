@@ -1,0 +1,155 @@
+/**
+ * Level 31 — Dual Lanes. Two ships, two halves, two lanes each. Tap a half to switch that
+ * half's ship to its other lane. Walls fall independently on each side. Both must survive.
+ */
+import { View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
+import { defineGame } from '../kit/define';
+import { Backdrop, Mover } from '../kit/primitives';
+import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
+
+const ACCENT = '#7CF7FF';
+const HOT = '#FF7CF2';
+const LANE_W = STAGE_W / 4;
+const laneX = (l: number) => LANE_W * l + LANE_W / 2;
+const SHIP_Y = 1160;
+const SPAWN_Y = 120;
+const WALL_H = 64;
+const HIT = WALL_H / 2 + 42;
+
+interface Wave {
+  id: number;
+  half: 0 | 1;
+  lane: number; // absolute lane 0..3
+  t0: number;
+  passed: boolean;
+}
+
+function WallView({ w, v }: { w: Wave; v: number }) {
+  const clock = useClock();
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - w.t0) * v }] }));
+  const c = w.half === 0 ? ACCENT : HOT;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: LANE_W * w.lane + 12, top: 0, width: LANE_W - 24, height: WALL_H, borderRadius: 12, borderWidth: 4, borderColor: c, backgroundColor: 'rgba(10,10,30,0.9)', overflow: 'hidden' }, st]}>
+      <Svg width={LANE_W} height={WALL_H}>
+        {Array.from({ length: 6 }, (_, k) => (
+          <Path key={k} d={`M${k * 40 - 20} ${WALL_H} L${k * 40 + 10} 0 L${k * 40 + 28} 0 L${k * 40 - 2} ${WALL_H} Z`} fill={c} opacity={0.5} />
+        ))}
+      </Svg>
+    </Animated.View>
+  );
+}
+
+function ShipArt({ color }: { color: string }) {
+  return (
+    <Svg width={110} height={110} viewBox="0 0 100 100">
+      <Path d="M50 6 L78 70 L62 64 L50 90 L38 64 L22 70 Z" fill="#F2FBFF" stroke={color} strokeWidth={5} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function DualLanes({ api }: GameProps) {
+  const rerender = useRerender();
+  const fall = api.window(470) + 380;
+  const v = (SHIP_Y - SPAWN_Y) / fall;
+  const sim = useSim(() => ({
+    waves: [] as Wave[],
+    next: [api.firstEventAt, api.firstEventAt + 500] as number[],
+    id: 0,
+    lane: [0, 3] as number[],
+    from: [0, 3] as number[],
+    moveT: [-1000, -1000] as number[],
+  }));
+
+  const yOf = (w: Wave, t: number) => SPAWN_Y + (t - w.t0) * v;
+
+  useTicker((t) => {
+    for (const w of sim.waves) {
+      if (w.passed) continue;
+      const y = yOf(w, t);
+      const depth = y - (SHIP_Y - HIT);
+      if (depth > 0 && y < SHIP_Y + HIT && sim.lane[w.half] === w.lane && depth / v > EXPIRY_GRACE_MS) {
+        api.fail(w.half === 0 ? 'Left ship hit a wall' : 'Right ship hit a wall', { x: laneX(w.lane), y: SHIP_Y });
+        return;
+      }
+      if (y >= SHIP_Y + HIT) {
+        w.passed = true;
+        api.success(undefined, { x: laneX(sim.lane[w.half] as number), y: SHIP_Y - 120 });
+      }
+    }
+    const before = sim.waves.length;
+    sim.waves = sim.waves.filter((w) => yOf(w, t) < 1500);
+    let changed = before !== sim.waves.length;
+    if (api.isActive()) {
+      for (const h of [0, 1] as const) {
+        if (t < (sim.next[h] as number)) continue;
+        const lane = h * 2 + api.rng.int(0, 1);
+        sim.waves.push({ id: ++sim.id, half: h, lane, t0: t, passed: false });
+        // each half has its own rhythm; spacing always leaves time for a switch
+        sim.next[h] = t + Math.max(fall * 0.42, api.gap(1500));
+        changed = true;
+      }
+    }
+    if (changed) rerender();
+  });
+
+  usePointer({
+    down: (p) => {
+      const h = p.x < STAGE_W / 2 ? 0 : 1;
+      const cur = sim.lane[h] as number;
+      const to = cur === h * 2 ? h * 2 + 1 : h * 2;
+      const blocking = sim.waves.find((w) => !w.passed && w.lane === to && Math.abs(yOf(w, p.t) - SHIP_Y) < HIT);
+      sim.from[h] = cur;
+      sim.lane[h] = to;
+      sim.moveT[h] = p.t;
+      if (blocking) {
+        api.fail('Switched straight into a wall', { x: laneX(to), y: SHIP_Y });
+        return;
+      }
+      api.sfx('cue', 0.3, h === 0 ? 1.4 : 1.6);
+      rerender();
+    },
+  });
+
+  const mk = (h: 0 | 1) => {
+    const from = laneX(sim.from[h] as number);
+    const to = laneX(sim.lane[h] as number);
+    const mt = sim.moveT[h] as number;
+    return (t: number): [number, number] => {
+      'worklet';
+      const k = Math.min(1, Math.max(0, (t - mt) / 80));
+      return [from + (to - from) * k, SHIP_Y];
+    };
+  };
+
+  return (
+    <>
+      <Backdrop motif="lanes" color={ACCENT} lanes={4} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 3, top: 0, width: 6, height: 1400, backgroundColor: 'rgba(255,255,255,0.35)' }} />
+      {sim.waves.map((w) => (
+        <WallView key={w.id} w={w} v={v} />
+      ))}
+      <Mover pos={mk(0)} size={120}>
+        <ShipArt color={ACCENT} />
+      </Mover>
+      <Mover pos={mk(1)} size={120}>
+        <ShipArt color={HOT} />
+      </Mover>
+    </>
+  );
+}
+
+export default defineGame({
+  id: 'dual-lanes',
+  level: 31,
+  title: 'Dual Lanes',
+  rule: 'Two ships, two halves — tap a half to switch its ship.',
+  hint: 'Left half steers the left ship, right half the right ship. Each tap swaps that ship to its other lane. Keep both alive.',
+  category: 'multi-touch',
+  inputs: ['multi-touch', 'tap'],
+  rtBase: 470,
+  accent: ACCENT,
+  Component: DualLanes,
+});
