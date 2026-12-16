@@ -17,8 +17,13 @@ import g11 from './levels/11-lane-dodge';
 import g12 from './levels/12-odd-one-out';
 import g13 from './levels/13-sound-snap';
 import g14 from './levels/14-mirror-tap';
+import g15 from './levels/15-laser-gate';
+import g16 from './levels/16-peripheral-ping';
+import g17 from './levels/17-number-rush';
+import g18 from './levels/18-ghost-tracking';
+import g19 from './levels/19-lights-out';
 
-export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13, g14].sort((a, b) => a.level - b.level);
+export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19].sort((a, b) => a.level - b.level);
 
 const BY_LEVEL = new Map(GAMES.map((g) => [g.level, g]));
 
