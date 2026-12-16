@@ -58,13 +58,12 @@ export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07, g08
 
 const BY_LEVEL = new Map(GAMES.map((g) => [g.level, g]));
 
-/** The game for a level. Falls back to the closest lower implemented level. */
+/** The game for a level (clamped to 1–50). Every level has exactly one game. */
 export function gameForLevel(level: number): GameDef {
-  for (let l = level; l >= 1; l--) {
-    const g = BY_LEVEL.get(l);
-    if (g) return g;
-  }
-  return GAMES[0] as GameDef;
+  const l = Math.max(1, Math.min(GAMES.length, Math.round(level) || 1));
+  const g = BY_LEVEL.get(l);
+  if (!g) throw new Error(`No game registered for level ${l}`);
+  return g;
 }
 
 export function gameById(id: string): GameDef | undefined {

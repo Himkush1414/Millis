@@ -1,0 +1,45 @@
+import { MAX_LEVEL } from '@/engine/difficulty';
+import { SOUNDS } from '@/audio/manifest';
+import { GAMES, gameById, gameForLevel } from '../registry';
+
+describe('game registry', () => {
+  it('has exactly one game for every level 1–50', () => {
+    expect(GAMES).toHaveLength(MAX_LEVEL);
+    GAMES.forEach((g, i) => expect(g.level).toBe(i + 1));
+    for (let l = 1; l <= MAX_LEVEL; l++) expect(gameForLevel(l).level).toBe(l);
+  });
+
+  it('uses unique ids and titles', () => {
+    expect(new Set(GAMES.map((g) => g.id)).size).toBe(MAX_LEVEL);
+    expect(new Set(GAMES.map((g) => g.title)).size).toBe(MAX_LEVEL);
+  });
+
+  it('gives every game its own cue/ok/miss sounds and only real extra sounds', () => {
+    for (const g of GAMES) {
+      for (const kind of ['cue', 'ok', 'miss']) expect(SOUNDS).toHaveProperty(`g_${g.id}_${kind}`);
+      for (const extra of g.extraSounds ?? []) expect(SOUNDS).toHaveProperty(extra);
+    }
+  });
+
+  it('has player-facing text for every game', () => {
+    for (const g of GAMES) {
+      expect(g.title.length).toBeGreaterThan(2);
+      expect(g.rule.length).toBeGreaterThan(8);
+      expect(g.hint.length).toBeGreaterThan(20);
+      expect(g.rtBase).toBeGreaterThan(100);
+      expect(g.inputs.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('flags the audio games so muted players are warned', () => {
+    expect(gameForLevel(13).needsSound).toBe(true);
+    expect(gameForLevel(48).needsSound).toBe(true);
+  });
+
+  it('clamps out-of-range levels and finds games by id', () => {
+    expect(gameForLevel(0).level).toBe(1);
+    expect(gameForLevel(99).level).toBe(50);
+    expect(gameById('first-spark')?.level).toBe(1);
+    expect(gameById('final-pulse')?.level).toBe(50);
+  });
+});
