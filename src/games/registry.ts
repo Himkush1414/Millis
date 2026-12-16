@@ -43,8 +43,13 @@ import g37 from './levels/37-liar-lights';
 import g38 from './levels/38-bounce-keeper';
 import g39 from './levels/39-tunnel-weave';
 import g40 from './levels/40-star-compass';
+import g41 from './levels/41-code-burst';
+import g42 from './levels/42-change-spot';
+import g43 from './levels/43-meteor-shield';
+import g44 from './levels/44-beat-lanes';
+import g45 from './levels/45-split-focus';
 
-export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, g23, g24, g25, g26, g27, g28, g29, g30, g31, g32, g33, g34, g35, g36, g37, g38, g39, g40].sort((a, b) => a.level - b.level);
+export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, g23, g24, g25, g26, g27, g28, g29, g30, g31, g32, g33, g34, g35, g36, g37, g38, g39, g40, g41, g42, g43, g44, g45].sort((a, b) => a.level - b.level);
 
 const BY_LEVEL = new Map(GAMES.map((g) => [g.level, g]));
 
