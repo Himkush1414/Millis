@@ -1,0 +1,156 @@
+/**
+ * Level 11 — Lane Dodge. Three lanes, walls falling. Tap a lane to jump your ship into it.
+ * Every wall that passes counts. Hit one and it's over. Walls are striped and the gap is
+ * always reachable — every wave leaves at least one lane open.
+ */
+import { View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
+import { defineGame } from '../kit/define';
+import { Backdrop, Mover } from '../kit/primitives';
+import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
+
+const ACCENT = '#FF8A3D';
+const LANES = 3;
+const LANE_W = STAGE_W / LANES;
+const laneX = (i: number) => LANE_W * i + LANE_W / 2;
+const SHIP_Y = 1160;
+const SPAWN_Y = 120;
+const WALL_H = 70;
+const HIT = WALL_H / 2 + 46;
+
+interface Wave {
+  id: number;
+  t0: number;
+  blocked: number[];
+  passed: boolean;
+  needMove: boolean;
+}
+
+function WaveView({ w, v }: { w: Wave; v: number }) {
+  const clock = useClock();
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - w.t0) * v }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: WALL_H }, st]}>
+      {w.blocked.map((l) => (
+        <View key={l} style={{ position: 'absolute', left: LANE_W * l + 14, width: LANE_W - 28, height: WALL_H, borderRadius: 14, backgroundColor: '#3A1408', borderWidth: 4, borderColor: ACCENT, overflow: 'hidden' }}>
+          <Svg width={LANE_W} height={WALL_H}>
+            {Array.from({ length: 8 }, (_, k) => (
+              <Path key={k} d={`M${k * 40 - 20} ${WALL_H} L${k * 40 + 20} 0 L${k * 40 + 40} 0 L${k * 40} ${WALL_H} Z`} fill={ACCENT} opacity={0.55} />
+            ))}
+          </Svg>
+        </View>
+      ))}
+    </Animated.View>
+  );
+}
+
+function Ship() {
+  return (
+    <Svg width={130} height={130} viewBox="0 0 100 100">
+      <Path d="M50 6 L78 70 L62 64 L50 90 L38 64 L22 70 Z" fill="#E8F7FF" stroke="#5EF2FF" strokeWidth={4} strokeLinejoin="round" />
+      <Path d="M50 30 L58 52 H42 Z" fill="#5EF2FF" />
+    </Svg>
+  );
+}
+
+function LaneDodge({ api }: GameProps) {
+  const rerender = useRerender();
+  const fall = api.window(420) + 250;
+  const v = (SHIP_Y - SPAWN_Y) / fall;
+  const sim = useSim(() => ({ waves: [] as Wave[], nextAt: api.firstEventAt, id: 0, lane: 1, from: 1, moveT: -1000, spawned: 0 }));
+  const doubleRate = 0.2 + 0.6 * api.d.complexity;
+
+  const yOf = (w: Wave, t: number) => SPAWN_Y + (t - w.t0) * v;
+
+  useTicker((t) => {
+    for (const w of sim.waves) {
+      const y = yOf(w, t);
+      const depth = y - (SHIP_Y - HIT);
+      if (!w.passed && depth > 0 && y < SHIP_Y + HIT && w.blocked.includes(sim.lane) && depth / v > EXPIRY_GRACE_MS) {
+        api.fail('Hit a wall', { x: laneX(sim.lane), y: SHIP_Y });
+        return;
+      }
+      if (!w.passed && y >= SHIP_Y + HIT) {
+        w.passed = true;
+        api.success(undefined, { x: laneX(sim.lane), y: SHIP_Y - 120 });
+      }
+    }
+    const before = sim.waves.length;
+    sim.waves = sim.waves.filter((w) => yOf(w, t) < 1500);
+    let changed = before !== sim.waves.length;
+    if (api.isActive() && t >= sim.nextAt && sim.spawned < api.target + 3) {
+      const two = sim.spawned > 1 && api.rng.chance(doubleRate);
+      const open = api.rng.int(0, LANES - 1);
+      const blocked = two ? [0, 1, 2].filter((l) => l !== open) : [api.rng.pick([0, 1, 2].filter((l) => l !== open))];
+      sim.waves.push({ id: ++sim.id, t0: t, blocked, passed: false, needMove: blocked.includes(sim.lane) });
+      sim.spawned++;
+      sim.nextAt = t + Math.max(fall * 0.45, api.gap(1100));
+      api.sfx('cue', 0.5, two ? 0.8 : 1);
+      changed = true;
+    }
+    if (changed) rerender();
+  });
+
+  usePointer({
+    down: (p) => {
+      const lane = Math.max(0, Math.min(LANES - 1, Math.floor(p.x / LANE_W)));
+      if (lane === sim.lane) return;
+      // moving sideways into a wall that is already level with the ship
+      const blocking = sim.waves.find((w) => {
+        const y = yOf(w, p.t);
+        return !w.passed && Math.abs(y - SHIP_Y) < HIT && w.blocked.includes(lane);
+      });
+      sim.from = sim.lane;
+      sim.lane = lane;
+      sim.moveT = p.t;
+      if (blocking) {
+        api.fail('Steered into a wall', { x: laneX(lane), y: SHIP_Y });
+        return;
+      }
+      // reaction time: from the wave that forced this move
+      const forcing = sim.waves.find((w) => !w.passed && w.needMove && w.blocked.includes(sim.from));
+      if (forcing) {
+        forcing.needMove = false;
+        api.haptic('tap');
+      }
+      api.sfx('cue', 0.3, 1.6);
+      rerender();
+    },
+  });
+
+  const from = laneX(sim.from);
+  const to = laneX(sim.lane);
+  const mt = sim.moveT;
+  const shipPos = (t: number): [number, number] => {
+    'worklet';
+    const k = Math.min(1, Math.max(0, (t - mt) / 80));
+    return [from + (to - from) * k, SHIP_Y];
+  };
+
+  return (
+    <>
+      <Backdrop motif="lanes" color={ACCENT} lanes={LANES} />
+      {sim.waves.map((w) => (
+        <WaveView key={w.id} w={w} v={v} />
+      ))}
+      <Mover pos={shipPos} size={140}>
+        <Ship />
+      </Mover>
+    </>
+  );
+}
+
+export default defineGame({
+  id: 'lane-dodge',
+  level: 11,
+  title: 'Lane Dodge',
+  rule: 'Tap a lane to dodge the falling walls.',
+  hint: 'Your ship jumps to whichever lane you tap. Every wave leaves at least one lane open — find it.',
+  category: 'dodge',
+  inputs: ['tap'],
+  rtBase: 420,
+  accent: ACCENT,
+  Component: LaneDodge,
+});
