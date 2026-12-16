@@ -32,7 +32,7 @@ function FirstSpark({ api }: GameProps) {
       api.sfx('cue', 0.7);
       rerender();
     } else if (s && t > s.t0 + s.win + EXPIRY_GRACE_MS) {
-      api.fail('A spark faded away', s, Math.round(t - s.t0 - s.win));
+      api.fail('A spark faded away', s);
     }
   });
 
@@ -48,7 +48,8 @@ function FirstSpark({ api }: GameProps) {
         sim.nextAt = p.t + api.gap(650);
         api.success(p.t - s.t0, s);
         rerender();
-      } else {
+      } else if (s) {
+        // Only a miss while a spark is showing counts; idle taps are harmless on level 1.
         api.fail('Tapped empty space', p);
       }
     },

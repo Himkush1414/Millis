@@ -272,3 +272,19 @@ export const Backdrop = memo(function Backdrop({ motif, color, lanes = 3 }: { mo
     </View>
   );
 });
+
+// ─────────────────────────────── Movers ───────────────────────────────
+
+/**
+ * A sprite whose position is a worklet function of game time. The same function is
+ * called on the JS thread for hit-testing, so what you see is exactly what is judged.
+ */
+export function Mover({ pos, size, children, rotate }: { pos: (t: number) => [number, number]; size: number; children: ReactNode; rotate?: (t: number) => number }) {
+  const clock = useClock();
+  const anim = useAnimatedStyle(() => {
+    const [x, y] = pos(clock.value);
+    const r = rotate ? rotate(clock.value) : 0;
+    return { transform: [{ translateX: x - size / 2 }, { translateY: y - size / 2 }, { rotate: `${r}rad` }] };
+  });
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: size, height: size, alignItems: 'center', justifyContent: 'center' }, anim]}>{children}</Animated.View>;
+}

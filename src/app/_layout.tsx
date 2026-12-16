@@ -43,7 +43,7 @@ export default function RootLayout() {
     <SafeAreaProvider style={{ backgroundColor: palette.ink }}>
       <StatusBar style="light" />
       <AudioSync />
-      <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: palette.ink } }} />
+      <Stack screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade', contentStyle: { backgroundColor: palette.ink } }} />
     </SafeAreaProvider>
   );
 }
