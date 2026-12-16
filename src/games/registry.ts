@@ -27,8 +27,14 @@ import g21 from './levels/21-echo-rhythm';
 import g22 from './levels/22-wire-defuse';
 import g23 from './levels/23-magnet-core';
 import g24 from './levels/24-shape-shift';
+import g25 from './levels/25-safe-zone';
+import g26 from './levels/26-orb-catcher';
+import g27 from './levels/27-arrow-clash';
+import g28 from './levels/28-pattern-flash';
+import g29 from './levels/29-gap-hop';
+import g30 from './levels/30-limit-break';
 
-export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, g23, g24].sort((a, b) => a.level - b.level);
+export const GAMES: readonly GameDef[] = [g01, g02, g03, g04, g05, g06, g07, g08, g09, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19, g20, g21, g22, g23, g24, g25, g26, g27, g28, g29, g30].sort((a, b) => a.level - b.level);
 
 const BY_LEVEL = new Map(GAMES.map((g) => [g.level, g]));
 
