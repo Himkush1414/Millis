@@ -188,7 +188,7 @@ function OneHumanLimit({ api }: GameProps) {
   return (
     <>
       <Backdrop motif="stars" color={color} />
-      <StageText x={CX} y={210} size={34} color={color}>
+      <StageText x={CX} y={1250} size={34} color={color}>
         {sim.phase >= 0 ? `PHASE ${sim.phase + 1}/5 · ${(PHASES[sim.phase] as { name: string }).name}` : 'ONE HUMAN LIMIT'}
       </StageText>
       {tr?.kind === 'spark' ? (

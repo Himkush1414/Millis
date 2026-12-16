@@ -88,8 +88,9 @@ export default function Play() {
 
   const toast = useCallback((t: Omit<ToastItem, 'id'>) => {
     const id = toastId.current++;
-    setToasts((l) => [...l, { ...t, id }]);
-    later(2600, () => setToasts((l) => l.filter((x) => x.id !== id)));
+    // at most two toasts at once so the stage stays readable
+    setToasts((l) => [...l.slice(-1), { ...t, id }]);
+    later(2300, () => setToasts((l) => l.filter((x) => x.id !== id)));
   }, [later]);
 
   const say = useCallback((situation: Situation, lvl: number, vars?: Record<string, string | number | undefined>, prefer?: keyof typeof CAST): Talk => {
@@ -114,12 +115,14 @@ export default function Play() {
       });
     }
     if (ev.newCheckpoint && lvl > 1) later(900, () => toast({ icon: 'flag', text: `Checkpoint unlocked · Level ${lvl}`, color: tierThemes[t.id].primary }));
-    ev.newCast.forEach((id, i) =>
-      later(1300 + i * 600, () => {
+    if (ev.newCast.length) {
+      const first = ev.newCast[0] as CastId;
+      later(1300, () => {
         Audio.play('unlock_character');
-        toast({ icon: 'sparkle', text: `New friend · ${CAST[id].name}`, color: CAST[id].colors.glow });
-      }),
-    );
+        const names = ev.newCast.map((id) => CAST[id].name).join(', ');
+        toast({ icon: 'sparkle', text: ev.newCast.length > 1 ? `New friends · ${names}` : `New friend · ${names}`, color: CAST[first].colors.glow });
+      });
+    }
     setStep(mode);
     if (mode === 'flash') {
       Audio.play('beast_flash');
