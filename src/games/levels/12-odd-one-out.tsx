@@ -24,7 +24,7 @@ const PAIRS: { a: Shape; b: Shape; ra?: number; rb?: number }[] = [
   { a: 'arrow', b: 'arrow', ra: 90, rb: 270 },
   { a: 'moon', b: 'moon', ra: 0, rb: 30 },
   { a: 'drop', b: 'drop', ra: 0, rb: 25 },
-  { a: 'bolt', b: 'bolt', ra: 0, rb: 180 },
+  { a: 'bolt', b: 'bolt', ra: 0, rb: 90 }, // a bolt turned 180° looks almost identical
 ];
 
 interface Round {
