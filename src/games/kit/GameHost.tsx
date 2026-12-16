@@ -186,7 +186,7 @@ function GameHostImpl(props: GameHostProps) {
 
   return (
     <GameRuntimeContext.Provider value={runtime}>
-      <View style={{ width: boxW, height: boxH }}>
+      <View style={{ width: boxW, height: boxH, overflow: 'hidden' }}>
         <Animated.View style={[StyleSheet.absoluteFill, shakeStyle]} pointerEvents="none">
           <View
             style={{
