@@ -6,7 +6,7 @@
  *  - feedback FX (bursts, ms pop-ups, miss markers, shake).
  */
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { Audio, type SoundName } from '@/audio';
 import { haptic } from '@/audio/haptics';
@@ -178,6 +178,20 @@ function GameHostImpl(props: GameHostProps) {
     },
     [gameTimeAt],
   );
+
+  // Dev-only test hook (web): lets automated browser checks drive level flow without
+  // hand-playing every game. Compiled out of production bundles via __DEV__.
+  useEffect(() => {
+    if (!__DEV__ || Platform.OS !== 'web') return;
+    const g = globalThis as { __millis?: { win: () => void; lose: () => void } };
+    g.__millis = {
+      win: () => runtime.api.success(200, { x: STAGE_W / 2, y: STAGE_H / 2 }),
+      lose: () => runtime.api.fail('Debug fail', { x: STAGE_W / 2, y: STAGE_H / 2 }),
+    };
+    return () => {
+      delete g.__millis;
+    };
+  }, [runtime]);
 
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
   const Game = def.Component;

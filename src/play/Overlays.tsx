@@ -23,7 +23,7 @@ export const CATEGORY_ICON: Record<string, IconName> = {
 
 export function Scrim({ children, strong }: { children: ReactNode; strong?: boolean }) {
   return (
-    <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, styles.scrim, strong && { backgroundColor: 'rgba(5,6,12,0.86)' }]}>
+    <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, styles.scrim, strong && { backgroundColor: 'rgba(5,6,12,0.93)' }]}>
       {children}
     </Animated.View>
   );
