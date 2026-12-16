@@ -1,0 +1,56 @@
+# ── Secrets ────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+!debug.keystore
+credentials.json
+google-services.json
+.askpass*
+
+# ── Dependencies ───────────────────────────────────────────
+node_modules/
+.pnp.*
+.yarn/*
+
+# ── Expo / React Native ────────────────────────────────────
+.expo/
+.expo-shared/
+dist/
+web-build/
+expo-env.d.ts
+/android
+/ios
+*.apk
+*.aab
+*.ipa
+.metro-health-check*
+
+# ── Build / test output ────────────────────────────────────
+build/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# ── Logs ───────────────────────────────────────────────────
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# ── OS / editor junk ───────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*:Zone.Identifier
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
