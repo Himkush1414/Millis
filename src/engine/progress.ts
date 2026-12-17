@@ -28,6 +28,14 @@ export function retryLevelFor(failedLevel: number): number {
   return Math.floor(failedLevel / CHECKPOINT_STEP) * CHECKPOINT_STEP;
 }
 
+/**
+ * Header shown after clearing `level`. Only real checkpoints (5, 10, 15, …) are
+ * called checkpoints; other milestones such as 14 and 19 are not.
+ */
+export function clearLabel(level: number): string {
+  return level > 1 && isCheckpoint(level) ? `Checkpoint · Level ${level} cleared` : `Level ${level} cleared`;
+}
+
 /** A key is awarded the first time each fifth level is reached. */
 export function isKeyLevel(level: number): boolean {
   return level % CHECKPOINT_STEP === 0 && level >= CHECKPOINT_STEP && level <= MAX_LEVEL;

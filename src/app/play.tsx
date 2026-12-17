@@ -355,7 +355,7 @@ export default function Play() {
             line={talk.text}
             expression={talk.expression}
             major={milestoneAfter(level) === 'major'}
-            checkpoint={isCheckpoint(level + 1)}
+            checkpoint={isCheckpoint(level)}
             reduceMotion={settings.reduceMotion}
             onDone={() => goNext(level)}
           />
