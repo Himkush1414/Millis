@@ -17,6 +17,7 @@ import { Glass } from '@/ui/Glass';
 import { Icon } from '@/ui/Icon';
 import { Screen } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
+import { plural } from '@/engine/plural';
 
 export default function Shop() {
   const keys = useSave((s) => s.progress.keys);
@@ -61,7 +62,7 @@ export default function Shop() {
             <AppText variant="monoBig" color={palette.gold}>{keys}</AppText>
           </View>
           <AppText variant="caption" color={palette.textDim}>
-            {thanks ? `+${thanks} keys! Thank you!` : 'Earn one free key the first time you reach each fifth level.'}
+            {thanks ? `+${plural(thanks, 'key')}! Thank you!` : 'Earn one free key the first time you reach each fifth level.'}
           </AppText>
         </View>
       </Glass>

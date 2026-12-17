@@ -19,6 +19,7 @@ import { Icon } from '@/ui/Icon';
 import { LogoMark } from '@/ui/Logo';
 import { AppText } from '@/ui/Text';
 import { CATEGORY_ICON, LightSweep, Pop, Scrim } from './Overlays';
+import { plural } from '@/engine/plural';
 
 // ───────────────────────────── confetti ─────────────────────────────
 
@@ -370,7 +371,7 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
         {step >= 4 ? (
           <Animated.View entering={FadeInUp} style={{ alignItems: 'center', gap: 12 }}>
             <AppText variant="body" color={palette.textDim} align="center" style={{ maxWidth: 400 }}>
-              {stats.reactions.toLocaleString()} {stats.reactions === 1 ? 'reaction' : 'reactions'}. {stats.runs} {stats.runs === 1 ? 'run' : 'runs'}.{stats.bestMs !== null ? ` A best of ${Math.round(stats.bestMs)} ms.` : ''} Every cast member was cheering for you. Thank you for playing Millis.
+              {plural(stats.reactions, 'reaction')}. {plural(stats.runs, 'run')}.{stats.bestMs !== null ? ` A best of ${Math.round(stats.bestMs)} ms.` : ''} Every cast member was cheering for you. Thank you for playing Millis.
             </AppText>
             <Button label="Take a bow" icon="star" variant="gold" size="lg" onPress={onDone} />
           </Animated.View>
