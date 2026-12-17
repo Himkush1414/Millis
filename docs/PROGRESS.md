@@ -13,15 +13,17 @@ Living status of the Millis build. Updated as work lands.
 - Procedural audio: `scripts/generate-audio.mjs` → 240 WAVs (UI, stingers, 50×3 game sounds, voices, 5 music loops + legendary layer); pooled native engine, Web Audio engine on web.
 - Cast: 10 original SVG characters with 6 expressions, blinking/idle motion, dialogue director, typewriter speech bubbles with blip voices.
 - Screens: animated splash, photosensitivity warning, menu, play (intro, countdown, HUD, breather, Beast flash + cameo, tier stingers, milestones, fail/revive, pause, Beyond Human + Ultimate cinematics), level map, cast, stats, settings, mock shop, dev-only debug menu.
-- Mini-games: levels 1–35 implemented, each in its own file under `src/games/levels/`.
-- Verified in headless Chromium (web export): splash → warning → menu → play, every implemented level renders and runs without console errors; fail/revive panel shows.
-
-## In progress
-
-- Mini-games 36–50.
+- Mini-games: all 50 levels implemented, each in its own file under `src/games/levels/`; a test asserts one unique game per level with sounds and text, and the registry lookup is strict.
+- Polish: toasts capped at two (simultaneous cast unlocks merged), level transitions, breathers, Beast flash, cameo and level-30/50 endings checked through a dev-only web test hook.
+- Final polish (branch `polish/final-fixes`):
+  - The game stage, HUD and rule chip fade out under every full-screen moment (breather, milestone, tier stinger, fail panel, level-30/50 cinematics), so no game text shows through.
+  - Counts are pluralized everywhere through `plural()` (`1 run`, `2 runs`, `1 level`, `+1 key`).
+  - Only real checkpoints (5, 10, 15 … 50) are called checkpoints. After level 14 the breather now says "Level 14 cleared" and "Up next · Level 15 · Checkpoint". Level 19 shows "Milestone", level 25 shows "Checkpoint cleared", and cast lines that mention a checkpoint are only picked on checkpoint levels.
+  - Expo SDK 58 patch updates applied (expo-doctor 20/20).
+- Verified: `tsc --noEmit`, lint, Jest (10 suites, 74 tests), `npx expo export -p web`, `npx expo-doctor` 20/20. The production bundle contains no token, no `GITHUB_ACCESS_TOKEN` name and no `__millis` test hook. Headless Chromium screenshots of levels 4, 14, 19, 25, 30, 50 and a fail panel show clean backdrops and correct labels.
+- README.md: setup, checks, APK build.
 
 ## Next
 
-- Test asserting every level 1–50 has a unique game; remove the registry fallback.
-- Full `npx expo export -p web`, `npx expo-doctor`, lint/typecheck/test pass.
-- README, CREDITS, DECISIONS.
+- Play a full run on a real Android phone (Expo Go), then build the APK with `eas build -p android --profile preview`.
+- CREDITS, DECISIONS.
