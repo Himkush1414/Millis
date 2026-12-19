@@ -4,7 +4,8 @@
  * Starts when you touch the zone.
  */
 import { useMemo } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY } from '../kit/geometry';

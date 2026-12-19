@@ -4,7 +4,8 @@
  */
 import { memo, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, { type SharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Defs, G, Line, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { fonts, palette, withAlpha } from '@/theme/tokens';
 import { useClock } from './context';

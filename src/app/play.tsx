@@ -5,10 +5,12 @@
  *   intro|countdown|flash → play → clear → [cinematic] → [breather | milestone] → [stinger] → next level
  *   play → fail → (revive → countdown → play) | try again | menu
  */
-import { useKeepAwake } from 'expo-keep-awake';
+import { useKeepScreenOn } from '@/hooks/useKeepScreenOn';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
@@ -37,6 +39,9 @@ type Step =
   | 'intro' | 'countdown' | 'flash' | 'play' | 'clear' | 'breather' | 'milestone' | 'stinger'
   | 'cinematic30' | 'cinematic50' | 'fail' | 'reviveCount';
 
+/** Full-screen moments: the game layer is hidden under these so its text never shows through. */
+const COVERING_STEPS: ReadonlySet<Step> = new Set<Step>(['breather', 'milestone', 'stinger', 'cinematic30', 'cinematic50', 'fail']);
+
 interface Talk {
   speaker: keyof typeof CAST;
   text: string;
@@ -46,7 +51,7 @@ interface Talk {
 const targetOf = (level: number) => targetFor(level, gameForLevel(level).targetScale ?? 1);
 
 export default function Play() {
-  useKeepAwake();
+  useKeepScreenOn();
   const params = useLocalSearchParams<{ start?: string }>();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -283,36 +288,40 @@ export default function Play() {
   const bestMs = run.levelRts.length ? Math.min(...run.levelRts) : null;
   const needsSoundWarning = !!def.needsSound && Audio.isMuted() && !settings.visualSoundCues;
   const nextDef = gameForLevel(Math.min(50, level + 1));
+  const covered = COVERING_STEPS.has(step);
+  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? 160 : 220 }) }));
 
   return (
     <TierThemeContext.Provider value={theme}>
       <View style={styles.root}>
         <Background theme={theme} intensity={0.55} />
 
-        <View style={{ position: 'absolute', left: layout.stageX, top: layout.stageY, width: layout.fit.width, height: layout.fit.height }}>
-          <View style={[StyleSheet.absoluteFill, styles.stageFrame, { borderColor: 'rgba(255,255,255,0.07)' }]} />
-          <GameHost
-            key={`${level}-${seed}-${run.mountKey}`}
-            def={def}
-            level={level}
-            seed={seed}
-            target={run.target}
-            progressStart={run.progress}
-            running={running}
-            revived={justRevived}
-            scale={layout.fit.scale}
-            reduceMotion={settings.reduceMotion}
-            reduceFlashing={settings.reduceFlashing}
-            visualSoundCues={settings.visualSoundCues}
-            onSuccess={handleSuccess}
-            onFail={handleFail}
-          />
-        </View>
+        <Animated.View pointerEvents={covered ? 'none' : 'box-none'} style={[StyleSheet.absoluteFill, gameLayerStyle]}>
+          <View style={{ position: 'absolute', left: layout.stageX, top: layout.stageY, width: layout.fit.width, height: layout.fit.height }}>
+            <View style={[StyleSheet.absoluteFill, styles.stageFrame, { borderColor: 'rgba(255,255,255,0.07)' }]} />
+            <GameHost
+              key={`${level}-${seed}-${run.mountKey}`}
+              def={def}
+              level={level}
+              seed={seed}
+              target={run.target}
+              progressStart={run.progress}
+              running={running}
+              revived={justRevived}
+              scale={layout.fit.scale}
+              reduceMotion={settings.reduceMotion}
+              reduceFlashing={settings.reduceFlashing}
+              visualSoundCues={settings.visualSoundCues}
+              onSuccess={handleSuccess}
+              onFail={handleFail}
+            />
+          </View>
 
-        <View style={[styles.hudWrap, { left: insets.left, right: insets.right }]}>
-          <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} onPause={pause} height={layout.hudTop} top={insets.top} />
-        </View>
-        <RuleChip text={def.rule} theme={theme} bottom={insets.bottom + 6} />
+          <View style={[styles.hudWrap, { left: insets.left, right: insets.right }]}>
+            <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} onPause={pause} height={layout.hudTop} top={insets.top} />
+          </View>
+          <RuleChip text={def.rule} theme={theme} bottom={insets.bottom + 6} />
+        </Animated.View>
 
         {step === 'intro' ? (
           <IntroCard level={level} def={def} tier={tier} theme={theme} needsSoundWarning={needsSoundWarning} onReady={() => setStep('countdown')} />
@@ -355,7 +364,7 @@ export default function Play() {
             line={talk.text}
             expression={talk.expression}
             major={milestoneAfter(level) === 'major'}
-            checkpoint={isCheckpoint(level + 1)}
+            checkpoint={isCheckpoint(level)}
             reduceMotion={settings.reduceMotion}
             onDone={() => goNext(level)}
           />

@@ -5,6 +5,7 @@
 import { useRef } from 'react';
 import { StyleSheet, View, type GestureResponderEvent, type NativeTouchEvent } from 'react-native';
 import { now } from '@/engine/timing';
+import { touchTime } from './touchTime';
 
 export interface RawPointer {
   id: number;
@@ -32,7 +33,7 @@ export function InputSurface({ scale, onDown, onMove, onUp }: InputSurfaceProps)
     id: Number(t.identifier ?? 0),
     x: t.locationX / scale,
     y: t.locationY / scale,
-    perf: now(),
+    perf: touchTime(t.timestamp, now()),
   });
 
   const start = (e: GestureResponderEvent) =>

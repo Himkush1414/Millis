@@ -4,7 +4,8 @@
  */
 import { useEffect, useImperativeHandle, useState, type Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { fonts, palette } from '@/theme/tokens';
 import { STAGE_W, type Point } from './types';
 

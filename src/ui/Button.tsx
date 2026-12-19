@@ -2,7 +2,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useSharedValue, withSpring } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio, type SoundName } from '@/audio';
 import { haptic } from '@/audio/haptics';
 import { fonts, motion, palette, radius, TOUCH_MIN, withAlpha } from '@/theme/tokens';

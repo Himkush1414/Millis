@@ -1,6 +1,7 @@
 /** In-game HUD: level + tier, game title, progress meter, pause; and the bottom rule chip. */
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { withSpring } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import type { TierInfo } from '@/engine/tiers';
 import type { GameDef } from '@/games/kit/types';
 import { palette, radius, withAlpha, type TierTheme } from '@/theme/tokens';
@@ -11,7 +12,7 @@ export function Hud({ level, tier, theme, def, progress, target, onPause, height
   level: number; tier: TierInfo; theme: TierTheme; def: GameDef; progress: number; target: number; onPause: () => void; height: number; top: number;
 }) {
   const k = Math.min(1, progress / Math.max(1, target));
-  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withSpring(Math.max(0.001, k), { damping: 16, stiffness: 160 }) }] }), [k]);
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withSpring(Math.max(0.001, k), { damping: 16, stiffness: 160 }) }] }));
   return (
     <View style={[styles.hud, { height, paddingTop: top }]}>
       <IconButton icon="pause" label="Pause" onPress={onPause} size={42} />

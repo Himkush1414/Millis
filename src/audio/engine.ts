@@ -10,17 +10,45 @@ import type { AudioBackend, MusicTrack } from './types';
 
 const POOL_SIZE: Partial<Record<SoundName, number>> = { ui_tap: 3, countdown_tick: 2, breather_tick: 2 };
 const DEFAULT_POOL = 2;
+/**
+ * Native players hold real decoder resources. A full run visits up to 50 games with about
+ * six players each, so pools are evicted least-recently-used beyond this many players.
+ */
+const MAX_PLAYERS = 40;
 
-const pools = new Map<SoundName, { players: AudioPlayer[]; next: number }>();
+interface Pool { players: AudioPlayer[]; next: number; rates: number[] }
+const pools = new Map<SoundName, Pool>(); // insertion order = least recently used first
+let playerCount = 0;
 
-function poolFor(name: SoundName) {
-  let pool = pools.get(name);
-  if (!pool) {
-    const size = name.startsWith('voice_') ? 1 : POOL_SIZE[name] ?? DEFAULT_POOL;
-    const players = Array.from({ length: size }, () => createAudioPlayer(SOUNDS[name], { updateInterval: 1000 }));
-    pool = { players, next: 0 };
-    pools.set(name, pool);
+function evictIfNeeded(keep: SoundName) {
+  for (const [name, pool] of pools) {
+    if (playerCount <= MAX_PLAYERS) return;
+    if (name === keep || name.startsWith('ui_') || pool.players.some((p) => p.playing)) continue;
+    for (const p of pool.players) {
+      try {
+        p.remove();
+      } catch {
+        /* already released */
+      }
+    }
+    playerCount -= pool.players.length;
+    pools.delete(name);
   }
+}
+
+function poolFor(name: SoundName): Pool {
+  let pool = pools.get(name);
+  if (pool) {
+    pools.delete(name); // move to the most recently used end
+    pools.set(name, pool);
+    return pool;
+  }
+  const size = name.startsWith('voice_') ? 1 : POOL_SIZE[name] ?? DEFAULT_POOL;
+  const players = Array.from({ length: size }, () => createAudioPlayer(SOUNDS[name], { updateInterval: 1000 }));
+  pool = { players, next: 0, rates: players.map(() => 1) };
+  pools.set(name, pool);
+  playerCount += size;
+  evictIfNeeded(name);
   return pool;
 }
 
@@ -76,10 +104,16 @@ export const backend: AudioBackend = {
     if (volume <= 0) return;
     try {
       const pool = poolFor(name);
-      const p = pool.players[pool.next % pool.players.length] as AudioPlayer;
+      const i = pool.next % pool.players.length;
+      const p = pool.players[i] as AudioPlayer;
       pool.next++;
       p.volume = volume;
-      if (rate && rate !== 1) p.setPlaybackRate(rate);
+      // Pooled players keep their last rate, so reset it when this play wants another one.
+      const want = rate && rate > 0 ? rate : 1;
+      if (pool.rates[i] !== want) {
+        p.setPlaybackRate(want);
+        pool.rates[i] = want;
+      }
       if (p.currentTime > 0 || p.playing) void p.seekTo(0);
       p.play();
     } catch (e) {
