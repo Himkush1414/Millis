@@ -4,7 +4,8 @@
  * A gate that only twitches is a fake-out: stay shielded.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';

@@ -2,7 +2,8 @@
  * Level 42 — Change Spot (change detection). Study the field. It blinks out for an instant,
  * and when it returns ONE shape has changed — swapped or turned. Tap it.
  */
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
