@@ -22,8 +22,13 @@ Living status of the Millis build. Updated as work lands.
   - Expo SDK 58 patch updates applied (expo-doctor 20/20).
 - Verified: `tsc --noEmit`, lint, Jest (10 suites, 74 tests), `npx expo export -p web`, `npx expo-doctor` 20/20. The production bundle contains no token, no `GITHUB_ACCESS_TOKEN` name and no `__millis` test hook. Headless Chromium screenshots of levels 4, 14, 19, 25, 30, 50 and a fail panel show clean backdrops and correct labels.
 - README.md: setup, checks, APK build.
+- `docs/DECISIONS.md` (why the main choices were made, including how to replace the mock shop with real Play Billing) and `docs/CREDITS.md` (original assets, OFL fonts, libraries).
+- Pull request: https://github.com/Himkush1414/Millis/pull/1 (`polish/final-fixes` → `main`, open, not merged).
 
-## Next
+## Next (needs a person and a phone)
 
-- Play a full run on a real Android phone (Expo Go), then build the APK with `eas build -p android --profile preview`.
-- CREDITS, DECISIONS.
+- Play a full run on a real Android phone in Expo Go. Not yet done: everything above was checked on web and in tests only.
+- Build the APK with `eas build -p android --profile preview` and install it.
+- Review and merge PR #1.
+- Rotate the GitHub token that was shared during development, then update `.env`.
+- Later: real Google Play Billing in place of the mock shop (see `docs/DECISIONS.md` §8).
