@@ -24,7 +24,16 @@
 import { isSharedValue, useAnimatedStyle as reanimatedUseAnimatedStyle } from 'react-native-reanimated';
 import { strictWorkletCaptures } from '@/dev/flags';
 
-type WorkletLike = { __closure?: unknown[] | Record<string, unknown> };
+type WorkletLike = { __closure?: unknown[] | Record<string, unknown>; __initData?: { location?: unknown } };
+
+/**
+ * Library worklets (withTiming, withSpring…) capture Reanimated's own module state, which
+ * native maps to UI-thread copies instead of freezing. Only the app's worklets are checked.
+ */
+function isAppWorklet(fn: WorkletLike): boolean {
+  const loc = fn.__initData?.location;
+  return typeof loc === 'string' && !loc.includes('node_modules');
+}
 
 const locked = new WeakSet<object>();
 
@@ -75,8 +84,8 @@ function lockDeep(value: unknown): void {
   if (isSharedValue(value)) return; // mutable by design, through .value
   locked.add(obj);
   if (typeof value === 'function') {
-    // A worklet function carries its own captures; lock those, not the function.
-    freezeCaptures(value as WorkletLike);
+    // An app worklet function carries its own captures; lock those, not the function.
+    if (isAppWorklet(value as WorkletLike)) freezeCaptures(value as WorkletLike);
     return;
   }
   if (Object.isFrozen(obj)) return;

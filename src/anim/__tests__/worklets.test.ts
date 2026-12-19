@@ -4,7 +4,7 @@ import { freezeCaptures } from '../worklets';
 /** Builds a fake worklet the way the worklets Babel plugin does: captures in `__closure`. */
 function worklet(...captures: unknown[]) {
   const fn = () => undefined;
-  return Object.assign(fn, { __closure: captures });
+  return Object.assign(fn, { __closure: captures, __initData: { location: '/app/src/games/levels/x.tsx' } });
 }
 
 describe('freezeCaptures (native capture semantics on every platform)', () => {
@@ -53,6 +53,17 @@ describe('freezeCaptures (native capture semantics on every platform)', () => {
     const pos = worklet(path);
     freezeCaptures(worklet(pos));
     expect(Object.isFrozen(path)).toBe(true);
+  });
+
+  it("leaves library worklets' internal state alone (withTiming's IN_STYLE_UPDATER)", () => {
+    const internal = { current: false };
+    const withTiming = Object.assign(() => undefined, {
+      __closure: [internal],
+      __initData: { location: '/app/node_modules/react-native-reanimated/src/animation/timing.ts' },
+    });
+    freezeCaptures(worklet(withTiming));
+    internal.current = true;
+    expect(internal.current).toBe(true);
   });
 
   it('ignores primitives and leaves uncaptured objects alone', () => {
