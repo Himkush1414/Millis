@@ -93,6 +93,5 @@ export function freezeCaptures(worklet: WorkletLike): void {
 
 export function useAnimatedStyle<S extends object>(updater: () => S) {
   if (__DEV__ && strictWorkletCaptures()) freezeCaptures(updater as WorkletLike);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return reanimatedUseAnimatedStyle(updater as any);
 }
