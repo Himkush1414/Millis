@@ -50,6 +50,25 @@ level 50).
 Still to do: test on a real Android phone (see "Next" below). Merge order: #1, then #2,
 then #3.
 
+## Polish 2 (branch `ui/polish-2`, PR #4: https://github.com/Himkush1414/Millis/pull/4)
+
+Work in priority order. Resume from the first unchecked item.
+
+- [x] Research (`docs/RESEARCH-POLISH.md`), before screenshots and critique (`docs/screens/`).
+- [x] P1 kit:
+  - pooled hit feedback, grades, streak with rising pitch;
+  - field-only mistake flash and a short shake;
+  - 120 ms target spawn;
+  - per-game tinted field and distinct accents.
+- [ ] P1 sound: louder, layered, normalised procedural audio; a distinct signature per game.
+- [ ] P1 per-game rework of the weakest 15 games (from the screenshot audit).
+- [ ] P2 characters:
+  - layered SVG with eyes, brows and mouths, staging, and a glance toward the last tap;
+  - PNG override from `assets/characters/<id>/<expression>.png`;
+  - caption redesign.
+- [ ] P3 UI: depth buttons, path-style level map, icon set, splash and logo.
+- [ ] P4 perfect-play bots for the 17 silent games; check that reaction windows are humanly achievable.
+
 ## Next (needs a person and a phone)
 
 - Play a full run on a real Android phone in Expo Go. Not yet done: everything above was checked on web and in tests only.
