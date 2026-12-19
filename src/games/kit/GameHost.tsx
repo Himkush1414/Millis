@@ -15,9 +15,9 @@ import { getDifficulty, windowFor } from '@/engine/difficulty';
 import { createRng } from '@/engine/rng';
 import { now as perfNow } from '@/engine/timing';
 import { tierFor } from '@/engine/tiers';
-import { tierThemes } from '@/theme/tokens';
+import { palette, tierThemes } from '@/theme/tokens';
 import { GameRuntimeContext } from './context';
-import { FxLayer, type FxHandle } from './Fx';
+import { FxLayer, gradeFor, type FxHandle, type SparkStyle } from './Fx';
 import { InputSurface, type RawPointer } from './InputSurface';
 import { STAGE_H, STAGE_W, type GameApi, type GameDef, type GameRuntime, type Point, type Pointer, type PointerHandlers } from './types';
 
@@ -38,6 +38,24 @@ export interface GameHostProps {
   onSuccess(rt: number | undefined, at?: Point): void;
   onFail(reason: string, lateByMs?: number, at?: Point): void;
 }
+
+/**
+ * The run's streak of successes. It lives across levels (a level clear keeps it) and resets
+ * on any mistake. Sound pitch and intensity climb with it.
+ */
+let runStreak = 0;
+export function resetStreak() {
+  runStreak = 0;
+}
+export function currentStreak() {
+  return runStreak;
+}
+
+/** Spark shape per kind of game, so effects match the mechanic. */
+const SPARK_STYLE: Partial<Record<GameDef['category'], SparkStyle>> = {
+  track: 'dot', dodge: 'dot', rhythm: 'dot', audio: 'dot',
+  memory: 'shard', search: 'shard', choice: 'shard', estimate: 'shard', 'fake-out': 'shard',
+};
 
 function GameHostImpl(props: GameHostProps) {
   const { def, level, seed, target, scale, running } = props;
@@ -86,22 +104,29 @@ function GameHostImpl(props: GameHostProps) {
         if (!live.current) return;
         progress.current += 1;
         if (progress.current >= target) live.current = false;
-        if (at) fx.current?.burst(at, theme.primary, def.accent, rt);
-        Audio.play(soundName('ok'));
-        haptic('success');
+        runStreak += 1;
+        const n = runStreak;
+        const grade = typeof rt === 'number' && rt > 0 ? gradeFor(rt, windowFor(def.rtBase, level)) : undefined;
+        if (at) fx.current?.burst(at, def.accent, grade === 'Blazing' || grade === 'Perfect' ? palette.white : theme.primary, rt, grade);
+        // Pitch climbs a semitone-ish step per hit up to +40%; louder as the streak grows.
+        const rate = 1 + Math.min(n - 1, 16) * 0.025;
+        const gain = 0.8 + 0.2 * Math.min(1, n / 10);
+        Audio.play(soundName('ok'), gain, rate);
+        if (grade === 'Blazing') Audio.play('new_best', 0.25);
+        haptic(n % 10 === 0 ? 'heavy' : 'success');
         propsRef.current.onSuccess(rt, at);
       },
       fail: (reason, at, lateByMs) => {
         if (!live.current) return;
         live.current = false;
+        runStreak = 0;
         if (at) fx.current?.miss(at);
+        fx.current?.flash();
         Audio.play(soundName('miss'));
         haptic('fail');
         if (!propsRef.current.reduceMotion) {
-          shake.value = withSequence(
-            withTiming(-14, { duration: 45 }), withTiming(12, { duration: 60 }),
-            withTiming(-8, { duration: 60 }), withTiming(5, { duration: 60 }), withTiming(0, { duration: 70 }),
-          );
+          // One short shake of the play field only: 180 ms, at most 6 px.
+          shake.value = withSequence(withTiming(-6, { duration: 40 }), withTiming(5, { duration: 45 }), withTiming(-3, { duration: 45 }), withTiming(0, { duration: 50 }));
         }
         propsRef.current.onFail(reason, lateByMs, at);
       },
@@ -215,7 +240,7 @@ function GameHostImpl(props: GameHostProps) {
             }}
           >
             <Game api={runtime.api} />
-            <FxLayer ref={fx} reduceMotion={props.reduceMotion} />
+            <FxLayer ref={fx} reduceMotion={props.reduceMotion} reduceFlashing={props.reduceFlashing} sparkStyle={SPARK_STYLE[def.category] ?? 'spark'} accent={def.accent} />
           </View>
         </Animated.View>
         <InputSurface

@@ -10,7 +10,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#C9B8FF';
+const ACCENT = '#E08CFF';
 const MID = STAGE_H / 2;
 
 interface Tone {

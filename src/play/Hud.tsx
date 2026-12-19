@@ -8,12 +8,12 @@ import { easeOut } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import type { TierInfo } from '@/engine/tiers';
 import type { GameDef } from '@/games/kit/types';
-import { fonts, palette, type TierTheme } from '@/theme/tokens';
+import { fonts, palette, withAlpha, type TierTheme } from '@/theme/tokens';
 import { IconButton } from '@/ui/Button';
 import { AppText } from '@/ui/Text';
 
-export function Hud({ level, theme, def, progress, target, onPause, height, top }: {
-  level: number; tier: TierInfo; theme: TierTheme; def: GameDef; progress: number; target: number; onPause: () => void; height: number; top: number;
+export function Hud({ level, theme, def, progress, target, streak = 0, onPause, height, top }: {
+  level: number; tier: TierInfo; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number; top: number;
 }) {
   const k = Math.min(1, progress / Math.max(1, target));
   const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: 200, easing: easeOut }) }] }));
@@ -30,6 +30,7 @@ export function Hud({ level, theme, def, progress, target, onPause, height, top 
             {def.rule}
           </AppText>
         </View>
+        <StreakChip n={streak} color={theme.primary} />
         <View accessible accessibilityLabel={`Progress ${progress} of ${target}`}>
           <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18 }}>
             {progress}
@@ -44,7 +45,30 @@ export function Hud({ level, theme, def, progress, target, onPause, height, top 
   );
 }
 
+/**
+ * The run streak. It appears at 3, fills toward each next 5, and warms from the tier colour
+ * to white-hot as it grows. It counts across levels and resets on a mistake.
+ */
+function StreakChip({ n, color }: { n: number; color: string }) {
+  const k = n > 0 && n % 5 === 0 ? 1 : (n % 5) / 5;
+  const show = n >= 3;
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: 160, easing: easeOut }) }] }));
+  const vis = useAnimatedStyle(() => ({ opacity: withTiming(show ? 1 : 0, { duration: 180, easing: easeOut }) }));
+  const hot = n >= 20 ? palette.white : n >= 10 ? '#FFE37A' : color;
+  return (
+    <Animated.View style={[styles.streak, { borderColor: withAlpha(hot, 0.45) }, vis]} accessible={show} accessibilityLabel={`Streak ${n}`}>
+      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 14, lineHeight: 16 }} color={hot}>×{n}</AppText>
+      <View style={styles.streakTrack}>
+        <Animated.View style={[styles.streakFill, { backgroundColor: hot }, fill]} />
+      </View>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  streak: { marginRight: 12, paddingHorizontal: 8, paddingTop: 4, paddingBottom: 5, borderRadius: 8, borderWidth: 1, alignItems: 'center', gap: 3, minWidth: 44 },
+  streakTrack: { width: 30, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
+  streakFill: { width: 30, height: 3, transformOrigin: 'left' },
   hud: { paddingHorizontal: 16, justifyContent: 'center', gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center' },
   track: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },

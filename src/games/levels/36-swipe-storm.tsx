@@ -8,7 +8,7 @@ import { swipeDirection } from '../kit/geometry';
 import { ApproachRing, Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#3DF5B5';
 const HOLLOW = '#FF7CF2';
 const CX = STAGE_W / 2;
 const CY = 680;

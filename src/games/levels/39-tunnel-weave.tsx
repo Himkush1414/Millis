@@ -13,7 +13,7 @@ import { clamp } from '../kit/geometry';
 import { Mover, StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#FF8F70';
 const WALL = '#2A1B4A';
 const SHIP_Y = 1120;
 const SHIP_R = 34;

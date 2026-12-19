@@ -36,6 +36,8 @@ type Node = ReactTestRenderer['root'];
 function candidates(root: Node): { x: number; y: number }[] {
   const out: { x: number; y: number }[] = [];
   for (const n of root.findAll((x) => typeof x.type === 'string', { deep: true })) {
+    // Feedback rings are drawn on top of targets; they are not things to tap.
+    if ((n.props as { testID?: string }).testID === 'fx') continue;
     const raw = (n.props as { style?: unknown }).style;
     const st = (Array.isArray(raw) ? Object.assign({}, ...raw.flat(3).filter(Boolean)) : raw ?? {}) as Record<string, unknown>;
     const { left, top, width, height } = st;

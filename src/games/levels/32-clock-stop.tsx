@@ -11,7 +11,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#A0FFDA';
 const MARK = '#FF7CF2';
 const CX = STAGE_W / 2;
 const CY = 720;
