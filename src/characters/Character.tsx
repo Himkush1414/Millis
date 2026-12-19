@@ -5,7 +5,8 @@
  */
 import { memo, useEffect, useId, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { CastId } from '@/engine/progress';
 import type { TierId } from '@/engine/tiers';

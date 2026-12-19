@@ -18,6 +18,19 @@ module.exports = defineConfig([
       'react-hooks/immutability': 'off',
       'react-hooks/purity': 'off',
       'react-hooks/set-state-in-effect': 'off',
+      // Worklet hooks go through src/anim/worklets.ts: no dependency arrays (ignored on
+      // native) and, in dev, captured objects are deep-frozen like native does.
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'react-native-reanimated',
+          importNames: ['useAnimatedStyle', 'useDerivedValue', 'useAnimatedProps', 'useAnimatedReaction'],
+          message: "Import worklet hooks from '@/anim/worklets' (see the comment at the top of that file).",
+        }],
+      }],
     },
+  },
+  {
+    files: ['src/anim/worklets.ts'],
+    rules: { 'no-restricted-imports': 'off' },
   },
 ]);

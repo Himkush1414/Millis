@@ -1,6 +1,6 @@
 /*
- * Jest setup. Unit tests exercise pure logic and game metadata, never rendering, so native
- * animation/audio modules are replaced with light stubs that load under Node.
+ * Jest setup. Native animation/audio modules are replaced with light stubs that load under
+ * Node. The game smoke test renders every mini-game through these stubs.
  */
 
 /** A value that can be called, chained or read from forever: FadeIn.duration(300).delay(10)… */
@@ -30,8 +30,14 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: Animated,
     ...Animated,
-    useSharedValue: (v) => ({ value: v }),
-    useAnimatedStyle: () => ({}),
+    // Marked like real shared values so src/anim/worklets.ts can tell them apart.
+    useSharedValue: (v) => ({ value: v, _isReanimatedSharedValue: true }),
+    isSharedValue: (v) => !!v && v._isReanimatedSharedValue === true,
+    // Run the worklet once, as Reanimated does on mount, so it reads its captures.
+    useAnimatedStyle: (f) => {
+      f();
+      return {};
+    },
     useAnimatedProps: () => ({}),
     useDerivedValue: (f) => ({ value: f() }),
     withTiming: (v) => v,

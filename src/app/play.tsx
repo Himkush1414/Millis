@@ -9,7 +9,8 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, { withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
@@ -288,7 +289,7 @@ export default function Play() {
   const needsSoundWarning = !!def.needsSound && Audio.isMuted() && !settings.visualSoundCues;
   const nextDef = gameForLevel(Math.min(50, level + 1));
   const covered = COVERING_STEPS.has(step);
-  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? 160 : 220 }) }), [covered]);
+  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? 160 : 220 }) }));
 
   return (
     <TierThemeContext.Provider value={theme}>
