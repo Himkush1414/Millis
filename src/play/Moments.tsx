@@ -1,13 +1,20 @@
-/** The emotional beats: breather, tier stingers, milestones, fail, and the two finales. */
+/**
+ * The in-run moments: breather, tier stinger, milestone, fail, and the two endings.
+ * One rule for all of them: the player's numbers first, one clear action, nothing that
+ * moves without a reason. Only milestones and the endings celebrate (confetti, one gentle
+ * overshoot); everything else uses the standard UI entrance.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, FadeInUp, useSharedValue, withDelay, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { Appear, easeOut, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
-import { CAST, type Expression } from '@/characters/cast';
+import { CAST, CAST_ORDER, type Expression } from '@/characters/cast';
 import { Character } from '@/characters/Character';
 import { SpeechBubble } from '@/characters/SpeechBubble';
+import { plural } from '@/engine/plural';
 import { clearLabel, isCheckpoint, type CastId } from '@/engine/progress';
 import { createRng } from '@/engine/rng';
 import { BREATHER_SECONDS, type TierInfo } from '@/engine/tiers';
@@ -19,28 +26,28 @@ import { Glass } from '@/ui/Glass';
 import { Icon } from '@/ui/Icon';
 import { LogoMark } from '@/ui/Logo';
 import { AppText } from '@/ui/Text';
-import { CATEGORY_ICON, LightSweep, Pop, Scrim } from './Overlays';
-import { plural } from '@/engine/plural';
+import { Celebrate, Scrim } from './Overlays';
 
-// ───────────────────────────── confetti ─────────────────────────────
+// ───────────────────────────── confetti (celebrations only) ─────────────────────────────
 
 function ConfettiPiece({ x, delay, color, w, h, drift, spin, dur }: { x: number; delay: number; color: string; w: number; h: number; drift: number; spin: number; dur: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withDelay(delay, withRepeat(withTiming(1, { duration: dur, easing: Easing.linear }), -1, false));
+    // One fall, then gone. Never loops.
+    p.value = withDelay(delay, withTiming(1, { duration: dur, easing: Easing.in(Easing.quad) }));
   }, [p, delay, dur]);
   const style = useAnimatedStyle(() => ({
-    opacity: p.value < 0.9 ? 1 : (1 - p.value) * 10,
-    transform: [{ translateX: x + Math.sin(p.value * 6 + drift) * 30 }, { translateY: -40 + p.value * (h + 80) }, { rotate: `${p.value * spin}deg` }, { scaleX: Math.cos(p.value * 9 + drift) }],
+    opacity: p.value === 0 ? 0 : p.value < 0.85 ? 1 : (1 - p.value) / 0.15,
+    transform: [{ translateX: x + Math.sin(p.value * 5 + drift) * 24 }, { translateY: -30 + p.value * (h + 60) }, { rotate: `${p.value * spin}deg` }],
   }));
-  return <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: w * 1.6, borderRadius: 2, backgroundColor: color }, style]} />;
+  return <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: w * 1.8, borderRadius: 1.5, backgroundColor: color }, style]} />;
 }
 
-export function Confetti({ colors, count = 36, reduceMotion }: { colors: string[]; count?: number; reduceMotion: boolean }) {
+export function Confetti({ colors, count = 28, reduceMotion }: { colors: string[]; count?: number; reduceMotion: boolean }) {
   const { width, height } = useWindowDimensions();
   const pieces = useMemo(() => {
     const r = createRng(count * 31);
-    return Array.from({ length: count }, (_, i) => ({ x: r.range(0, width), delay: r.range(0, 1600), color: colors[i % colors.length] as string, w: r.range(6, 11), drift: r.range(0, 6), spin: r.range(360, 1080) * r.sign(), dur: r.range(2600, 4200) }));
+    return Array.from({ length: count }, (_, i) => ({ x: r.range(0, width), delay: r.range(0, 900), color: colors[i % colors.length] as string, w: r.range(5, 9), drift: r.range(0, 6), spin: r.range(180, 540) * r.sign(), dur: r.range(2200, 3400) }));
   }, [colors, count, width]);
   if (reduceMotion) return null;
   return (
@@ -48,6 +55,33 @@ export function Confetti({ colors, count = 36, reduceMotion }: { colors: string[
       {pieces.map((p, i) => (
         <ConfettiPiece key={i} {...p} h={height} />
       ))}
+    </View>
+  );
+}
+
+// ───────────────────────────── shared pieces ─────────────────────────────
+
+/** A big number with its unit and a small caps label: the player's result. */
+function Stat({ label, value, unit, color = palette.text, align = 'center' }: { label: string; value: string; unit?: string; color?: string; align?: 'center' | 'flex-start' }) {
+  return (
+    <View style={{ alignItems: align, gap: 2 }}>
+      <AppText variant="label" color={palette.textMute}>{label}</AppText>
+      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 40, lineHeight: 46 }} color={color}>
+        {value}
+        {unit ? <AppText variant="mono" color={palette.textDim}> {unit}</AppText> : null}
+      </AppText>
+    </View>
+  );
+}
+
+/** A character with their line beside them. */
+function Says({ speaker, line, expression, size }: { speaker: CastId; line: string; expression: Expression; size: number }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Character id={speaker} expression={expression} size={size} />
+      <View style={{ flex: 1 }}>
+        <SpeechBubble speaker={speaker} text={line} />
+      </View>
     </View>
   );
 }
@@ -77,58 +111,51 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
   }, []);
   const cmp = avgMs !== null ? compareRt(avgMs) : null;
   const beastNext = nextTier.id !== tier.id && nextTier.id === 'beast';
-  const charSize = Math.min(milestone ? 190 : 150, width * 0.4);
+  const charSize = Math.min(104, width * 0.24);
 
   return (
     <Scrim strong>
-      {milestone ? <Confetti colors={[theme.primary, theme.secondary, theme.tertiary, '#FFFFFF']} reduceMotion={reduceMotion} /> : null}
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }} style={{ width: '100%' }}>
-        <View style={{ width: '100%', maxWidth: 520, gap: 14 }}>
-          <Animated.View entering={FadeInDown.duration(400)} style={{ alignItems: 'center' }}>
-            <AppText variant="label" color={theme.primary}>{clearLabel(cleared)}</AppText>
+      {milestone ? <Confetti colors={[theme.primary, theme.secondary, '#FFFFFF']} reduceMotion={reduceMotion} /> : null}
+      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }}>
+        <View style={styles.col}>
+          <Appear style={{ alignItems: 'center', gap: 4 }}>
+            <AppText variant="title" color={theme.primary} align="center">{clearLabel(cleared)}</AppText>
             {avgMs !== null ? (
-              <AppText variant="monoBig" style={{ marginTop: 4 }}>
-                {Math.round(avgMs)}<AppText variant="mono" color={palette.textDim}> ms avg</AppText>
-              </AppText>
+              <>
+                <AppText style={{ fontFamily: fonts.monoBold, fontSize: 48, lineHeight: 56, marginTop: 6 }}>
+                  {Math.round(avgMs)}
+                  <AppText variant="mono" color={palette.textDim}> ms</AppText>
+                </AppText>
+                <AppText variant="small" color={palette.textDim} align="center">
+                  Average reaction{showComparison && cmp ? ` · ${cmp.label.toLowerCase()}` : ''}
+                </AppText>
+              </>
             ) : null}
-            {showComparison && cmp ? (
-              <AppText variant="caption" color={palette.textDim} align="center">
-                <AppText variant="caption" color={theme.primary}>{cmp.label}.</AppText> {cmp.detail} <AppText variant="caption" color={palette.textMute}>(approximate)</AppText>
-              </AppText>
-            ) : null}
-            {bestMs !== null ? <AppText variant="caption" color={palette.textMute} style={{ marginTop: 2 }}>fastest this level · {Math.round(bestMs)} ms</AppText> : null}
-          </Animated.View>
+          </Appear>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Animated.View entering={ZoomIn.springify().damping(11)}>
-              <Character id={speaker} expression={expression} size={charSize} tier={tier.id} />
-            </Animated.View>
-            <View style={{ flex: 1 }}>
-              <SpeechBubble speaker={speaker} text={line} />
-            </View>
-          </View>
+          <Appear delay={MOTION.stagger * 2}>
+            <Says speaker={speaker} line={line} expression={expression} size={charSize} />
+          </Appear>
 
-          <Animated.View entering={FadeInUp.delay(200).duration(400)}>
-            <Glass strong tint={nextDef.accent} style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={[styles.nextIcon, { borderColor: withAlpha(nextDef.accent, 0.5), backgroundColor: withAlpha(nextDef.accent, 0.14) }]}>
-                  <Icon name={CATEGORY_ICON[nextDef.category] ?? 'target'} size={22} color={nextDef.accent} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <AppText variant="label" color={palette.textDim}>Up next · Level {next}{isCheckpoint(next) ? ' · Checkpoint' : ''}</AppText>
-                  <AppText variant="title">{nextDef.title}</AppText>
-                </View>
+          <Appear delay={MOTION.stagger * 4}>
+            <Glass tint={nextDef.accent} style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <AppText variant="label" color={palette.textDim}>Next · Level {next}</AppText>
+                {isCheckpoint(next) ? <Icon name="flag" size={13} color={theme.primary} /> : null}
               </View>
-              <AppText variant="body">{nextDef.rule}</AppText>
+              <AppText variant="title">{nextDef.title}</AppText>
+              <AppText variant="body" color={palette.textDim}>{nextDef.rule}</AppText>
               {beastNext ? (
-                <AppText variant="small" color={tierThemes.beast.primary} style={{ fontFamily: fonts.bodyBold }}>
-                  Beast Mode begins next. From here on there are no breathers.
+                <AppText variant="small" color={tierThemes.beast.primary} style={{ fontFamily: fonts.bodyBold, marginTop: 4 }}>
+                  Beast Mode begins. No more breathers after this.
                 </AppText>
               ) : null}
             </Glass>
-          </Animated.View>
+          </Appear>
 
-          <Button label={`Ready · ${left}s`} icon="play" size="lg" onPress={onReady} />
+          <Appear delay={MOTION.stagger * 5}>
+            <Button label="Ready" sublabel={`Starts in ${left}s`} icon="play" size="lg" onPress={onReady} />
+          </Appear>
         </View>
       </ScrollView>
     </Scrim>
@@ -137,22 +164,22 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
 
 // ───────────────────────────── tier stinger ─────────────────────────────
 
-const STINGER: Record<string, { title: string; sub: string; sound: 'stinger_beast' | 'stinger_legendary' | 'stinger_beyond' }> = {
-  rising: { title: 'RISING', sub: 'Now it gets real.', sound: 'stinger_legendary' },
-  beast: { title: 'BEAST MODE', sub: 'No breaks. No mercy.', sound: 'stinger_beast' },
-  legendary: { title: 'LEGENDARY', sub: 'Few have stood here.', sound: 'stinger_legendary' },
-  beyond: { title: 'BEYOND HUMAN', sub: 'Past the limit.', sound: 'stinger_beyond' },
+const STINGER: Record<string, { title: string; sound: 'stinger_beast' | 'stinger_legendary' | 'stinger_beyond' }> = {
+  rising: { title: 'Rising', sound: 'stinger_legendary' },
+  beast: { title: 'Beast Mode', sound: 'stinger_beast' },
+  legendary: { title: 'Legendary', sound: 'stinger_legendary' },
+  beyond: { title: 'Beyond Human', sound: 'stinger_beyond' },
 };
 
 export function TierStinger({ tier, speaker, line, expression, onDone, reduceFlashing }: { tier: TierInfo; speaker: CastId; line: string; expression: Expression; onDone: () => void; reduceFlashing: boolean }) {
   const theme = tierThemes[tier.id];
-  const s = STINGER[tier.id] ?? { title: tier.name.toUpperCase(), sub: tier.tagline, sound: 'stinger_legendary' as const };
-  const flash = useSharedValue(reduceFlashing ? 0 : 0.6);
+  const s = STINGER[tier.id] ?? { title: tier.name, sound: 'stinger_legendary' as const };
+  const flash = useSharedValue(reduceFlashing ? 0 : 0.35);
   useEffect(() => {
     Audio.play(s.sound);
     haptic('heavy');
     Audio.duck(0.4);
-    flash.value = withTiming(0, { duration: 500 });
+    flash.value = withTiming(0, { duration: 450, easing: easeOut });
     const t = setTimeout(() => {
       Audio.duck(1);
       onDone();
@@ -164,22 +191,16 @@ export function TierStinger({ tier, speaker, line, expression, onDone, reduceFla
   return (
     <Scrim strong>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.primary }, flashStyle]} />
-      <LightSweep color={withAlpha(theme.primary, 0.5)} delay={200} />
-      <View style={{ alignItems: 'center', paddingHorizontal: 20, gap: 12 }}>
-        <Pop>
-          <AppText style={{ fontFamily: fonts.display, fontSize: 48, lineHeight: 56, letterSpacing: 4, textAlign: 'center' }} color={theme.primary} glow={theme.secondary}>
+      <View style={[styles.col, { alignItems: 'center' }]}>
+        <Appear style={{ alignItems: 'center', gap: 8 }}>
+          <AppText variant="label" color={palette.textDim}>Levels {tier.firstLevel}–{tier.lastLevel}</AppText>
+          <AppText style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 48, textAlign: 'center' }} color={theme.primary}>
             {s.title}
           </AppText>
-        </Pop>
-        <Animated.View entering={FadeIn.delay(400)}>
-          <AppText variant="label" color={palette.text} align="center">{s.sub}</AppText>
-        </Animated.View>
-        <Animated.View entering={ZoomIn.delay(700).springify().damping(10)}>
-          <Character id={speaker} expression={expression} size={150} tier={tier.id} />
-        </Animated.View>
-        <Animated.View entering={FadeInUp.delay(900)} style={{ maxWidth: 420 }}>
-          <SpeechBubble speaker={speaker} text={line} tail="top" />
-        </Animated.View>
+        </Appear>
+        <Appear delay={MOTION.stagger * 6} style={{ alignSelf: 'stretch' }}>
+          <Says speaker={speaker} line={line} expression={expression} size={112} />
+        </Appear>
       </View>
     </Scrim>
   );
@@ -187,7 +208,7 @@ export function TierStinger({ tier, speaker, line, expression, onDone, reduceFla
 
 // ───────────────────────────── milestone (Beast and above) ─────────────────────────────
 
-export function Milestone({ level, theme, tier, speaker, line, expression, major, checkpoint, onDone, reduceMotion }: {
+export function Milestone({ level, theme, speaker, line, expression, major, checkpoint, onDone, reduceMotion }: {
   level: number; theme: TierTheme; tier: TierInfo; speaker: CastId; line: string; expression: Expression; major: boolean; checkpoint: boolean; onDone: () => void; reduceMotion: boolean;
 }) {
   useEffect(() => {
@@ -199,21 +220,18 @@ export function Milestone({ level, theme, tier, speaker, line, expression, major
   }, []);
   return (
     <Scrim strong>
-      <Confetti colors={[theme.primary, theme.secondary, theme.tertiary]} count={major ? 44 : 24} reduceMotion={reduceMotion} />
-      <View style={{ alignItems: 'center', gap: 10, paddingHorizontal: 20 }}>
-        <Pop>
-          <AppText variant="label" color={theme.primary} align="center">{checkpoint ? 'Checkpoint cleared' : 'Milestone'}</AppText>
-          <AppText style={{ fontFamily: fonts.display, fontSize: major ? 64 : 52, lineHeight: major ? 72 : 60, textAlign: 'center' }} glow={theme.primary}>
-            {level}
-          </AppText>
-        </Pop>
-        <Animated.View entering={ZoomIn.delay(250).springify().damping(9)}>
-          <Character id={speaker} expression={expression} size={major ? 190 : 150} tier={tier.id} />
-        </Animated.View>
-        <Animated.View entering={FadeInUp.delay(450)} style={{ maxWidth: 420 }}>
-          <SpeechBubble speaker={speaker} text={line} tail="top" />
-        </Animated.View>
-        <Button label="Continue" variant="ghost" size="sm" onPress={onDone} />
+      <Confetti colors={[theme.primary, theme.secondary, '#FFFFFF']} count={major ? 36 : 22} reduceMotion={reduceMotion} />
+      <View style={[styles.col, { alignItems: 'center' }]}>
+        <Celebrate>
+          <View style={{ alignItems: 'center' }}>
+            <AppText variant="label" color={theme.primary}>{checkpoint ? 'Checkpoint cleared' : 'Milestone'}</AppText>
+            <AppText style={{ fontFamily: fonts.display, fontSize: major ? 72 : 60, lineHeight: major ? 80 : 68 }}>{level}</AppText>
+          </View>
+        </Celebrate>
+        <Appear delay={MOTION.stagger * 6} style={{ alignSelf: 'stretch' }}>
+          <Says speaker={speaker} line={line} expression={expression} size={112} />
+        </Appear>
+        <Button label="Continue" variant="ghost" size="sm" onPress={onDone} color={theme.primary} />
       </View>
     </Scrim>
   );
@@ -221,41 +239,43 @@ export function Milestone({ level, theme, tier, speaker, line, expression, major
 
 // ───────────────────────────── fail ─────────────────────────────
 
-export function FailPanel({ level, reason, lateByMs, progress, target, speaker, line, expression, keys, canRevive, revived, retryLevel, theme, onRevive, onRetry, onShop, onMenu, tier }: {
-  level: number; reason: string; lateByMs?: number; progress: number; target: number; speaker: CastId; line: string; expression: Expression;
-  keys: number; canRevive: boolean; revived: boolean; retryLevel: number; theme: TierTheme; onRevive: () => void; onRetry: () => void; onShop: () => void; onMenu: () => void; tier: TierInfo;
+export function FailPanel({ level, reason, lateByMs, avgMs, keys, canRevive, retryLevel, theme, onRevive, onRetry, onMenu }: {
+  level: number; reason: string; lateByMs?: number; avgMs: number | null; keys: number; canRevive: boolean; retryLevel: number; theme: TierTheme;
+  onRevive: () => void; onRetry: () => void; onMenu: () => void;
 }) {
+  const late = lateByMs !== undefined && lateByMs > 0 ? ` · ${Math.max(1, Math.round(lateByMs))} ms late` : '';
+  const retryLabel = retryLevel === level ? `Retry level ${level}` : `Retry from level ${retryLevel}`;
   return (
     <Scrim strong>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }} style={{ width: '100%' }}>
-        <View style={{ width: '100%', maxWidth: 460, gap: 14 }}>
-          <Animated.View entering={FadeInDown.duration(350)} style={{ alignItems: 'center', gap: 4 }}>
-            <AppText variant="label" color={palette.textDim}>Level {level} · {progress} of {target}</AppText>
-            <AppText variant="title" align="center">{reason}</AppText>
-            {lateByMs !== undefined && lateByMs > 0 ? (
-              <AppText variant="mono" color={palette.warn}>late by {Math.max(1, Math.round(lateByMs))} ms</AppText>
+      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }}>
+        <Appear style={[styles.col, { maxWidth: 420 }]}>
+          <View style={styles.statRow}>
+            <Stat label="Level" value={String(level)} color={theme.primary} />
+            {avgMs !== null ? (
+              <>
+                <View style={styles.divider} />
+                <Stat label="Avg reaction" value={String(Math.round(avgMs))} unit="ms" />
+              </>
             ) : null}
-          </Animated.View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Animated.View entering={ZoomIn.springify().damping(12)}>
-              <Character id={speaker} expression={expression} size={130} tier={tier.id} />
-            </Animated.View>
-            <View style={{ flex: 1 }}>
-              <SpeechBubble speaker={speaker} text={line} />
-            </View>
           </View>
-          <Animated.View entering={FadeInUp.delay(200)} style={{ gap: 12 }}>
+
+          <AppText variant="heading" align="center" style={{ fontFamily: fonts.bodySemi }}>
+            {reason}
+            <AppText variant="heading" color={palette.textMute} style={{ fontFamily: fonts.bodySemi }}>{late}</AppText>
+          </AppText>
+
+          <View style={{ gap: 12, marginTop: 8 }}>
             {canRevive ? (
-              <Button label="Revive" sublabel={`Keep your progress · uses 1 key (you have ${keys})`} icon="key" variant="gold" size="lg" onPress={onRevive} sound={null} />
-            ) : !revived && keys === 0 ? (
-              <Button label="Get keys to revive" sublabel="Shop (demo purchases)" icon="key" variant="secondary" onPress={onShop} color={palette.gold} />
+              <>
+                <Button label="Revive" sublabel={`Keep your progress · 1 of ${plural(keys, 'key')}`} icon="key" variant="gold" size="lg" onPress={onRevive} sound={null} />
+                <Button label={retryLabel} icon="refresh" variant="secondary" onPress={onRetry} />
+              </>
             ) : (
-              <AppText variant="caption" color={palette.textMute} align="center">One revive per run — already used. You were brilliant.</AppText>
+              <Button label={retryLabel} icon="refresh" size="lg" onPress={onRetry} />
             )}
-            <Button label="Try again" sublabel={`From checkpoint · Level ${retryLevel}`} icon="refresh" variant={canRevive ? 'secondary' : 'primary'} onPress={onRetry} />
-            <Button label="Menu" icon="home" variant="ghost" size="sm" onPress={onMenu} sound="ui_back" color={theme.primary} />
-          </Animated.View>
-        </View>
+            <Button label="Menu" icon="home" variant={canRevive ? 'ghost' : 'secondary'} color={canRevive ? palette.textDim : undefined} onPress={onMenu} sound="ui_back" />
+          </View>
+        </Appear>
       </ScrollView>
     </Scrim>
   );
@@ -265,53 +285,42 @@ export function FailPanel({ level, reason, lateByMs, progress, target, speaker, 
 
 export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone: () => void; reduceMotion: boolean; bestMs: number | null }) {
   const [step, setStep] = useState(0);
-  const glow = useSharedValue(0);
   useEffect(() => {
     Audio.duck(0.15);
     Audio.play('beyond_human');
     haptic('milestone');
-    glow.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
-    const ts = [setTimeout(() => setStep(1), 1300), setTimeout(() => setStep(2), 3000), setTimeout(() => setStep(3), 4800)];
+    const ts = [setTimeout(() => setStep(1), 1100), setTimeout(() => setStep(2), 2600), setTimeout(() => setStep(3), 4000)];
     return () => {
       ts.forEach(clearTimeout);
       Audio.duck(1);
     };
-  }, [glow]);
-  const glowStyle = useAnimatedStyle(() => ({ opacity: 0.35 + 0.4 * glow.value, transform: [{ scale: 1 + 0.08 * glow.value }] }));
+  }, []);
   const t = tierThemes.legendary;
   return (
     <Scrim strong>
-      <Confetti colors={[t.primary, t.secondary, '#FFFFFF', t.tertiary]} count={60} reduceMotion={reduceMotion} />
-      <LightSweep color="rgba(255,212,94,0.45)" duration={2400} />
-      <View style={{ alignItems: 'center', paddingHorizontal: 24, gap: 14 }}>
-        <Animated.View style={[{ position: 'absolute', top: -60, width: 320, height: 320, borderRadius: 160, backgroundColor: withAlpha(t.primary, 0.18) }, glowStyle]} />
-        <Pop>
-          <LogoMark size={120} />
-        </Pop>
+      <Confetti colors={[t.primary, t.secondary, '#FFFFFF']} count={40} reduceMotion={reduceMotion} />
+      <View style={[styles.col, { alignItems: 'center' }]}>
+        <Celebrate>
+          <LogoMark size={96} />
+        </Celebrate>
         {step >= 1 ? (
-          <Animated.View entering={FadeIn.duration(900)}>
-            <AppText variant="label" color={t.primary} align="center" style={{ letterSpacing: 6 }}>Level 30 cleared</AppText>
-            <AppText style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 52, textAlign: 'center', marginTop: 6 }} glow={t.primary}>
-              BEYOND{'\n'}HUMAN
-            </AppText>
-          </Animated.View>
+          <Appear style={{ alignItems: 'center', gap: 6 }}>
+            <AppText variant="label" color={t.primary}>Level 30 cleared</AppText>
+            <AppText style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 48, textAlign: 'center' }}>Beyond Human</AppText>
+          </Appear>
         ) : null}
         {step >= 2 ? (
-          <Animated.View entering={ZoomIn.springify().damping(12)} style={[styles.titleCard, { borderColor: withAlpha(t.primary, 0.7) }]}>
-            <Icon name="trophy" size={22} color={t.primary} />
-            <View>
-              <AppText variant="label" color={palette.textDim}>Permanent title unlocked</AppText>
-              <AppText variant="title" color={t.primary}>Millis Legend</AppText>
-            </View>
-          </Animated.View>
+          <Appear>
+            <TitleCard label="Title unlocked" title="Millis Legend" color={t.primary} />
+          </Appear>
         ) : null}
         {step >= 3 ? (
-          <Animated.View entering={FadeInUp} style={{ alignItems: 'center', gap: 12 }}>
-            <AppText variant="body" color={palette.textDim} align="center" style={{ maxWidth: 380 }}>
-              Most people never get here. You did it one millisecond at a time.{bestMs !== null ? ` Your fastest reaction: ${Math.round(bestMs)} ms.` : ''}
+          <Appear style={{ alignItems: 'center', gap: 16, alignSelf: 'stretch' }}>
+            <AppText variant="body" color={palette.textDim} align="center">
+              Most people never get here.{bestMs !== null ? ` Your fastest reaction: ${Math.round(bestMs)} ms.` : ''}
             </AppText>
-            <Button label="Go beyond" icon="sparkle" variant="gold" size="lg" onPress={onDone} />
-          </Animated.View>
+            <Button label="Go beyond" icon="bolt" variant="gold" size="lg" onPress={onDone} style={{ alignSelf: 'stretch' }} />
+          </Appear>
         ) : null}
       </View>
     </Scrim>
@@ -326,65 +335,69 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
     Audio.duck(0.1);
     Audio.play('ultimate');
     haptic('milestone');
-    const ts = [1500, 3400, 5600, 7800].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
+    const ts = [1400, 3000, 4600].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
     return () => {
       ts.forEach(clearTimeout);
       Audio.duck(1);
     };
   }, []);
   const t = tierThemes.beyond;
-  const cast: CastId[] = ['milli', 'tock', 'bloop', 'volta', 'glitch', 'kaboom', 'nyx', 'aurum', 'prism'];
   return (
     <Scrim strong>
-      <Confetti colors={[t.primary, t.secondary, t.tertiary, '#FFD45E']} count={70} reduceMotion={reduceMotion} />
-      <LightSweep color="rgba(160,240,255,0.4)" duration={3000} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 14 }} style={{ width: '100%' }}>
-        <Pop>
-          <Character id="chrono" expression="cheer" size={150} tier="beyond" />
-        </Pop>
-        <SpeechBubble speaker="chrono" text="Fifty trials. One human. I have kept the last millisecond for you since the beginning of time. It is yours now." tail="top" />
-        {step >= 1 ? (
-          <Animated.View entering={FadeIn.duration(1000)} style={{ alignItems: 'center' }}>
-            <AppText variant="label" color={t.secondary} style={{ letterSpacing: 6 }}>All 50 levels cleared</AppText>
-            <AppText style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 48, textAlign: 'center', marginTop: 6 }} glow={t.secondary}>
-              ONE HUMAN{'\n'}LIMIT
-            </AppText>
-          </Animated.View>
-        ) : null}
-        {step >= 2 ? (
-          <Animated.View entering={FadeInUp} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, maxWidth: 520 }}>
-            {cast.map((id, i) => (
-              <Animated.View key={id} entering={ZoomIn.delay(i * 120).springify().damping(10)}>
-                <Character id={id} expression="cheer" size={58} tier="beyond" still />
-              </Animated.View>
-            ))}
-          </Animated.View>
-        ) : null}
-        {step >= 3 ? (
-          <Animated.View entering={ZoomIn.springify()} style={[styles.titleCard, { borderColor: withAlpha(t.secondary, 0.8) }]}>
-            <Icon name="trophy" size={22} color={palette.gold} />
-            <View>
-              <AppText variant="label" color={palette.textDim}>Ultimate title</AppText>
-              <AppText variant="title" color={palette.gold}>One Human Limit</AppText>
+      <Confetti colors={[t.primary, t.secondary, palette.gold]} count={48} reduceMotion={reduceMotion} />
+      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }}>
+        <View style={[styles.col, { alignItems: 'center' }]}>
+          <Appear style={{ alignItems: 'center', gap: 6 }}>
+            <AppText variant="label" color={t.secondary}>All 50 levels cleared</AppText>
+            <AppText style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 44, textAlign: 'center' }}>One Human Limit</AppText>
+          </Appear>
+          {step >= 1 ? (
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {CAST_ORDER.map((id, i) => (
+                <Celebrate key={id} delay={i * 120}>
+                  <Character id={id} expression="cheer" size={72} still />
+                </Celebrate>
+              ))}
             </View>
-          </Animated.View>
-        ) : null}
-        {step >= 4 ? (
-          <Animated.View entering={FadeInUp} style={{ alignItems: 'center', gap: 12 }}>
-            <AppText variant="body" color={palette.textDim} align="center" style={{ maxWidth: 400 }}>
-              {plural(stats.reactions, 'reaction')}. {plural(stats.runs, 'run')}.{stats.bestMs !== null ? ` A best of ${Math.round(stats.bestMs)} ms.` : ''} Every cast member was cheering for you. Thank you for playing Millis.
-            </AppText>
-            <Button label="Take a bow" icon="star" variant="gold" size="lg" onPress={onDone} />
-          </Animated.View>
-        ) : null}
+          ) : null}
+          {step >= 2 ? (
+            <Appear style={{ alignSelf: 'stretch' }}>
+              <SpeechBubble speaker="zenith" text="Fifty trials. One human. You." />
+            </Appear>
+          ) : null}
+          {step >= 3 ? (
+            <Appear style={{ alignItems: 'center', gap: 16, alignSelf: 'stretch' }}>
+              <TitleCard label="Ultimate title" title="One Human Limit" color={palette.gold} />
+              <AppText variant="body" color={palette.textDim} align="center">
+                {plural(stats.reactions, 'reaction')} · {plural(stats.runs, 'run')}{stats.bestMs !== null ? ` · best ${Math.round(stats.bestMs)} ms` : ''}
+              </AppText>
+              <Button label="Take a bow" icon="star" variant="gold" size="lg" onPress={onDone} style={{ alignSelf: 'stretch' }} />
+            </Appear>
+          ) : null}
+        </View>
       </ScrollView>
     </Scrim>
   );
 }
 
+function TitleCard({ label, title, color }: { label: string; title: string; color: string }) {
+  return (
+    <View style={[styles.titleCard, { borderColor: withAlpha(color, 0.5) }]}>
+      <Icon name="trophy" size={22} color={color} />
+      <View>
+        <AppText variant="label" color={palette.textDim}>{label}</AppText>
+        <AppText variant="title" color={color}>{title}</AppText>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  nextIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-  titleCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12, borderRadius: radius.lg, borderWidth: 1.5, backgroundColor: 'rgba(20,14,40,0.8)' },
+  scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  col: { width: '100%', maxWidth: 480, gap: 20, paddingHorizontal: 4 },
+  statRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28 },
+  divider: { width: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.1)' },
+  titleCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1, backgroundColor: 'rgba(17,19,32,0.9)' },
 });
 
 export const CAST_NAME = (id: CastId) => CAST[id].name;
