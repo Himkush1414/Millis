@@ -34,7 +34,17 @@ Living status of the Millis build. Updated as work lands.
 - Verified: tsc, lint, Jest 13 suites / 137 tests, web export, expo-doctor 20/20, and a dev-web browser pass of all 50 levels with random taps, holds and drags under the lock: 0 page errors.
 - Not verifiable here: a real Android phone.
 
-## Part B: UI redesign (branch `ui/redesign`, starting)
+## Part B: UI redesign (branch `ui/redesign`, pushed; PR to open)
+
+Done and pushed (4 commits): motion tokens and base kit, the four-character cast, the play
+moments (calm fail screen, HUD at the top, no bottom chip or cameo), and the rebuilt menu,
+map, cast, stats, settings and shop. The decisions are in `docs/DECISIONS.md` §15–18.
+
+Checked: tsc, lint, jest 139/139, web export, expo-doctor 20/20. Three screenshot passes at
+360×640, 412×915 and 820×1180, critiqued and fixed each time.
+
+Still to do: the next screenshot pass (HUD and intro on all sizes, toasts, the pause menu,
+the endings), then open the PR.
 
 ## Next (needs a person and a phone)
 
