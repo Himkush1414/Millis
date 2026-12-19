@@ -41,21 +41,14 @@ export function isKeyLevel(level: number): boolean {
   return level % CHECKPOINT_STEP === 0 && level >= CHECKPOINT_STEP && level <= MAX_LEVEL;
 }
 
-export type CastId =
-  | 'milli' | 'tock' | 'bloop' | 'volta' | 'glitch' | 'kaboom' | 'nyx' | 'aurum' | 'prism' | 'chrono';
+export type CastId = 'milli' | 'ohm' | 'surge' | 'zenith';
 
-/** Level at which each character is unlocked by *reaching* it (glitch: first fail). */
-export const CAST_UNLOCK_LEVEL: Record<CastId, number | 'first-fail'> = {
+/** Level at which each character is unlocked by *reaching* it. */
+export const CAST_UNLOCK_LEVEL: Record<CastId, number> = {
   milli: 1,
-  tock: 1,
-  bloop: 3,
-  volta: 8,
-  glitch: 'first-fail',
-  kaboom: 15,
-  nyx: 20,
-  aurum: 25,
-  prism: 31,
-  chrono: 50,
+  ohm: 1,
+  surge: 15,
+  zenith: 20,
 };
 
 export type TitleId = 'millis-legend' | 'one-human-limit';
@@ -80,7 +73,7 @@ export function initialProgress(): ProgressState {
     highestCleared: 0,
     keys: WELCOME_KEYS,
     keyLevelsAwarded: [],
-    unlockedCast: ['milli', 'tock'],
+    unlockedCast: ['milli', 'ohm'],
     titles: [],
   };
 }
@@ -113,7 +106,7 @@ export function reachLevel(prev: ProgressState, level: number): ReachResult {
   const newCast: CastId[] = [];
   (Object.keys(CAST_UNLOCK_LEVEL) as CastId[]).forEach((id) => {
     const at = CAST_UNLOCK_LEVEL[id];
-    if (typeof at === 'number' && at <= level && !state.unlockedCast.includes(id)) {
+    if (at <= level && !state.unlockedCast.includes(id)) {
       state.unlockedCast.push(id);
       newCast.push(id);
     }
@@ -142,10 +135,9 @@ export function clearLevel(prev: ProgressState, level: number): ClearResult {
   return { state, newTitles, firstClear };
 }
 
-/** Call on any failure. Unlocks Glitch the first time. */
+/** Call on any failure. (No character unlocks on failure; kept as the seam for one.) */
 export function registerFail(prev: ProgressState): { state: ProgressState; newCast: CastId[] } {
-  if (prev.unlockedCast.includes('glitch')) return { state: prev, newCast: [] };
-  return { state: { ...prev, unlockedCast: [...prev.unlockedCast, 'glitch'] }, newCast: ['glitch'] };
+  return { state: prev, newCast: [] };
 }
 
 export function addKeys(prev: ProgressState, count: number): ProgressState {

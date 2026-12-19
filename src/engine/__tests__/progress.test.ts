@@ -65,8 +65,9 @@ describe('keys', () => {
 describe('unlocks and titles', () => {
   it('unlocks the cast by level', () => {
     const r = reachLevel(initialProgress(), 15);
-    expect(r.newCast).toEqual(expect.arrayContaining(['bloop', 'volta', 'kaboom']));
-    expect(r.state.unlockedCast).not.toContain('nyx');
+    expect(r.newCast).toEqual(['surge']);
+    expect(r.state.unlockedCast).not.toContain('zenith');
+    expect(reachLevel(r.state, 20).newCast).toEqual(['zenith']);
   });
 
   it('marks new checkpoints only the first time', () => {
@@ -82,10 +83,8 @@ describe('unlocks and titles', () => {
     expect(clearLevel(c30.state, 50).newTitles).toEqual(['one-human-limit']);
   });
 
-  it('unlocks Glitch on the first fail only', () => {
-    const f1 = registerFail(initialProgress());
-    expect(f1.newCast).toEqual(['glitch']);
-    expect(registerFail(f1.state).newCast).toEqual([]);
+  it('unlocks no one on a fail', () => {
+    expect(registerFail(initialProgress()).newCast).toEqual([]);
   });
 });
 
