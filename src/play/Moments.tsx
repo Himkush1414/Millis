@@ -349,7 +349,7 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
         <View style={[styles.col, { alignItems: 'center' }]}>
           <Appear style={{ alignItems: 'center', gap: 6 }}>
             <AppText variant="label" color={t.secondary}>All 50 levels cleared</AppText>
-            <AppText style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 44, textAlign: 'center' }}>One Human Limit</AppText>
+            <AppText style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 44, textAlign: 'center' }}>You reached the limit</AppText>
           </Appear>
           {step >= 1 ? (
             <View style={{ flexDirection: 'row', gap: 4 }}>
