@@ -7,28 +7,36 @@ export type HapticEvent = 'tap' | 'success' | 'miss' | 'fail' | 'clear' | 'miles
 
 export function haptic(event: HapticEvent) {
   if (Platform.OS === 'web' || !getSave().settings.haptics) return;
-  const run = (p: Promise<void>) => p.catch(() => undefined);
+  // Haptics must never break a game: catch both a rejected promise and a synchronous throw
+  // (for example a device without a vibrator, or the native module missing in a dev client).
+  const run = (call: () => Promise<void>) => {
+    try {
+      call().catch(() => undefined);
+    } catch {
+      /* no haptics on this device */
+    }
+  };
   switch (event) {
     case 'tap':
     case 'select':
-      void run(Haptics.selectionAsync());
+      run(() => Haptics.selectionAsync());
       break;
     case 'success':
-      void run(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
+      run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
       break;
     case 'heavy':
-      void run(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
+      run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
       break;
     case 'miss':
     case 'fail':
-      void run(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
+      run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
       break;
     case 'warning':
-      void run(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));
+      run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));
       break;
     case 'clear':
     case 'milestone':
-      void run(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
+      run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
       break;
   }
 }
