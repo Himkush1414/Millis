@@ -34,7 +34,7 @@ Living status of the Millis build. Updated as work lands.
 - Verified: tsc, lint, Jest 13 suites / 137 tests, web export, expo-doctor 20/20, and a dev-web browser pass of all 50 levels with random taps, holds and drags under the lock: 0 page errors.
 - Not verifiable here: a real Android phone.
 
-## Part B: UI redesign (branch `ui/redesign`, pushed; PR to open)
+## Part B: UI redesign (branch `ui/redesign`, PR #3 open: https://github.com/Himkush1414/Millis/pull/3)
 
 Done and pushed (4 commits): motion tokens and base kit, the four-character cast, the play
 moments (calm fail screen, HUD at the top, no bottom chip or cameo), and the rebuilt menu,
@@ -43,13 +43,17 @@ map, cast, stats, settings and shop. The decisions are in `docs/DECISIONS.md` §
 Checked: tsc, lint, jest 139/139, web export, expo-doctor 20/20. Three screenshot passes at
 360×640, 412×915 and 820×1180, critiqued and fixed each time.
 
-Still to do: the next screenshot pass (HUD and intro on all sizes, toasts, the pause menu,
-the endings), then open the PR.
+Five screenshot passes in all. The later ones covered the pause menu, toasts, the HUD at
+all sizes, the tier stinger, the four characters up close, and both endings (level 30 and
+level 50).
+
+Still to do: test on a real Android phone (see "Next" below). Merge order: #1, then #2,
+then #3.
 
 ## Next (needs a person and a phone)
 
 - Play a full run on a real Android phone in Expo Go. Not yet done: everything above was checked on web and in tests only.
 - Build the APK with `eas build -p android --profile preview` and install it.
-- Review and merge PR #1.
+- Review and merge PR #1, then #2 (crash fix), then #3 (redesign).
 - Rotate the GitHub token that was shared during development, then update `.env`.
 - Later: real Google Play Billing in place of the mock shop (see `docs/DECISIONS.md` §8).
