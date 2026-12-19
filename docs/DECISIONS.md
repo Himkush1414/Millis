@@ -79,3 +79,48 @@ Short records of choices that shape the code, and why. Newest last.
 - **Haptics:** calls are wrapped so a missing vibrator or module can never throw into a game.
 - **Keep awake:** `useKeepScreenOn` replaces `useKeepAwake`; a missing or late wake lock can no longer throw when leaving the play screen.
 - **Touch timing:** a touch's own timestamp is used only when it is clearly on the same clock as `performance.now()` (0–150 ms in the past); otherwise handler time is used. This never makes a reaction look faster than it was.
+
+## 15. Motion: calm by default, bounce only to celebrate
+
+All motion values live in `src/anim/motion.tsx`.
+- **Entrances** for panels, dialogs, toasts and the fail screen use one ease-out (cubic) over 220 ms: a fade, a 10 px slide and a scale from 0.98. There is no overshoot and nothing repeats. **Exits** are a 150 ms fade.
+- **UI springs** are critically damped (damping = 2·√stiffness, with overshoot clamping).
+- **Button press** dips to 0.97 over 90 ms and comes back over 140 ms.
+- **Celebration** is the only bounce: `celebrateSpring`, played once, on milestones and the level 30 and level 50 endings. Confetti falls once and never loops.
+- **Characters** blink slowly and float 3 px over 3.2 s. They have no bounce loop.
+- **Reduce motion** keeps the fades and drops the slides, the float, the confetti and the celebration bounce.
+
+**Removed:** the repeating glow pulses, the light sweeps, the shimmer and twinkling particles, the overshoot easings (`Easing.back`) on the splash and the miss marker, the splash hint pulse, and every layout `ZoomIn`/`FadeInDown`.
+
+## 16. Four characters, not ten
+
+The cast is now Milli (the hero), Ohm (the mentor, levels 1–14), Surge (Beast Mode, from level 15) and Zenith (Legendary and beyond, from level 20).
+- Each has one bold geometric silhouette: a bolt-topped orb, an Ω arch, a horned shield, and a hexagon under a halo. They all share the same ink face plate, so they read as one family.
+- Lines are 60 characters or fewer, and a test enforces this.
+- Speech is a caption: a thin accent bar, the speaker's name and the line. Speech-bubble chat shapes are gone.
+- Old saves are migrated: unknown ids are dropped, and every character the player has already reached is granted.
+- The four reuse the old voice sets (milli, tock, kaboom, aurum). The six unused voice sets (about 128 KB) stay in `assets/audio` until the audio generator is next run.
+
+## 17. Nothing that looks like an assistant
+
+These were removed because they looked like a chat UI, an AI badge or a watermark:
+- the bottom rule chip on the game screen (the rule now sits under the title in the top HUD);
+- the cameo avatar and bubble at the bottom in Beast Mode and on retry and revive;
+- the speech bubble on the main menu;
+- the sparkle ✦ icon everywhere;
+- the "Say something" button;
+- the credits footer in Settings (credits live in `docs/CREDITS.md`);
+- the character in the shop;
+- the "Debug menu" button on the main menu. Dev builds open the debug menu with a long press on the wordmark.
+
+## 18. Layout and visual language
+
+- **Surfaces:** solid dark panels (no frosted glass) with a 1 px hairline. One accent colour per tier, used for the primary action, progress and key numbers.
+- **Buttons:**
+  - Primary is a flat fill, 64 px tall at the large size.
+  - Secondary is a hairline outline.
+  - Menu or back is a text button.
+  - Every touch target is at least 44 px.
+- **Fail screen:** the level and average reaction in ms, then one line on what went wrong, then Revive (gold, if a key is available) or Retry, then Menu.
+- **Play screen:** nothing at the bottom, so the stage gets that space.
+- **Main menu:** phones keep Play low, where the thumb is. Tablets centre the whole group.
