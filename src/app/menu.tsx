@@ -20,6 +20,7 @@ import { Icon, type IconName } from '@/ui/Icon';
 import { Wordmark } from '@/ui/Logo';
 import { AppText } from '@/ui/Text';
 import { TierThemeContext } from '@/ui/ThemeContext';
+import { plural } from '@/engine/plural';
 
 export default function Menu() {
   const { width, height } = useWindowDimensions();
@@ -49,7 +50,7 @@ export default function Menu() {
           <ScrollView contentContainerStyle={[styles.scroll, { minHeight: height - 40 }]} showsVerticalScrollIndicator={false}>
             <View style={[styles.col, { width: cw }]}>
               <Animated.View entering={FadeInDown.duration(500)} style={styles.topBar}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`${progress.keys} keys. Open shop`} onPress={() => router.push('/shop')} style={[styles.chip, { borderColor: withAlpha(palette.gold, 0.4) }]}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`${plural(progress.keys, 'key')}. Open shop`} onPress={() => router.push('/shop')} style={[styles.chip, { borderColor: withAlpha(palette.gold, 0.4) }]}>
                   <Icon name="key" size={18} color={palette.gold} />
                   <AppText variant="mono" color={palette.gold}>{progress.keys}</AppText>
                 </Pressable>

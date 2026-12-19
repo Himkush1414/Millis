@@ -1,5 +1,5 @@
 import {
-  addKeys, allCheckpoints, clearLevel, initialProgress, isCheckpoint, reachLevel,
+  addKeys, allCheckpoints, clearLabel, clearLevel, initialProgress, isCheckpoint, reachLevel,
   registerFail, retryLevelFor, unlockedCheckpoints, WELCOME_KEYS,
 } from '../progress';
 
@@ -86,5 +86,14 @@ describe('unlocks and titles', () => {
     const f1 = registerFail(initialProgress());
     expect(f1.newCast).toEqual(['glitch']);
     expect(registerFail(f1.state).newCast).toEqual([]);
+  });
+});
+
+describe('clear labels', () => {
+  it('call only real checkpoints (5, 10, 15, …) checkpoints', () => {
+    expect(clearLabel(5)).toBe('Checkpoint · Level 5 cleared');
+    expect(clearLabel(10)).toBe('Checkpoint · Level 10 cleared');
+    expect(clearLabel(15)).toBe('Checkpoint · Level 15 cleared');
+    for (const l of [1, 4, 13, 14, 19, 21, 49]) expect(clearLabel(l)).toBe(`Level ${l} cleared`);
   });
 });

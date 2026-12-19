@@ -2,7 +2,7 @@
  * Chooses who speaks and what they say. Deterministic for a given seed, so the same
  * moment always gets the same line (nice for screenshots and tests).
  */
-import type { CastId } from '@/engine/progress';
+import { isCheckpoint, type CastId } from '@/engine/progress';
 import { createRng, hashSeed } from '@/engine/rng';
 import { tierFor, type TierId } from '@/engine/tiers';
 import { DIALOGUE, fillLine, type Line, type Situation } from './dialogue';
@@ -34,7 +34,11 @@ export interface PickContext {
 export function pickLine(situation: Situation, ctx: PickContext): Pick {
   const rng = createRng(ctx.seed ?? hashSeed(situation, ctx.level));
   const tier = tierFor(ctx.level).id;
-  const has = (id: CastId) => ctx.unlocked.includes(id) && (DIALOGUE[id][situation]?.length ?? 0) > 0;
+  // Milestone lines that say "checkpoint" only fit real checkpoints (5, 10, 15, …),
+  // not milestones like 14 or 19.
+  const fits = (l: Line) => situation !== 'milestone' || isCheckpoint(ctx.level) || !/checkpoint/i.test(l.text);
+  const linesOf = (id: CastId) => (DIALOGUE[id][situation] ?? []).filter(fits);
+  const has = (id: CastId) => ctx.unlocked.includes(id) && linesOf(id).length > 0;
 
   let pool: CastId[] = [];
   if (ctx.prefer && has(ctx.prefer)) pool = [ctx.prefer];
@@ -44,7 +48,8 @@ export function pickLine(situation: Situation, ctx: PickContext): Pick {
   if (pool.length === 0) pool = ['milli'];
 
   const speaker = rng.pick(pool);
-  const lines = DIALOGUE[speaker][situation] ?? DIALOGUE.milli[situation] ?? DIALOGUE.milli.cheer ?? [];
+  const own = linesOf(speaker);
+  const lines = own.length ? own : DIALOGUE.milli.cheer ?? [];
   const line = lines.length ? rng.pick(lines) : { text: '…', expression: 'idle' as const };
   return { speaker, line, text: fillLine(line.text, { level: ctx.level, ...ctx.vars }) };
 }

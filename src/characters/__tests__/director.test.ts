@@ -36,4 +36,14 @@ describe('dialogue director', () => {
       expect(total).toBeGreaterThanOrEqual(8);
     }
   });
+  it('says "checkpoint" at milestones only when the level is a real checkpoint', () => {
+    for (const level of [14, 19]) {
+      for (let seed = 0; seed < 60; seed++) {
+        expect(pickLine('milestone', { level, unlocked: CAST_ORDER, seed }).text).not.toMatch(/checkpoint/i);
+      }
+    }
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 60; seed++) seen.add(pickLine('milestone', { level: 10, unlocked: CAST_ORDER, seed }).text);
+    expect([...seen].some((t) => /checkpoint/i.test(t))).toBe(true);
+  });
 });
