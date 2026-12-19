@@ -1,6 +1,5 @@
 /** Stats: your reaction profile, compared (approximately) with typical human figures. */
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp } from 'react-native-reanimated';
 import { TITLES } from '@/engine/progress';
 import { compareRt } from '@/engine/timing';
 import { GAMES } from '@/games/registry';
@@ -38,9 +37,12 @@ export default function Stats() {
     <Screen title="Stats" subtitle="Everything is stored on this device only">
       <Glass strong tint={theme.primary} style={{ alignItems: 'center', gap: 4 }}>
         <AppText variant="label" color={palette.textDim}>Best reaction</AppText>
-        <AppText variant="monoBig" style={{ fontSize: 56, lineHeight: 62 }} color={theme.primary} glow={theme.primary}>
-          {s.bestRt !== null ? Math.round(s.bestRt) : '—'}<AppText variant="mono" color={palette.textDim}> ms</AppText>
-        </AppText>
+        {s.bestRt !== null ? (
+          <AppText variant="monoBig" style={{ fontSize: 56, lineHeight: 62 }} color={theme.primary}>
+            {Math.round(s.bestRt)}
+            <AppText variant="mono" color={palette.textDim}> ms</AppText>
+          </AppText>
+        ) : null}
         {cmp ? <AppText variant="small" color={palette.textDim} align="center">{cmp.label} · approximate</AppText> : <AppText variant="small" color={palette.textDim}>Play a level to measure yourself.</AppText>}
         {p.titles.length ? <AppText variant="label" color={palette.gold} style={{ marginTop: 6 }}>{p.titles.map((t) => TITLES[t].name).join(' · ')}</AppText> : null}
       </Glass>
@@ -51,9 +53,6 @@ export default function Stats() {
         <Tile label="Levels cleared" value={`${s.levelsCleared}`} />
         <Tile label="Reactions" value={s.reactions.toLocaleString()} />
         <Tile label="Runs" value={`${s.runs}`} />
-        <Tile label="Best run" value={`${s.bestRunLevels} levels`} />
-        <Tile label="Mistakes" value={`${s.mistakes}`} />
-        <Tile label="Revives" value={`${s.revivesUsed}`} />
         <Tile label="Play time" value={fmtTime(s.playTimeMs)} />
       </View>
 
@@ -61,7 +60,7 @@ export default function Stats() {
         <AppText variant="heading">You vs. typical humans</AppText>
         <AppText variant="caption" color={palette.textMute}>Approximate population figures from reaction-time research. Your numbers include device latency.</AppText>
         {bars.map((b, i) => (
-          <Animated.View key={b.label + i} entering={FadeInUp.delay(i * 60)} style={{ gap: 4 }}>
+          <View key={b.label + i} style={{ gap: 4 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <AppText variant="small" color={b.you ? theme.primary : palette.textDim}>{b.label}</AppText>
               <AppText variant="mono" color={b.you ? theme.primary : palette.textDim}>{Math.round(b.ms)} ms</AppText>
@@ -69,7 +68,7 @@ export default function Stats() {
             <View style={styles.track}>
               <View style={[styles.bar, { width: `${Math.min(100, (b.ms / maxMs) * 100)}%`, backgroundColor: b.you ? theme.primary : withAlpha('#FFFFFF', 0.25) }]} />
             </View>
-          </Animated.View>
+          </View>
         ))}
       </Glass>
 
@@ -116,8 +115,8 @@ function Tile({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { width: '31%', flexGrow: 1, padding: 12, borderRadius: radius.md, backgroundColor: palette.glass, borderWidth: 1, borderColor: palette.stroke, gap: 4 },
-  track: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
-  bar: { height: 10, borderRadius: 5 },
+  tile: { width: '31%', flexGrow: 1, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(17,19,32,0.7)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', gap: 4 },
+  track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
+  bar: { height: 6, borderRadius: 3 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28 },
 });

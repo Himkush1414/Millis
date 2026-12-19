@@ -2,7 +2,8 @@
  * Level 26 — Orb Catcher. Drag the catcher along the bottom. Catch every glowing orb (●),
  * dodge every spiked one (✱). The catcher follows your finger anywhere on the screen.
  */
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -28,7 +29,8 @@ interface Drop {
 
 function DropView({ d, v }: { d: Drop; v: number }) {
   const clock = useClock();
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y + (clock.value - d.t0) * v - R }, { rotate: `${clock.value / 400}rad` }] }));
+  const t0 = d.t0; // capture the number, not the drop: captured objects are frozen on native
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y + (clock.value - t0) * v - R }, { rotate: `${clock.value / 400}rad` }] }));
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: d.x - R, top: 0, width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' }, st]}>
       {d.bad ? <Glyph shape="spike" size={R * 2} color={BAD} /> : <Glyph shape="circle" size={R * 1.7} color={GOOD} />}

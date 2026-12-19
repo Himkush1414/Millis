@@ -4,7 +4,8 @@
  * always reachable — every wave leaves at least one lane open.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -30,7 +31,8 @@ interface Wave {
 
 function WaveView({ w, v }: { w: Wave; v: number }) {
   const clock = useClock();
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - w.t0) * v }] }));
+  const t0 = w.t0; // capture the number, not the wave: captured objects are frozen on native
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - t0) * v }] }));
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: WALL_H }, st]}>
       {w.blocked.map((l) => (

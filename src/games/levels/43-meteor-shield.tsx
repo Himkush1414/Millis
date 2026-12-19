@@ -3,7 +3,8 @@
  * toward your finger. Block every meteor before it reaches the core.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -26,7 +27,7 @@ interface Meteor {
   t0: number;
   hitAt: number; // when it reaches the shield radius
   coreAt: number;
-  blocked?: number;
+  blocked: number | null;
 }
 
 function arc(width: number): string {
@@ -41,11 +42,12 @@ function MeteorView({ m }: { m: Meteor }) {
   const dx = Math.cos(m.a);
   const dy = Math.sin(m.a);
   const blocked = m.blocked ?? -1;
+  const { t0, coreAt } = m; // capture numbers, not the meteor: captured objects are frozen on native
   const st = useAnimatedStyle(() => {
     const t = blocked >= 0 ? blocked : clock.value;
-    const k = Math.min(1, Math.max(0, (t - m.t0) / (m.coreAt - m.t0)));
+    const k = Math.min(1, Math.max(0, (t - t0) / (coreAt - t0)));
     const r = SPAWN_R - (SPAWN_R - CORE) * k;
-    const fade = clock.value < m.t0 ? 0 : blocked >= 0 ? Math.max(0, 1 - (clock.value - blocked) / 250) : 1;
+    const fade = clock.value < t0 ? 0 : blocked >= 0 ? Math.max(0, 1 - (clock.value - blocked) / 250) : 1;
     return { opacity: fade, transform: [{ translateX: CX + dx * r - MR }, { translateY: CY + dy * r - MR }, { scale: blocked >= 0 ? 1 + (clock.value - blocked) / 200 : 1 }] };
   });
   return (
@@ -64,7 +66,7 @@ function MeteorShield({ api }: GameProps) {
 
   useTicker((t) => {
     for (const m of sim.ms) {
-      if (m.blocked !== undefined) continue;
+      if (m.blocked !== null) continue;
       if (t >= m.hitAt && t < m.hitAt + EXPIRY_GRACE_MS + 30 && Math.abs(angleDiff(m.a, sim.a)) <= arcW / 2 + 0.05) {
         m.blocked = t;
         api.success(undefined, { x: CX + Math.cos(m.a) * SR, y: CY + Math.sin(m.a) * SR });
@@ -75,7 +77,7 @@ function MeteorShield({ api }: GameProps) {
       }
     }
     const before = sim.ms.length;
-    sim.ms = sim.ms.filter((m) => m.blocked === undefined || t - m.blocked < 300);
+    sim.ms = sim.ms.filter((m) => m.blocked === null || t - m.blocked < 300);
     let changed = before !== sim.ms.length;
     if (api.isActive() && t >= sim.nextAt) {
       const a = api.rng.range(-Math.PI, Math.PI);
@@ -84,7 +86,7 @@ function MeteorShield({ api }: GameProps) {
       const hitAt = Math.max(t + travel * ((SPAWN_R - SR) / (SPAWN_R - CORE)), sim.lastHit + 160 + swing * api.window(260));
       const coreAt = hitAt + (travel * (SR - CORE)) / (SPAWN_R - CORE);
       const t0 = coreAt - travel;
-      sim.ms.push({ id: ++sim.id, a, t0, hitAt, coreAt });
+      sim.ms.push({ id: ++sim.id, a, t0, hitAt, coreAt, blocked: null });
       sim.lastA = a;
       sim.lastHit = hitAt;
       sim.nextAt = t + api.gap(900);

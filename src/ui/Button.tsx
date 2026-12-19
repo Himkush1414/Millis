@@ -1,11 +1,16 @@
-/** Pressable with spring feedback, UI sound and haptics. Min 48dp touch target. */
+/**
+ * Buttons. Solid, flat and quiet: the fill colour carries the hierarchy, not glow.
+ * Press feedback is a 90 ms ease-out dip to 97% (no spring, no overshoot).
+ * Minimum touch target 48 dp; primary actions are 56–64 dp tall.
+ */
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useSharedValue, withTiming } from 'react-native-reanimated';
+import { easeOut, MOTION } from '@/anim/motion';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio, type SoundName } from '@/audio';
 import { haptic } from '@/audio/haptics';
-import { fonts, motion, palette, radius, TOUCH_MIN, withAlpha } from '@/theme/tokens';
+import { fonts, palette, radius, TOUCH_MIN, withAlpha } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { AppText } from './Text';
 import { useTierTheme } from './ThemeContext';
@@ -29,19 +34,33 @@ export interface ButtonProps {
   testID?: string;
 }
 
-const HEIGHT: Record<Size, number> = { lg: 68, md: 54, sm: TOUCH_MIN };
+const HEIGHT: Record<Size, number> = { lg: 64, md: 56, sm: TOUCH_MIN };
+
+function usePress() {
+  const s = useSharedValue(1);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  return {
+    style,
+    down: () => {
+      s.value = withTiming(MOTION.press.scale, { duration: MOTION.press.ms, easing: easeOut });
+      Audio.unlock();
+    },
+    up: () => {
+      s.value = withTiming(1, { duration: 140, easing: easeOut });
+    },
+  };
+}
 
 export function Button({ label, sublabel, icon, onPress, variant = 'primary', size = 'md', disabled, sound = 'ui_tap', style, accessibilityLabel, children, color, testID }: ButtonProps) {
   const theme = useTierTheme();
-  const accent = color ?? (variant === 'gold' ? '#FFC857' : theme.primary);
-  const s = useSharedValue(1);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  const accent = color ?? (variant === 'gold' ? palette.gold : theme.primary);
+  const press = usePress();
   const h = HEIGHT[size];
   const filled = variant === 'primary' || variant === 'gold';
-  const fg = filled ? (variant === 'gold' ? '#2A1C00' : theme.onPrimary) : palette.text;
+  const fg = filled ? (variant === 'gold' ? '#2A1C00' : theme.onPrimary) : variant === 'ghost' ? accent : palette.text;
 
   return (
-    <Animated.View style={[anim, disabled && { opacity: 0.45 }, style]}>
+    <Animated.View style={[press.style, disabled && { opacity: 0.4 }, style]}>
       <Pressable
         testID={testID}
         accessibilityRole="button"
@@ -49,13 +68,8 @@ export function Button({ label, sublabel, icon, onPress, variant = 'primary', si
         accessibilityState={{ disabled: !!disabled }}
         disabled={disabled}
         hitSlop={6}
-        onPressIn={() => {
-          s.value = withSpring(0.94, motion.springPop);
-          Audio.unlock();
-        }}
-        onPressOut={() => {
-          s.value = withSpring(1, motion.spring);
-        }}
+        onPressIn={press.down}
+        onPressOut={press.up}
         onPress={() => {
           if (sound) Audio.play(sound);
           haptic('select');
@@ -63,33 +77,24 @@ export function Button({ label, sublabel, icon, onPress, variant = 'primary', si
         }}
         style={[
           styles.base,
-          { minHeight: h, borderRadius: size === 'sm' ? radius.md : radius.lg, paddingHorizontal: size === 'lg' ? 28 : 18 },
-          filled && { shadowColor: accent, shadowOpacity: 0.6, shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
-          variant === 'secondary' && { backgroundColor: palette.glass, borderWidth: 1, borderColor: withAlpha(accent, 0.4) },
+          { minHeight: h, borderRadius: size === 'sm' ? radius.sm + 4 : radius.md + 2, paddingHorizontal: size === 'lg' ? 24 : 18 },
+          filled && { backgroundColor: accent },
+          variant === 'secondary' && { borderWidth: 1, borderColor: withAlpha('#FFFFFF', 0.16), backgroundColor: withAlpha('#FFFFFF', 0.04) },
         ]}
       >
-        {filled ? (
-          <LinearGradient
-            colors={variant === 'gold' ? ['#FFE29A', '#FFC857', '#F59E2B'] : [theme.tertiary, theme.primary, theme.secondary]}
-            locations={[0, 0.45, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[StyleSheet.absoluteFill, { borderRadius: size === 'sm' ? radius.md : radius.lg }]}
-          />
-        ) : null}
         <View style={styles.row}>
-          {icon ? <Icon name={icon} size={size === 'lg' ? 26 : 20} color={variant === 'ghost' ? accent : fg} /> : null}
+          {icon ? <Icon name={icon} size={size === 'lg' ? 22 : 18} color={fg} /> : null}
           {label ? (
-            <View style={{ alignItems: icon ? 'flex-start' : 'center' }}>
+            <View style={{ alignItems: icon ? 'flex-start' : 'center', flexShrink: 1 }}>
               <AppText
-                variant={size === 'lg' ? 'title' : 'heading'}
-                color={variant === 'ghost' ? accent : fg}
-                style={{ fontFamily: size === 'lg' ? fonts.display : fonts.bodyBold, fontSize: size === 'lg' ? 22 : size === 'md' ? 16 : 14, letterSpacing: size === 'lg' ? 1.5 : 0.3 }}
+                color={fg}
+                numberOfLines={1}
+                style={{ fontFamily: size === 'lg' ? fonts.displaySemi : fonts.bodyBold, fontSize: size === 'lg' ? 18 : size === 'md' ? 16 : 14, lineHeight: size === 'lg' ? 24 : 20, letterSpacing: size === 'lg' ? 0.6 : 0.2 }}
               >
                 {label}
               </AppText>
               {sublabel ? (
-                <AppText variant="caption" color={withAlpha(fg === palette.text ? '#FFFFFF' : fg, 0.75)}>
+                <AppText variant="caption" color={withAlpha(filled ? fg : '#FFFFFF', filled ? 0.7 : 0.6)} numberOfLines={1}>
                   {sublabel}
                 </AppText>
               ) : null}
@@ -104,35 +109,29 @@ export function Button({ label, sublabel, icon, onPress, variant = 'primary', si
 
 /** Round icon-only button (pause, back, close). */
 export function IconButton({ icon, onPress, label, size = 48, color = palette.text, sound = 'ui_tap' }: { icon: IconName; onPress: () => void; label: string; size?: number; color?: string; sound?: SoundName | null }) {
-  const s = useSharedValue(1);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  const press = usePress();
   return (
-    <Animated.View style={anim}>
+    <Animated.View style={press.style}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
         hitSlop={8}
-        onPressIn={() => {
-          s.value = withSpring(0.88, motion.springPop);
-          Audio.unlock();
-        }}
-        onPressOut={() => {
-          s.value = withSpring(1, motion.spring);
-        }}
+        onPressIn={press.down}
+        onPressOut={press.up}
         onPress={() => {
           if (sound) Audio.play(sound);
           haptic('select');
           onPress();
         }}
-        style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.glass, borderWidth: 1, borderColor: palette.stroke }}
+        style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#FFFFFF', 0.06), borderWidth: 1, borderColor: withAlpha('#FFFFFF', 0.08) }}
       >
-        <Icon name={icon} size={size * 0.46} color={color} />
+        <Icon name={icon} size={size * 0.44} color={color} />
       </Pressable>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { justifyContent: 'center', alignItems: 'center', overflow: 'visible' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  base: { justifyContent: 'center', alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

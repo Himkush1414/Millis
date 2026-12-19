@@ -25,13 +25,18 @@ describe('save persistence', () => {
     expect(s.progress.highestReached).toBe(50);
     expect(s.progress.keys).toBe(0);
     expect(s.progress.keyLevelsAwarded).toEqual([5]);
-    expect(s.progress.unlockedCast).toEqual(expect.arrayContaining(['milli', 'tock']));
+    expect(s.progress.unlockedCast).toEqual(expect.arrayContaining(['milli', 'ohm', 'surge', 'zenith']));
     expect(s.progress.unlockedCast).not.toContain('nobody');
     expect(s.progress.titles).toEqual([]);
     expect(s.settings.masterVolume).toBe(1);
     expect(s.settings.muted).toBe(false);
     expect(s.stats.bestRt).toBeNull();
     expect(s.stats.perGame).toEqual({ a: { plays: 2, clears: 1, bestRt: 210 } });
+  });
+
+  it('migrates a save from the old ten-character cast', () => {
+    const s = sanitizeSave({ progress: { highestReached: 16, unlockedCast: ['milli', 'tock', 'bloop', 'glitch', 'kaboom'] } });
+    expect(s.progress.unlockedCast.sort()).toEqual(['milli', 'ohm', 'surge']);
   });
 
   it('records reactions and best times', () => {

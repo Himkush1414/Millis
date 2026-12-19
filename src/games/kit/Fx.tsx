@@ -4,7 +4,8 @@
  */
 import { useEffect, useImperativeHandle, useState, type Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { fonts, palette } from '@/theme/tokens';
 import { STAGE_W, type Point } from './types';
 
@@ -104,9 +105,9 @@ function Burst({ at, c1, c2, rt, reduceMotion }: { at: Point; c1: string; c2: st
 function Miss({ at }: { at: Point }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.back(2)) });
+    p.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
   }, [p]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2), transform: [{ scale: 0.3 + 0.7 * p.value }] }));
+  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2), transform: [{ scale: 0.7 + 0.3 * p.value }] }));
   return (
     <Animated.View style={[styles.miss, { left: at.x - 56, top: at.y - 56 }, style]}>
       <View style={[styles.missBar, { transform: [{ rotate: '45deg' }] }]} />

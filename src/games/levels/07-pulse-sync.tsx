@@ -4,7 +4,8 @@
  * Off by more than the tolerance (or skipping a beat) ends the run.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { Backdrop, Glyph, StageText } from '../kit/primitives';

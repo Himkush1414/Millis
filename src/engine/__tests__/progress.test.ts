@@ -1,5 +1,5 @@
 import {
-  addKeys, allCheckpoints, clearLevel, initialProgress, isCheckpoint, reachLevel,
+  addKeys, allCheckpoints, clearLabel, clearLevel, initialProgress, isCheckpoint, reachLevel,
   registerFail, retryLevelFor, unlockedCheckpoints, WELCOME_KEYS,
 } from '../progress';
 
@@ -65,8 +65,9 @@ describe('keys', () => {
 describe('unlocks and titles', () => {
   it('unlocks the cast by level', () => {
     const r = reachLevel(initialProgress(), 15);
-    expect(r.newCast).toEqual(expect.arrayContaining(['bloop', 'volta', 'kaboom']));
-    expect(r.state.unlockedCast).not.toContain('nyx');
+    expect(r.newCast).toEqual(['surge']);
+    expect(r.state.unlockedCast).not.toContain('zenith');
+    expect(reachLevel(r.state, 20).newCast).toEqual(['zenith']);
   });
 
   it('marks new checkpoints only the first time', () => {
@@ -82,9 +83,16 @@ describe('unlocks and titles', () => {
     expect(clearLevel(c30.state, 50).newTitles).toEqual(['one-human-limit']);
   });
 
-  it('unlocks Glitch on the first fail only', () => {
-    const f1 = registerFail(initialProgress());
-    expect(f1.newCast).toEqual(['glitch']);
-    expect(registerFail(f1.state).newCast).toEqual([]);
+  it('unlocks no one on a fail', () => {
+    expect(registerFail(initialProgress()).newCast).toEqual([]);
+  });
+});
+
+describe('clear labels', () => {
+  it('call only real checkpoints (5, 10, 15, …) checkpoints', () => {
+    expect(clearLabel(5)).toBe('Checkpoint · Level 5 cleared');
+    expect(clearLabel(10)).toBe('Checkpoint · Level 10 cleared');
+    expect(clearLabel(15)).toBe('Checkpoint · Level 15 cleared');
+    for (const l of [1, 4, 13, 14, 19, 21, 49]) expect(clearLabel(l)).toBe(`Level ${l} cleared`);
   });
 });

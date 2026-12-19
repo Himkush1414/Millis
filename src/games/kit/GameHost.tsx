@@ -7,7 +7,8 @@
  */
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio, type SoundName } from '@/audio';
 import { haptic } from '@/audio/haptics';
 import { getDifficulty, windowFor } from '@/engine/difficulty';

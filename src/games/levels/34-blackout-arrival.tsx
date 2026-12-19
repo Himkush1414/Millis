@@ -4,7 +4,8 @@
  * where it really was.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -23,18 +24,19 @@ interface Shot {
   dur: number;
   darkAt: number;
   arriveAt: number;
-  tappedAt?: number;
+  tappedAt: number | null;
 }
 
 function Comet({ s }: { s: Shot }) {
   const clock = useClock();
   const tapped = s.tappedAt ?? -1;
+  const { t0, dur, darkAt } = s; // capture numbers, not the shot: captured objects are frozen on native
   const st = useAnimatedStyle(() => {
     const t = tapped >= 0 ? tapped : clock.value;
-    const k = (t - s.t0) / s.dur;
+    const k = (t - t0) / dur;
     const x = START_X + (GATE_X - START_X) * k;
     // visible before blackout; after the tap it reappears where it truly was
-    const vis = clock.value < s.darkAt ? 1 : tapped >= 0 ? 0.85 : 0;
+    const vis = clock.value < darkAt ? 1 : tapped >= 0 ? 0.85 : 0;
     return { opacity: vis, transform: [{ translateX: x - 150 }] };
   });
   return (
@@ -60,21 +62,21 @@ function BlackoutArrival({ api }: GameProps) {
 
   useTicker((t) => {
     const s = sim.s;
-    if ((!s || s.tappedAt !== undefined) && t >= sim.nextAt && api.isActive()) {
+    if ((!s || s.tappedAt !== null) && t >= sim.nextAt && api.isActive()) {
       const dur = api.rng.range(1300, 2300) / Math.sqrt(api.d.speed);
       const hidden = api.rng.range(0.35, 0.45 + 0.25 * api.d.complexity);
-      sim.s = { id: ++sim.id, y: api.rng.range(330, 1080), t0: t, dur, darkAt: t + dur * (1 - hidden), arriveAt: t + dur };
+      sim.s = { id: ++sim.id, y: api.rng.range(330, 1080), t0: t, dur, darkAt: t + dur * (1 - hidden), arriveAt: t + dur, tappedAt: null };
       api.sfx('cue', 0.6);
       rerender();
       return;
     }
-    if (s && s.tappedAt === undefined && t > s.arriveAt + tol + EXPIRY_GRACE_MS) api.fail('It already arrived', { x: GATE_X, y: s.y });
+    if (s && s.tappedAt === null && t > s.arriveAt + tol + EXPIRY_GRACE_MS) api.fail('It already arrived', { x: GATE_X, y: s.y });
   });
 
   usePointer({
     down: (p) => {
       const s = sim.s;
-      if (!s || s.tappedAt !== undefined || p.t < s.t0) return;
+      if (!s || s.tappedAt !== null || p.t < s.t0) return;
       const err = Math.round(p.t - s.arriveAt);
       s.tappedAt = p.t;
       rerender();
