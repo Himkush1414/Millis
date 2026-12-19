@@ -5,7 +5,7 @@
  *   intro|countdown|flash → play → clear → [cinematic] → [breather | milestone] → [stinger] → next level
  *   play → fail → (revive → countdown → play) | try again | menu
  */
-import { useKeepAwake } from 'expo-keep-awake';
+import { useKeepScreenOn } from '@/hooks/useKeepScreenOn';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -51,7 +51,7 @@ interface Talk {
 const targetOf = (level: number) => targetFor(level, gameForLevel(level).targetScale ?? 1);
 
 export default function Play() {
-  useKeepAwake();
+  useKeepScreenOn();
   const params = useLocalSearchParams<{ start?: string }>();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
