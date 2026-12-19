@@ -5,10 +5,12 @@
  *   intro|countdown|flash → play → clear → [cinematic] → [breather | milestone] → [stinger] → next level
  *   play → fail → (revive → countdown → play) | try again | menu
  */
-import { useKeepAwake } from 'expo-keep-awake';
+import { useKeepScreenOn } from '@/hooks/useKeepScreenOn';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
@@ -21,11 +23,11 @@ import { attemptSeed, hashSeed } from '@/engine/rng';
 import { canRevive, createRun, runReducer, type RunAction, type RunState } from '@/engine/run';
 import { hasBreatherAfter, isTierEntry, milestoneAfter, tierFor } from '@/engine/tiers';
 import { average } from '@/engine/timing';
-import { GameHost } from '@/games/kit/GameHost';
+import { currentStreak, GameHost, resetStreak } from '@/games/kit/GameHost';
 import { gameForLevel } from '@/games/registry';
-import { Hud, RuleChip } from '@/play/Hud';
+import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic } from '@/play/Moments';
-import { Cameo, ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, type ToastItem } from '@/play/Overlays';
+import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, type ToastItem } from '@/play/Overlays';
 import { playLayout } from '@/stage/layout';
 import { nextAttempt, onFail, onLevelClear, onLevelStart, onReaction, onRunEnd, onRunStart, spendKeyForRevive } from '@/store/actions';
 import { getSave, useSave } from '@/store/store';
@@ -37,6 +39,9 @@ type Step =
   | 'intro' | 'countdown' | 'flash' | 'play' | 'clear' | 'breather' | 'milestone' | 'stinger'
   | 'cinematic30' | 'cinematic50' | 'fail' | 'reviveCount';
 
+/** Full-screen moments: the game layer is hidden under these so its text never shows through. */
+const COVERING_STEPS: ReadonlySet<Step> = new Set<Step>(['breather', 'milestone', 'stinger', 'cinematic30', 'cinematic50', 'fail']);
+
 interface Talk {
   speaker: keyof typeof CAST;
   text: string;
@@ -46,7 +51,7 @@ interface Talk {
 const targetOf = (level: number) => targetFor(level, gameForLevel(level).targetScale ?? 1);
 
 export default function Play() {
-  useKeepAwake();
+  useKeepScreenOn();
   const params = useLocalSearchParams<{ start?: string }>();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -67,8 +72,8 @@ export default function Play() {
   const [resuming, setResuming] = useState(false);
   const [seed, setSeed] = useState(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [cameo, setCameo] = useState<Talk | null>(null);
   const [talk, setTalk] = useState<Talk | null>(null);
+  const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
   const stingerNext = useRef<() => void>(() => undefined);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -120,25 +125,23 @@ export default function Play() {
       later(1300, () => {
         Audio.play('unlock_character');
         const names = ev.newCast.map((id) => CAST[id].name).join(', ');
-        toast({ icon: 'sparkle', text: ev.newCast.length > 1 ? `New friends · ${names}` : `New friend · ${names}`, color: CAST[first].colors.glow });
+        toast({ icon: 'cast', text: `New in the cast · ${names}`, color: CAST[first].colors.glow });
       });
     }
     setStep(mode);
     if (mode === 'flash') {
       Audio.play('beast_flash');
-      const c = say('cameo', lvl);
-      setCameo(c);
-      later(3400, () => setCameo(null));
       later(1600, () => {
         dispatch({ type: 'begin' });
         setStep('play');
       });
     }
-  }, [dispatch, later, say, toast]);
+  }, [dispatch, later, toast]);
 
   // First level of the run.
   useEffect(() => {
     onRunStart();
+    resetStreak();
     runStart.current = Date.now();
     enterLevel(firstLevel, 'intro');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -151,7 +154,7 @@ export default function Play() {
     const mode = tierFor(next).breather ? 'countdown' : 'flash';
     if (isTierEntry(next)) {
       const situation: Situation = tierFor(next).id === 'beast' ? 'beast' : tierFor(next).id === 'legendary' ? 'legendary' : tierFor(next).id === 'beyond' ? 'beyond' : 'cheer';
-      const prefer: CastId = situation === 'beast' ? 'kaboom' : situation === 'legendary' ? 'nyx' : situation === 'beyond' ? 'prism' : 'volta';
+      const prefer: CastId = situation === 'beast' ? 'surge' : situation === 'legendary' || situation === 'beyond' ? 'zenith' : 'milli';
       const unlockedNow = [...getSave().progress.unlockedCast, prefer];
       const p = pickLine(situation, { level: next, unlocked: unlockedNow, prefer, seed: next });
       setTalk({ speaker: p.speaker, text: p.text, expression: p.line.expression });
@@ -197,6 +200,7 @@ export default function Play() {
 
   // ── game callbacks ──
   const handleSuccess = useCallback((rt: number | undefined) => {
+    setStreak(currentStreak());
     dispatch({ type: 'success', rt });
     const { newBest } = onReaction(def.id, rt);
     if (newBest && rt !== undefined) {
@@ -207,14 +211,13 @@ export default function Play() {
 
   const handleFail = useCallback((reason: string, lateByMs?: number) => {
     dispatch({ type: 'fail', fail: { reason, lateByMs } });
-    const { newCast } = onFail(reason);
+    setStreak(0);
+    onFail(reason);
     later(850, () => {
       Audio.play('level_fail');
-      const first = newCast.includes('glitch');
-      setTalk(first ? say('firstFail', runRef.current.level, undefined, 'glitch') : say('fail', runRef.current.level));
       setStep('fail');
     });
-  }, [dispatch, later, say]);
+  }, [dispatch, later]);
 
   // ── pause handling ──
   const pause = useCallback(() => {
@@ -258,12 +261,11 @@ export default function Play() {
     setPaused(false);
     setResuming(false);
     onRunStart();
+    resetStreak();
+    setStreak(0);
     runStart.current = Date.now();
-    const t = say('retry', lvl);
-    setCameo(t);
-    later(3000, () => setCameo(null));
     enterLevel(lvl, 'intro');
-  }, [endRun, enterLevel, later, say]);
+  }, [endRun, enterLevel]);
 
   const revive = useCallback(() => {
     if (!canRevive(runRef.current, getSave().progress.keys)) return;
@@ -272,47 +274,46 @@ export default function Play() {
     haptic('heavy');
     dispatch({ type: 'revive' });
     setJustRevived(true);
-    const t = say('revive', runRef.current.level);
-    setCameo(t);
-    later(3200, () => setCameo(null));
     setStep('reviveCount');
-  }, [dispatch, later, say]);
+  }, [dispatch]);
 
   const running = step === 'play' && !paused && !resuming;
   const avgMs = useMemo(() => average(run.levelRts), [run.levelRts]);
   const bestMs = run.levelRts.length ? Math.min(...run.levelRts) : null;
   const needsSoundWarning = !!def.needsSound && Audio.isMuted() && !settings.visualSoundCues;
   const nextDef = gameForLevel(Math.min(50, level + 1));
+  const covered = COVERING_STEPS.has(step);
+  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? 160 : 220 }) }));
 
   return (
     <TierThemeContext.Provider value={theme}>
       <View style={styles.root}>
         <Background theme={theme} intensity={0.55} />
 
-        <View style={{ position: 'absolute', left: layout.stageX, top: layout.stageY, width: layout.fit.width, height: layout.fit.height }}>
-          <View style={[StyleSheet.absoluteFill, styles.stageFrame, { borderColor: 'rgba(255,255,255,0.07)' }]} />
-          <GameHost
-            key={`${level}-${seed}-${run.mountKey}`}
-            def={def}
-            level={level}
-            seed={seed}
-            target={run.target}
-            progressStart={run.progress}
-            running={running}
-            revived={justRevived}
-            scale={layout.fit.scale}
-            reduceMotion={settings.reduceMotion}
-            reduceFlashing={settings.reduceFlashing}
-            visualSoundCues={settings.visualSoundCues}
-            onSuccess={handleSuccess}
-            onFail={handleFail}
-          />
-        </View>
+        <Animated.View pointerEvents={covered ? 'none' : 'box-none'} style={[StyleSheet.absoluteFill, gameLayerStyle]}>
+          <View style={{ position: 'absolute', left: layout.stageX, top: layout.stageY, width: layout.fit.width, height: layout.fit.height }}>
+            <GameHost
+              key={`${level}-${seed}-${run.mountKey}`}
+              def={def}
+              level={level}
+              seed={seed}
+              target={run.target}
+              progressStart={run.progress}
+              running={running}
+              revived={justRevived}
+              scale={layout.fit.scale}
+              reduceMotion={settings.reduceMotion}
+              reduceFlashing={settings.reduceFlashing}
+              visualSoundCues={settings.visualSoundCues}
+              onSuccess={handleSuccess}
+              onFail={handleFail}
+            />
+          </View>
 
-        <View style={[styles.hudWrap, { left: insets.left, right: insets.right }]}>
-          <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} onPause={pause} height={layout.hudTop} top={insets.top} />
-        </View>
-        <RuleChip text={def.rule} theme={theme} bottom={insets.bottom + 6} />
+          <View style={[styles.hudWrap, { left: insets.left, right: insets.right }]}>
+            <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} top={insets.top} />
+          </View>
+        </Animated.View>
 
         {step === 'intro' ? (
           <IntroCard level={level} def={def} tier={tier} theme={theme} needsSoundWarning={needsSoundWarning} onReady={() => setStep('countdown')} />
@@ -355,7 +356,7 @@ export default function Play() {
             line={talk.text}
             expression={talk.expression}
             major={milestoneAfter(level) === 'major'}
-            checkpoint={isCheckpoint(level + 1)}
+            checkpoint={isCheckpoint(level)}
             reduceMotion={settings.reduceMotion}
             onDone={() => goNext(level)}
           />
@@ -373,25 +374,18 @@ export default function Play() {
             onDone={quit}
           />
         ) : null}
-        {step === 'fail' && talk ? (
+        {step === 'fail' ? (
           <FailPanel
             level={level}
-            reason={run.fail?.reason ?? 'Mistake'}
+            reason={run.fail?.reason ?? 'Missed'}
             lateByMs={run.fail?.lateByMs}
-            progress={run.progress}
-            target={run.target}
-            speaker={talk.speaker}
-            line={talk.text}
-            expression={talk.expression}
+            avgMs={avgMs}
             keys={keys}
             canRevive={canRevive(run, keys)}
-            revived={run.revived}
             retryLevel={retryLevelFor(level)}
             theme={theme}
-            tier={tier}
             onRevive={revive}
             onRetry={retry}
-            onShop={() => router.push('/shop')}
             onMenu={quit}
           />
         ) : null}
@@ -407,7 +401,6 @@ export default function Play() {
           />
         ) : null}
 
-        {cameo ? <Cameo speaker={cameo.speaker} text={cameo.text} expression={cameo.expression} tier={tier.id} bottom={layout.hudBottom + 8} /> : null}
         <Toasts items={toasts} top={layout.hudTop + 6} />
       </View>
     </TierThemeContext.Provider>
@@ -417,5 +410,4 @@ export default function Play() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.ink, overflow: 'hidden' },
   hudWrap: { position: 'absolute', top: 0 },
-  stageFrame: { borderRadius: 18, borderWidth: 1, backgroundColor: 'rgba(0,0,0,0.22)' },
 });

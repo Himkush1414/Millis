@@ -8,7 +8,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, Mover, Orb, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#C6FF5E';
 const BAND_TOP = 1000;
 const BAND_BOT = 1130;
 const BAND_MID = (BAND_TOP + BAND_BOT) / 2;

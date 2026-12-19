@@ -2,14 +2,15 @@
  * Level 42 — Change Spot (change detection). Study the field. It blinks out for an instant,
  * and when it returns ONE shape has changed — swapped or turned. Tap it.
  */
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
 import { Backdrop, DrainBar, Glyph, StageText, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#C9B8FF';
+const ACCENT = '#FFCF8A';
 const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'star', 'diamond', 'hex', 'heart', 'arrow', 'moon', 'bolt', 'cross', 'drop'];
 const SIZE = 100;
 /** Shapes whose 90° and 180° turns look different (a turned square would be invisible). */

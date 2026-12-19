@@ -3,14 +3,15 @@
  * Tap exactly as the hand crosses the mark. After each hit the hand may reverse.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { Backdrop, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#A0FFDA';
 const MARK = '#FF7CF2';
 const CX = STAGE_W / 2;
 const CY = 720;

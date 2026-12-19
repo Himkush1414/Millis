@@ -4,14 +4,15 @@
  * Every spike passed counts. Spikes are always far enough apart to be dodgeable.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { Backdrop, Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#FFA8D8';
 const FLOOR = 980;
 const CEIL = 420;
 const PX = 230;
@@ -29,7 +30,8 @@ interface Spike {
 
 function SpikeView({ s, v }: { s: Spike; v: number }) {
   const clock = useClock();
-  const st = useAnimatedStyle(() => ({ transform: [{ translateX: SPAWN_X - (clock.value - s.t0) * v - SPIKE_W / 2 }] }));
+  const t0 = s.t0; // capture the number, not the spike: captured objects are frozen on native
+  const st = useAnimatedStyle(() => ({ transform: [{ translateX: SPAWN_X - (clock.value - t0) * v - SPIKE_W / 2 }] }));
   const y = s.side === 'floor' ? FLOOR + PR - 110 : CEIL - PR;
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: y, width: SPIKE_W, height: 110 }, st]}>

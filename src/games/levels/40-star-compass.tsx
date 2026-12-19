@@ -9,7 +9,7 @@ import { swipeDirection } from '../kit/geometry';
 import { Backdrop, Glyph, Sprite, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#B4A6FF';
 const CX = STAGE_W / 2;
 const CY = STAGE_H / 2;
 const DISTRACT: Shape[] = ['circle', 'square', 'triangle', 'hex', 'cross', 'diamond'];

@@ -1,17 +1,23 @@
 /**
- * Typewriter speech bubble with blip-speech: each character's voice blips play in sync
- * with the text as it types out. Tap to finish instantly.
+ * A character's line, set as a caption rather than a chat bubble: a thin accent bar in the
+ * speaker's colour, their name in small caps, then the line. The text types out quickly
+ * with the character's voice blips; tap to show it all at once.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { Audio, type SoundName } from '@/audio';
 import type { CastId } from '@/engine/progress';
-import { fonts, palette, radius, withAlpha } from '@/theme/tokens';
+import { fonts, palette } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
 import { CAST } from './cast';
 
-export function SpeechBubble({ speaker, text, onDone, tail = 'left', compact, voice = true }: { speaker: CastId; text: string; onDone?: () => void; tail?: 'left' | 'top' | 'none'; compact?: boolean; voice?: boolean }) {
+const TYPE_MS = 18;
+
+export function SpeechBubble({ speaker, text, onDone, compact, voice = true, align = 'left' }: {
+  speaker: CastId; text: string; onDone?: () => void; compact?: boolean; voice?: boolean; align?: 'left' | 'center';
+  /** @deprecated captions have no tail; kept so old call sites compile. */
+  tail?: 'left' | 'top' | 'none';
+}) {
   const [shown, setShown] = useState(0);
   const done = useRef(false);
   const member = CAST[speaker];
@@ -23,8 +29,8 @@ export function SpeechBubble({ speaker, text, onDone, tail = 'left', compact, vo
     const timer = setInterval(() => {
       i += 1;
       setShown(i);
-      if (voice && i % 3 === 1 && text[i - 1] && /\S/.test(text[i - 1] as string)) {
-        Audio.play(`voice_${speaker}_${(i * 7) % 4}` as SoundName, 0.55);
+      if (voice && i % 4 === 1 && text[i - 1] && /\S/.test(text[i - 1] as string)) {
+        Audio.play(`voice_${member.voice}_${(i * 7) % 4}` as SoundName, 0.45);
       }
       if (i >= text.length) {
         clearInterval(timer);
@@ -33,60 +39,34 @@ export function SpeechBubble({ speaker, text, onDone, tail = 'left', compact, vo
           onDone?.();
         }
       }
-    }, 26);
+    }, TYPE_MS);
     return () => clearInterval(timer);
     // onDone intentionally excluded: a new callback must not restart the text.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, speaker, voice]);
 
+  const size = compact ? 15 : 17;
+  const lh = compact ? 21 : 24;
   return (
-    <Animated.View entering={FadeIn.duration(180)}>
-      <Pressable accessibilityRole="text" accessibilityLabel={`${member.name}: ${text}`} onPress={() => setShown(text.length)}>
-        <View style={[styles.bubble, compact && styles.compact, { borderColor: withAlpha(member.colors.glow, 0.45), shadowColor: member.colors.glow }]}>
-          {tail === 'left' ? <View style={[styles.tailLeft, { borderRightColor: withAlpha(member.colors.glow, 0.45) }]} /> : null}
-          {tail === 'top' ? <View style={[styles.tailTop, { borderBottomColor: withAlpha(member.colors.glow, 0.45) }]} /> : null}
-          <AppText variant="label" color={member.colors.glow} style={{ marginBottom: 4 }}>
-            {member.name}
+    <Pressable accessibilityRole="text" accessibilityLabel={`${member.name}: ${text}`} onPress={() => setShown(text.length)} style={[styles.row, align === 'center' && { alignSelf: 'center' }]}>
+      <View style={[styles.bar, { backgroundColor: member.colors.glow }]} />
+      <View style={{ flexShrink: 1 }}>
+        <AppText variant="label" color={member.colors.glow} style={{ marginBottom: 4 }}>
+          {member.name}
+        </AppText>
+        <View>
+          {/* the full text, invisible, reserves the final size so nothing jumps */}
+          <AppText style={{ opacity: 0, fontFamily: fonts.bodySemi, fontSize: size, lineHeight: lh }}>{text}</AppText>
+          <AppText style={[StyleSheet.absoluteFill, { fontFamily: fonts.bodySemi, fontSize: size, lineHeight: lh }]} color={palette.text}>
+            {text.slice(0, shown)}
           </AppText>
-          <View>
-            {/* invisible full text reserves the final size so the bubble never jumps */}
-            <AppText variant={compact ? 'small' : 'body'} style={{ opacity: 0, fontFamily: fonts.bodySemi }}>
-              {text}
-            </AppText>
-            <AppText variant={compact ? 'small' : 'body'} style={[StyleSheet.absoluteFill, { fontFamily: fonts.bodySemi }]}>
-              {text.slice(0, shown)}
-            </AppText>
-          </View>
         </View>
-      </Pressable>
-    </Animated.View>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  bubble: {
-    backgroundColor: 'rgba(14,16,32,0.92)',
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 6,
-    maxWidth: 420,
-  },
-  compact: { paddingVertical: 10, paddingHorizontal: 14 },
-  tailLeft: {
-    position: 'absolute', left: -10, top: 22, width: 0, height: 0,
-    borderTopWidth: 8, borderBottomWidth: 8, borderRightWidth: 10,
-    borderTopColor: 'transparent', borderBottomColor: 'transparent',
-  },
-  tailTop: {
-    position: 'absolute', top: -10, left: 40, width: 0, height: 0,
-    borderLeftWidth: 8, borderRightWidth: 8, borderBottomWidth: 10,
-    borderLeftColor: 'transparent', borderRightColor: 'transparent',
-  },
+  row: { flexDirection: 'row', gap: 12, maxWidth: 420 },
+  bar: { width: 3, borderRadius: 2, alignSelf: 'stretch' },
 });
-
-export const BUBBLE_TEXT_COLOR = palette.text;

@@ -3,7 +3,8 @@
  * there were. Small counts can be "seen" instantly; bigger ones need a sharp estimate.
  */
 import { Text, View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { fonts } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -11,7 +12,7 @@ import { PLAY, dist } from '../kit/geometry';
 import { Backdrop, DrainBar, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#FFB86B';
 const DOT = 46;
 const FIELD = { top: 260, bottom: 860 };
 const BTN_Y = 1080;

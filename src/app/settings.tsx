@@ -6,7 +6,7 @@ import { Audio } from '@/audio';
 import { updateSettings } from '@/store/actions';
 import { resetProgress, useSave } from '@/store/store';
 import type { Settings } from '@/engine/save';
-import { palette, radius, withAlpha } from '@/theme/tokens';
+import { palette } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Glass } from '@/ui/Glass';
 import { Screen } from '@/ui/Screen';
@@ -85,7 +85,7 @@ export default function SettingsScreen() {
       <Glass style={{ gap: 18 }}>
         <AppText variant="label" color={palette.textDim}>Accessibility</AppText>
         <Toggle label="Reduce flashing" desc="Replaces flashes with soft fades. Recommended if you are sensitive to light." k="reduceFlashing" />
-        <Toggle label="Reduce motion" desc="Calmer backgrounds, no screen shake, fewer particles." k="reduceMotion" />
+        <Toggle label="Reduce motion" desc="No slides, floating or screen shake. Fades stay." k="reduceMotion" />
         <Toggle label="Visual sound cues" desc="Sound-based levels (13, 48) also show a visual cue at the same moment." k="visualSoundCues" />
         <AppText variant="caption" color={palette.textMute}>
           Millis never relies on color alone: every good/bad object also has its own shape.
@@ -106,11 +106,9 @@ export default function SettingsScreen() {
           <Button label="Reset progress" icon="refresh" variant="secondary" color={palette.bad} onPress={() => setConfirm(true)} />
         )}
       </Glass>
-      <View style={[styles.about, { borderColor: withAlpha('#FFFFFF', 0.08) }]}>
-        <AppText variant="caption" color={palette.textMute} align="center">
-          Millis {version} · All sounds synthesised procedurally · Fonts: Unbounded, Manrope, JetBrains Mono (SIL OFL) · MIT © Himkush1414
-        </AppText>
-      </View>
+      <AppText variant="caption" color={palette.textMute} align="center" style={{ marginTop: 4 }}>
+        Version {version}
+      </AppText>
     </Screen>
   );
 }
@@ -119,5 +117,4 @@ const styles = StyleSheet.create({
   segRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 44 },
   seg: { flex: 1, borderRadius: 4, minWidth: 14 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
-  about: { borderTopWidth: 1, paddingTop: 14, borderRadius: radius.sm },
 });

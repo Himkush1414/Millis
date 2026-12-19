@@ -4,7 +4,8 @@
  * the grace time, or lift, and it's over. Every second survived counts.
  */
 import { useMemo } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -12,7 +13,7 @@ import { clamp } from '../kit/geometry';
 import { Mover, StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#FF8F70';
 const WALL = '#2A1B4A';
 const SHIP_Y = 1120;
 const SHIP_R = 34;

@@ -4,14 +4,15 @@
  * Each ring slowly closes in: hesitate too long and it traps you.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { Backdrop, DrainBar, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#FFA94D';
 const CX = STAGE_W / 2;
 const CY = 760;
 const RING_R = 240;

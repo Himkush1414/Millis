@@ -1,63 +1,76 @@
-/** In-game HUD: level + tier, game title, progress meter, pause; and the bottom rule chip. */
+/**
+ * In-game HUD, all at the top so the bottom of the screen is free for play:
+ * pause · level and game title with its rule · reactions so far, then a progress line.
+ */
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { withTiming } from 'react-native-reanimated';
+import { easeOut } from '@/anim/motion';
+import { useAnimatedStyle } from '@/anim/worklets';
 import type { TierInfo } from '@/engine/tiers';
 import type { GameDef } from '@/games/kit/types';
-import { palette, radius, withAlpha, type TierTheme } from '@/theme/tokens';
+import { fonts, palette, withAlpha, type TierTheme } from '@/theme/tokens';
 import { IconButton } from '@/ui/Button';
 import { AppText } from '@/ui/Text';
 
-export function Hud({ level, tier, theme, def, progress, target, onPause, height, top }: {
-  level: number; tier: TierInfo; theme: TierTheme; def: GameDef; progress: number; target: number; onPause: () => void; height: number; top: number;
+export function Hud({ level, theme, def, progress, target, streak = 0, onPause, height, top }: {
+  level: number; tier: TierInfo; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number; top: number;
 }) {
   const k = Math.min(1, progress / Math.max(1, target));
-  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withSpring(Math.max(0.001, k), { damping: 16, stiffness: 160 }) }] }), [k]);
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: 200, easing: easeOut }) }] }));
   return (
     <View style={[styles.hud, { height, paddingTop: top }]}>
-      <IconButton icon="pause" label="Pause" onPress={onPause} size={42} />
-      <View style={{ flex: 1, marginHorizontal: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={[styles.levelBadge, { backgroundColor: withAlpha(theme.primary, 0.16), borderColor: withAlpha(theme.primary, 0.5) }]}>
-            <AppText variant="mono" color={theme.primary} style={{ fontSize: 13 }}>
-              LV {level}
-            </AppText>
-          </View>
-          <AppText variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>
+      <View style={styles.row}>
+        <IconButton icon="pause" label="Pause" onPress={onPause} size={44} />
+        <View style={{ flex: 1, marginHorizontal: 12 }}>
+          <AppText numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20 }}>
+            <AppText style={{ fontFamily: fonts.monoBold, fontSize: 14 }} color={theme.primary}>{level} </AppText>
             {def.title}
           </AppText>
+          <AppText variant="caption" color={palette.textDim} numberOfLines={1} style={{ fontFamily: fonts.body }}>
+            {def.rule}
+          </AppText>
         </View>
-        <View style={styles.meterTrack} accessibilityLabel={`Progress ${progress} of ${target}`}>
-          <Animated.View style={[styles.meterFill, { backgroundColor: theme.primary, shadowColor: theme.primary }, fill]} />
+        <StreakChip n={streak} color={theme.primary} />
+        <View accessible accessibilityLabel={`Progress ${progress} of ${target}`}>
+          <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18 }}>
+            {progress}
+            <AppText variant="mono" color={palette.textMute}>/{target}</AppText>
+          </AppText>
         </View>
       </View>
-      <View style={{ alignItems: 'flex-end', minWidth: 56 }}>
-        <AppText variant="mono" style={{ fontSize: 18 }}>
-          {progress}
-          <AppText variant="mono" color={palette.textMute}>/{target}</AppText>
-        </AppText>
-        <AppText variant="micro" color={withAlpha(theme.primary, 0.9)}>{tier.name.toUpperCase()}</AppText>
+      <View style={styles.track}>
+        <Animated.View style={[styles.fill, { backgroundColor: theme.primary }, fill]} />
       </View>
     </View>
   );
 }
 
-export function RuleChip({ text, theme, bottom }: { text: string; theme: TierTheme; bottom: number }) {
+/**
+ * The run streak. It appears at 3, fills toward each next 5, and warms from the tier colour
+ * to white-hot as it grows. It counts across levels and resets on a mistake.
+ */
+function StreakChip({ n, color }: { n: number; color: string }) {
+  const k = n > 0 && n % 5 === 0 ? 1 : (n % 5) / 5;
+  const show = n >= 3;
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: 160, easing: easeOut }) }] }));
+  const vis = useAnimatedStyle(() => ({ opacity: withTiming(show ? 1 : 0, { duration: 180, easing: easeOut }) }));
+  const hot = n >= 20 ? palette.white : n >= 10 ? '#FFE37A' : color;
   return (
-    <View pointerEvents="none" style={[styles.ruleWrap, { paddingBottom: bottom }]}>
-      <View style={[styles.rule, { borderColor: withAlpha(theme.primary, 0.3) }]}>
-        <AppText variant="small" color={palette.textDim} align="center" numberOfLines={2}>
-          {text}
-        </AppText>
+    <Animated.View style={[styles.streak, { borderColor: withAlpha(hot, 0.45) }, vis]} accessible={show} accessibilityLabel={`Streak ${n}`}>
+      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 14, lineHeight: 16 }} color={hot}>×{n}</AppText>
+      <View style={styles.streakTrack}>
+        <Animated.View style={[styles.streakFill, { backgroundColor: hot }, fill]} />
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  hud: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 },
-  levelBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.sm, borderWidth: 1 },
-  meterTrack: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.08)', marginTop: 7, overflow: 'hidden' },
-  meterFill: { height: 6, borderRadius: 3, width: '100%', transformOrigin: 'left', shadowOpacity: 0.8, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
-  ruleWrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 16 },
-  rule: { backgroundColor: 'rgba(10,12,24,0.7)', borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 6, maxWidth: 560 },
+  streak: { marginRight: 12, paddingHorizontal: 8, paddingTop: 4, paddingBottom: 5, borderRadius: 8, borderWidth: 1, alignItems: 'center', gap: 3, minWidth: 44 },
+  streakTrack: { width: 30, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
+  streakFill: { width: 30, height: 3, transformOrigin: 'left' },
+  hud: { paddingHorizontal: 16, justifyContent: 'center', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  track: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  fill: { height: 3, width: '100%', transformOrigin: 'left' },
 });

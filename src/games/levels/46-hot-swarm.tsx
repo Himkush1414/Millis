@@ -10,7 +10,7 @@ import { buildPath, pathPoint, randomWaypoints, type TimedPath } from '../kit/pa
 import { Backdrop, Glyph, Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#FF9B3D';
 const PLAIN = 'rgba(234,246,255,0.75)';
 const DECOY = '#FF7CF2';
 const R = 46;

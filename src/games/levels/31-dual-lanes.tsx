@@ -3,14 +3,15 @@
  * half's ship to its other lane. Walls fall independently on each side. Both must survive.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { Backdrop, Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#5EB8FF';
 const HOT = '#FF7CF2';
 const LANE_W = STAGE_W / 4;
 const laneX = (l: number) => LANE_W * l + LANE_W / 2;
@@ -29,7 +30,8 @@ interface Wave {
 
 function WallView({ w, v }: { w: Wave; v: number }) {
   const clock = useClock();
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - w.t0) * v }] }));
+  const t0 = w.t0; // capture the number, not the wave: captured objects are frozen on native
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - t0) * v }] }));
   const c = w.half === 0 ? ACCENT : HOT;
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: LANE_W * w.lane + 12, top: 0, width: LANE_W - 24, height: WALL_H, borderRadius: 12, borderWidth: 4, borderColor: c, backgroundColor: 'rgba(10,10,30,0.9)', overflow: 'hidden' }, st]}>

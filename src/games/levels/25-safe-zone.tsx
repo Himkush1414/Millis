@@ -4,7 +4,8 @@
  * Starts when you touch the zone.
  */
 import { useMemo } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY } from '../kit/geometry';
@@ -12,7 +13,7 @@ import { buildPath, pathPoint, randomWaypoints } from '../kit/path';
 import { Backdrop, StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#7CF29A';
+const ACCENT = '#5EC8FF';
 const R_START = 210;
 const R_MIN = 105;
 const TICK = 1000;

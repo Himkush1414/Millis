@@ -9,7 +9,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, DrainBar, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#3DFF8E';
 const KEY = 190;
 const PAD_TOP = 640;
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''];

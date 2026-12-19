@@ -4,14 +4,15 @@
  * Smooth orbs (●) are fuel — let them in; tapping one is a mistake.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist } from '../kit/geometry';
-import { Backdrop, Glyph, Pulse } from '../kit/primitives';
+import { Backdrop, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#B08CFF';
 const BAD = '#FF5D73';
 const GOOD = '#7CF7FF';
 const CX = STAGE_W / 2;
@@ -25,7 +26,7 @@ interface Orb {
   t0: number;
   dur: number;
   spiky: boolean;
-  doneAt?: number;
+  doneAt: number | null;
 }
 
 const posAt = (o: Orb, t: number): Point => {
@@ -38,9 +39,10 @@ function OrbView({ o }: { o: Orb }) {
   const fx = o.from.x;
   const fy = o.from.y;
   const done = o.doneAt ?? -1;
+  const { t0, dur } = o; // capture numbers, not the orb: captured objects are frozen on native
   const st = useAnimatedStyle(() => {
     const t = done >= 0 ? done : clock.value;
-    const k = Math.min(1, Math.max(0, (t - o.t0) / o.dur));
+    const k = Math.min(1, Math.max(0, (t - t0) / dur));
     const x = fx + (CX - fx) * k;
     const y = fy + (CY - fy) * k;
     const fade = done >= 0 ? Math.max(0, 1 - (clock.value - done) / 220) : 1;
@@ -55,14 +57,13 @@ function OrbView({ o }: { o: Orb }) {
 
 function MagnetCore({ api }: GameProps) {
   const rerender = useRerender();
-  const clock = useClock();
   const sim = useSim(() => ({ orbs: [] as Orb[], nextAt: api.firstEventAt, id: 0 }));
   const smoothRate = 0.3 + 0.2 * api.d.complexity;
   const travel = api.window(360) + 220;
 
   useTicker((t) => {
     for (const o of sim.orbs) {
-      if (o.doneAt !== undefined) continue;
+      if (o.doneAt !== null) continue;
       if (t >= o.t0 + o.dur + (o.spiky ? EXPIRY_GRACE_MS : 0)) {
         if (o.spiky) {
           api.fail('A spiky orb hit the core', { x: CX, y: CY });
@@ -74,14 +75,14 @@ function MagnetCore({ api }: GameProps) {
       }
     }
     const before = sim.orbs.length;
-    sim.orbs = sim.orbs.filter((o) => o.doneAt === undefined || t - o.doneAt < 400);
+    sim.orbs = sim.orbs.filter((o) => o.doneAt === null || t - o.doneAt < 400);
     let changed = before !== sim.orbs.length;
     if (api.isActive() && t >= sim.nextAt) {
       const a = api.rng.range(0, Math.PI * 2);
       const rad = 620;
       const from = { x: CX + Math.cos(a) * rad * 0.62, y: CY + Math.sin(a) * rad };
       const spiky = sim.id < 1 || !api.rng.chance(smoothRate);
-      sim.orbs.push({ id: ++sim.id, from, t0: t, dur: travel, spiky });
+      sim.orbs.push({ id: ++sim.id, from, t0: t, dur: travel, spiky, doneAt: null });
       sim.nextAt = t + api.gap(900);
       api.sfx('cue', 0.4, spiky ? 0.8 : 1.3);
       changed = true;
@@ -94,7 +95,7 @@ function MagnetCore({ api }: GameProps) {
       let best: Orb | null = null;
       let bestD = Infinity;
       for (const o of sim.orbs) {
-        if (o.doneAt !== undefined) continue;
+        if (o.doneAt !== null) continue;
         const d = dist(p, posAt(o, p.t));
         if (d < bestD) {
           bestD = d;
@@ -120,7 +121,6 @@ function MagnetCore({ api }: GameProps) {
   return (
     <>
       <Backdrop motif="rings" color={ACCENT} />
-      <Pulse x={CX} y={CY} size={CORE_R * 3.2} color={ACCENT} clock={clock} period={1400} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE_R, top: CY - CORE_R, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#2A2004', borderWidth: 8, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
         <Glyph shape="hex" size={CORE_R * 1.1} color={ACCENT} />
       </View>

@@ -3,7 +3,8 @@
  * Empty-hole whacks are harmless (welcoming), a hammer swings wherever you tap.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -23,7 +24,8 @@ interface Critter {
   kind: 'mole' | 'bomb';
   t0: number;
   up: number;
-  hitAt?: number;
+  /** Game time of the whack, or null while the critter is still up. Declared up front. */
+  hitAt: number | null;
 }
 
 const holeCenter = (i: number): Point => ({ x: CELL_X * (i % COLS) + CELL_X / 2, y: TOP + CELL_Y * Math.floor(i / COLS) });
@@ -62,20 +64,21 @@ function BombArt() {
   );
 }
 
-function Pop({ c }: { c: Critter }) {
+// Only primitives reach the worklet: captured objects are frozen on native (see src/anim/worklets.ts).
+function Pop({ hole, kind, t0, up, hitAt }: { hole: number; kind: Critter['kind']; t0: number; up: number; hitAt: number }) {
   const clock = useClock();
   const style = useAnimatedStyle(() => {
-    const age = clock.value - c.t0;
+    const age = clock.value - t0;
     const rise = Math.min(1, age / 110);
-    const end = c.hitAt ?? c.t0 + c.up;
+    const end = hitAt >= 0 ? hitAt : t0 + up;
     const sink = clock.value > end ? Math.min(1, (clock.value - end) / 140) : 0;
     const h = rise * (1 - sink);
-    return { transform: [{ translateY: 150 * (1 - h) }, { scaleY: c.hitAt && clock.value > c.hitAt ? 0.75 : 1 }] };
+    return { transform: [{ translateY: 150 * (1 - h) }, { scaleY: hitAt >= 0 && clock.value > hitAt ? 0.75 : 1 }] };
   });
-  const p = holeCenter(c.hole);
+  const p = holeCenter(hole);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: p.x - 90, top: p.y - 175, width: 180, height: 190, overflow: 'hidden' }}>
-      <Animated.View style={[{ position: 'absolute', left: 5, top: 15 }, style]}>{c.kind === 'mole' ? <MoleArt /> : <BombArt />}</Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: 5, top: 15 }, style]}>{kind === 'mole' ? <MoleArt /> : <BombArt />}</Animated.View>
     </View>
   );
 }
@@ -106,20 +109,20 @@ function MoleMash({ api }: GameProps) {
     let changed = false;
     // retire finished critters
     sim.critters = sim.critters.filter((c) => {
-      const done = c.hitAt !== undefined ? t > c.hitAt + 300 : t > c.t0 + c.up + EXPIRY_GRACE_MS;
+      const done = c.hitAt !== null ? t > c.hitAt + 300 : t > c.t0 + c.up + EXPIRY_GRACE_MS;
       if (!done) return true;
-      if (c.hitAt === undefined && c.kind === 'mole') api.fail('A mole escaped', holeCenter(c.hole));
+      if (c.hitAt === null && c.kind === 'mole') api.fail('A mole escaped', holeCenter(c.hole));
       changed = true;
       return false;
     });
     if (!api.isActive()) return;
-    const live = sim.critters.filter((c) => c.hitAt === undefined);
+    const live = sim.critters.filter((c) => c.hitAt === null);
     if (t >= sim.nextAt && live.length < maxUp) {
       const used = new Set(sim.critters.map((c) => c.hole));
       const free = Array.from({ length: 9 }, (_, i) => i).filter((i) => !used.has(i) && i !== sim.lastHole);
       const hole = api.rng.pick(free);
       const kind = sim.id > 1 && api.rng.chance(bombRate) ? 'bomb' : 'mole';
-      sim.critters.push({ id: ++sim.id, hole, kind, t0: t, up: api.window() });
+      sim.critters.push({ id: ++sim.id, hole, kind, t0: t, up: api.window(), hitAt: null });
       sim.lastHole = hole;
       sim.nextAt = t + api.gap(kind === 'bomb' ? 500 : 750);
       api.sfx(kind === 'bomb' ? 'cue' : 'cue', kind === 'bomb' ? 0.5 : 0.8, kind === 'bomb' ? 0.7 : 1);
@@ -132,7 +135,7 @@ function MoleMash({ api }: GameProps) {
     down: (p) => {
       sim.swing = { at: p, t0: p.t };
       const target = sim.critters.find((c) => {
-        if (c.hitAt !== undefined) return false;
+        if (c.hitAt !== null) return false;
         const h = holeCenter(c.hole);
         return Math.abs(p.x - h.x) < 130 && p.y > h.y - 230 && p.y < h.y + 60;
       });
@@ -161,7 +164,7 @@ function MoleMash({ api }: GameProps) {
         );
       })}
       {sim.critters.map((c) => (
-        <Pop key={c.id} c={c} />
+        <Pop key={c.id} hole={c.hole} kind={c.kind} t0={c.t0} up={c.up} hitAt={c.hitAt ?? -1} />
       ))}
       {Array.from({ length: 9 }, (_, i) => {
         const h = holeCenter(i);

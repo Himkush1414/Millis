@@ -42,10 +42,13 @@ export function sizeClass(w: number, h: number, isWeb: boolean): SizeClass {
   return 'tablet';
 }
 
-/** HUD heights for the play screen. */
+/**
+ * HUD heights for the play screen. The top HUD holds level, title, rule and progress;
+ * nothing sits at the bottom, so the stage gets the rest of the screen.
+ */
 export function playLayout(w: number, h: number, insets: Insets) {
-  const hudTop = insets.top + (h < 640 ? 52 : 64);
-  const hudBottom = insets.bottom + (h < 640 ? 34 : 46);
+  const hudTop = insets.top + (h < 640 ? 70 : 82);
+  const hudBottom = insets.bottom + 10;
   const availW = w - insets.left - insets.right;
   const availH = Math.max(100, h - hudTop - hudBottom);
   const fit = fitStage(availW, availH, w > 700 ? 12 : 4);
