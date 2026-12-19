@@ -1,32 +1,23 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { palette, radius, withAlpha } from '@/theme/tokens';
+import { radius, withAlpha } from '@/theme/tokens';
 
-/** A frosted glass panel: translucent fill, hairline border, top sheen. */
+/**
+ * A surface: a calm, nearly solid panel with a hairline edge. A tint only colours the edge,
+ * to tie a card to its game or tier; it never floods the panel.
+ */
 export function Glass({ children, style, tint, padded = true, strong }: { children?: ReactNode; style?: StyleProp<ViewStyle>; tint?: string; padded?: boolean; strong?: boolean }) {
-  return (
-    <View style={[styles.panel, strong && styles.strong, tint ? { borderColor: withAlpha(tint, 0.35) } : null, padded && styles.padded, style]}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={[tint ? withAlpha(tint, 0.14) : 'rgba(255,255,255,0.09)', 'rgba(255,255,255,0.0)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.4, y: 1 }}
-        style={[StyleSheet.absoluteFill, { borderRadius: radius.lg }]}
-      />
-      {children}
-    </View>
-  );
+  return <View style={[styles.panel, strong && styles.strong, tint ? { borderColor: withAlpha(tint, 0.28) } : null, padded && styles.padded, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   panel: {
-    backgroundColor: palette.glass,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    borderColor: palette.stroke,
+    backgroundColor: 'rgba(17,19,32,0.78)',
+    borderRadius: radius.lg - 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
     overflow: 'hidden',
   },
-  strong: { backgroundColor: 'rgba(16,18,34,0.82)' },
-  padded: { padding: 18 },
+  strong: { backgroundColor: 'rgba(15,17,29,0.96)' },
+  padded: { padding: 20 },
 });
