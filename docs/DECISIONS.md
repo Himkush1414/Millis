@@ -58,3 +58,24 @@ Short records of choices that shape the code, and why. Newest last.
 
 - **Choice:** the GitHub token lives only in the git-ignored `.env`; `scripts/push.sh` hands it to git through `GIT_ASKPASS` and redacts it from output; a pre-commit hook and `scripts/check-secrets.sh` scan for tokens.
 - **Why:** the token was shared during development and must never land in history, config or logs.
+
+## 12. No React Compiler
+
+- **Choice:** the React Compiler is off, and its lint rules about refs and mutation are disabled in `eslint.config.js`.
+- **Why:** game simulations live in mutable refs (`useSim`) so frame loops allocate nothing, and Reanimated shared values are written through `.value`. The compiler's rules flag exactly those deliberate patterns.
+
+## 13. Worklets capture only primitives (the Android crash)
+
+- **What happened:** level 2 crashed on Android with `Cannot add new property 'hitAt'`. In dev builds, native Reanimated copies every object a worklet captures to the UI thread and locks the original: its keys become getters with warning-only setters, and it cannot get new keys. Mole Mash's worklet captured the mole object, then the game added `hitAt` to it. Web does none of this, so the bug never showed there.
+- **Choice:** worklets capture only numbers, strings, booleans, shared values, worklet functions and data that never changes after creation. A changing field is passed as its own primitive prop, so a re-render hands the worklet the new value (on native, a write to the original would never reach the UI thread anyway).
+- **Why not just declare `hitAt: null` up front:** the crash would stop, but the write would be silently dropped in dev, so a whacked mole would still count as escaped.
+- **Guard:** every `useAnimatedStyle` goes through `src/anim/worklets.ts` (ESLint blocks the direct import). In dev it locks captured objects on every platform, loudly: throwing setters plus a prototype that throws on new keys, because the app's modules are not strict mode and a plain `Object.freeze` is silently ignored on web. The flag lives in `src/dev/flags.ts` and is off in production. `src/games/__tests__/strict-captures.test.tsx` plays all 50 games under it.
+- **No dependency arrays:** Reanimated ignores them on native and warns; the wrapper does not accept one.
+- **Library worklets are skipped:** `withTiming` and friends capture Reanimated's own module state, which native maps to UI-thread copies instead of freezing. Only worklets from the app's source are locked (found when the lock broke the play screen on web; the Jest mock had hidden it).
+
+## 14. Native-only safety nets
+
+- **Audio:** at most 40 native players, evicted least-recently-used (a full run used to create about 300). Pooled players reset their playback rate when a sound wants a different one.
+- **Haptics:** calls are wrapped so a missing vibrator or module can never throw into a game.
+- **Keep awake:** `useKeepScreenOn` replaces `useKeepAwake`; a missing or late wake lock can no longer throw when leaving the play screen.
+- **Touch timing:** a touch's own timestamp is used only when it is clearly on the same clock as `performance.now()` (0–150 ms in the past); otherwise handler time is used. This never makes a reaction look faster than it was.
