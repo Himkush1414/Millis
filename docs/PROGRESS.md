@@ -69,40 +69,43 @@ Work in priority order. Resume from the first unchecked item.
 - [ ] P3 UI: depth buttons, path-style level map, icon set, splash and logo.
 - [ ] P4 perfect-play bots for the 17 silent games; check that reaction windows are humanly achievable.
 
-## Master task (branch `ui/polish-2`, PR #4). PAUSED 2026-12-22, resume here
+## Master task: resume here
 
-Current phase: **Phase 2 (game feel), with parts of Phases 3, 5, 6 and 7 started.**
+### Working rules
 
-Done, committed and pushed:
+- One branch and one pull request per phase, into `main`. Never merge, never force-push, never print the token.
+- One small change per commit. Push with `scripts/push.sh` after every commit, then `git fetch` and
+  confirm that local and origin are equal.
+- Before a push: `scripts/check.sh --full` on the tree being pushed. Look at a screenshot of anything visual.
+- `scripts/pr.sh "Title" body.md` opens the branch's PR, or updates it.
+- Say what was verified and what is assumed. Nothing here has been tested on a real phone.
 
-- [x] Phase 0: recovery. Characters, save fix (never overwrite an unread save), `scripts/check.sh`.
-- [x] Phase 1: `docs/RESEARCH-POLISH.md`, 54 sources.
+### Pull requests, in merge order
 
-In progress, NOT committed:
+| # | Branch | What | State |
+|---|--------|------|-------|
+| [1](https://github.com/Himkush1414/Millis/pull/1) | `polish/final-fixes` | Clean backdrops, labels, plurals | open |
+| [2](https://github.com/Himkush1414/Millis/pull/2) | `fix/native-crashes` | Android worklet crash | open |
+| [3](https://github.com/Himkush1414/Millis/pull/3) | `ui/redesign` | Calm motion, four characters | open |
+| [4](https://github.com/Himkush1414/Millis/pull/4) | `ui/polish-2` | Kit feedback, save fix, research | open |
+| [5](https://github.com/Himkush1414/Millis/pull/5) | `polish/p2-game-feel` | Fifty worlds, bots, feedback | open, in progress |
 
-- Working tree, "narrow" version: 50 painted worlds (`src/games/scenes/`), moulded game pieces,
-  recoloured levels, `scenes.test.ts`, and "before" screenshots (`docs/screens/before/full/`).
-  All 50 were photographed on web with 0 page errors. The final check run on this exact version
-  was stopped by the pause, so it is not yet proven.
-- Backup, "full" version: `/mnt/d/_cache/tmp/claude-1000/s/920487567800/scratchpad/wip-ui/src`
-  is a complete copy of `src/` and the ONLY copy of the new UI. It is in a temp folder, so do not
-  clear it. It holds everything above plus: moulded buttons, cards, switches, dialog, tier scenery,
-  menu, climbing level map, HUD plate, breather, fail and ending screens, one-at-a-time toasts,
-  new dialogue, character hands and outline, hint pills, Change Spot grid, longer reef in level 39.
-  After its last small fixes it has not been type-checked, tested or looked at.
+Each branch starts from the one above it, so a later PR also shows the earlier commits until those are merged.
 
-Exact next step:
+### Phases
 
-1. Run `scripts/check.sh --full` on the working tree as it is. If all pass, commit the game worlds
-   (then the "before" screenshots) and push.
-2. Copy the backup's `src/` over the project's `src/`, and delete `src/ui/Glass.tsx` (replaced by `Card.tsx`).
-3. Run tsc, lint and jest. `strict-captures` will report level 42 as no longer silent: the random
-   player now scores there because shapes no longer overlap, so 42 comes off `KNOWN_SILENT`.
-4. Build the dev web bundle, photograph every screen and levels 14, 19, 26, 32, 38, 39, 42, critique, fix, commit in small pieces.
+- [x] 0 Recovery. [x] 1 Research (54 sources).
+- [ ] **2 Game feel (now).** Done: worlds, moulded pieces, before screenshots. Left: hint pills, Change Spot
+  grid, longer reef in 39, human-speed bots, near miss, bursts by grade, third round on the weakest 15.
+- [ ] 3 Characters: hands, outline, caption, dialogue (written, in the backup), Lottie and Rive drop-in.
+- [ ] 4 Audio: rewrite, signatures, `/audition` screen, interruptions, unused files.
+- [ ] 5 Notifications: one-at-a-time toasts, dialog (written, in the backup).
+- [ ] 6 Animations: motion tokens, transitions, splash, endings.
+- [ ] 7 UI: buttons, cards, scenery, menu, map, HUD, fail, stats, shop, settings (written, in the backup), icon, logo.
+- [ ] 8 Performance: budgets, backgrounding, quality gate for debug or placeholder elements.
 
-Then: near-miss feedback, perfect-play bots for all 50 games, reaction-window check, profiling,
-Phase 4 (audio rewrite, `/audition` screen), splash, logo and app icon, Phase 8, after screenshots,
-and the docs (DECISIONS §19+, CREDITS, README).
+Backup of the unfinished UI work, the only copy until it is committed phase by phase:
+`/mnt/d/_cache/tmp/claude-1000/s/920487567800/scratchpad/wip-ui/src`. Do not clear it.
 
 ## Next (needs a person and a phone)
 
