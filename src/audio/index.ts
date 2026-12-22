@@ -3,6 +3,7 @@
  * (master × channel, mute) and forwards to the platform backend.
  */
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { getSave, useSave } from '@/store/store';
 import { backend } from './engine';
 import type { SoundName } from './manifest';
@@ -26,11 +27,15 @@ function musicVolume(): number {
   return s.muted ? 0 : s.masterVolume * s.musicVolume * 0.7 * ducked;
 }
 
+/** Snaps a playback rate to the nearest semitone, so a bent sound stays in tune with the music. */
+export const inTune = (rate: number) => 2 ** (Math.round(12 * Math.log2(rate)) / 12);
+
 export const Audio = {
   async init() {
     if (initialized) return;
     initialized = true;
     await backend.init();
+    AppState.addEventListener('change', (s) => backend.setHidden(s !== 'active'));
     backend.preload(['ui_tap', 'ui_back', 'ui_toggle', 'ui_open', 'ui_close', 'countdown_tick', 'countdown_go', 'splash_logo']);
   },
 

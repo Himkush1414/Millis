@@ -169,4 +169,10 @@ export const backend: AudioBackend = {
       void c.resume().then(() => applyMusic());
     }
   },
+
+  setHidden(hidden) {
+    // A context the player never unlocked stays suspended either way.
+    if (!ctx || !current) return;
+    void (hidden ? ctx.suspend() : ctx.resume());
+  },
 };

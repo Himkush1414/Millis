@@ -12,4 +12,6 @@ export interface AudioBackend {
   setMusicVolume(volume: number): void;
   /** Web only: browsers need a user gesture before audio may start. */
   unlock(): void;
+  /** The app went to the background, or came back. */
+  setHidden(hidden: boolean): void;
 }
