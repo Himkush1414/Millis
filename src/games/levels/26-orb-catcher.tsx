@@ -18,6 +18,7 @@ const CATCH_Y = 1150;
 const SPAWN_Y = 160;
 const HALF = 105; // basket half-width
 const R = 46;
+const CLEAR = 200; // sideways gap between a spiked orb and the glowing ones around it
 
 interface Drop {
   id: number;
@@ -42,7 +43,7 @@ function OrbCatcher({ api }: GameProps) {
   const rerender = useRerender();
   const fall = api.window(380) + 420;
   const v = (CATCH_Y - SPAWN_Y) / fall;
-  const sim = useSim(() => ({ drops: [] as Drop[], nextAt: api.firstEventAt, id: 0, x: STAGE_W / 2, finger: -1 }));
+  const sim = useSim(() => ({ drops: [] as Drop[], nextAt: api.firstEventAt, id: 0, x: STAGE_W / 2, lastGood: STAGE_W / 2, finger: -1 }));
   const badRate = 0.25 + 0.25 * api.d.complexity;
   const cx = useSharedValue(STAGE_W / 2);
 
@@ -81,6 +82,18 @@ function OrbCatcher({ api }: GameProps) {
         const dt = t + fall - (prev.t0 + fall);
         const reach = Math.max(200, dt * 1.4);
         x = clamp(x, prev.x - reach, prev.x + reach);
+      }
+      // A spiked orb never lands on the way from one glowing orb to the next: it keeps clear of
+      // the last glowing one, and the next glowing one stays on the same side of it.
+      const from = sim.lastGood;
+      if (bad) {
+        if (Math.abs(x - from) < CLEAR) x = from + (from > STAGE_W / 2 ? -CLEAR : CLEAR);
+      } else {
+        for (const d of sim.drops) {
+          if (!d.bad || t - d.t0 > 500) continue;
+          x = d.x < from ? Math.max(x, d.x + CLEAR) : Math.min(x, d.x - CLEAR);
+        }
+        sim.lastGood = x;
       }
       sim.drops.push({ id: ++sim.id, x, t0: t, bad, done: false });
       sim.nextAt = t + api.gap(bad ? 520 : 760);
