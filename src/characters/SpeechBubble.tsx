@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useReduceMotion } from '@/anim/motion';
-import { Audio, type SoundName } from '@/audio';
+import { Audio } from '@/audio';
 import type { CastId } from '@/engine/progress';
 import { fonts, palette } from '@/theme/tokens';
 import { AppText } from '@/ui/Text';
@@ -32,7 +32,7 @@ export function SpeechBubble({ speaker, text, onDone, voice = true, align = 'lef
       i += 1;
       setShown(i);
       if (voice && i % 4 === 1 && text[i - 1] && /\S/.test(text[i - 1] as string)) {
-        Audio.play(`voice_${member.voice}_${(i * 7) % 4}` as SoundName, 0.45);
+        Audio.play(`voice_${speaker}_${((i * 7) % 4) as 0 | 1 | 2 | 3}`, 0.7);
       }
       if (i >= text.length) {
         clearInterval(timer);

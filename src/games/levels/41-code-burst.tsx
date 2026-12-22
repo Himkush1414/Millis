@@ -38,6 +38,7 @@ function CodeBurst({ api }: GameProps) {
       const showAt = t + 400;
       sim.c = { id: ++sim.id, digits, showAt, step, inputAt: showAt + len * step, win: api.window(380 + len * 260), typed: 0 };
       sim.shown = -1;
+      api.sfx('cue', 0.7);
       rerender();
       return;
     }

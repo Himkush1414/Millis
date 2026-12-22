@@ -9,7 +9,8 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import { Audio, type SoundName } from '@/audio';
+import { Audio, inTune, type SoundName } from '@/audio';
+import { SOUNDS } from '@/audio/manifest';
 import { haptic } from '@/audio/haptics';
 import { getDifficulty, windowFor } from '@/engine/difficulty';
 import { createRng } from '@/engine/rng';
@@ -38,6 +39,10 @@ export interface GameHostProps {
   onSuccess(rt: number | undefined, at?: Point): void;
   onFail(reason: string, lateByMs?: number, at?: Point): void;
 }
+
+/** Eight chimes up the scale: scripts/audio/ui.mjs. */
+const RUNGS = Array.from({ length: 8 }, (_, i) => `streak_${i}` as SoundName);
+const rung = (hits: number, target: number) => RUNGS[target < 2 ? 7 : Math.round((7 * (Math.min(hits, target) - 1)) / (target - 1))] as SoundName;
 
 /**
  * The run's streak of successes. It lives across levels (a level clear keeps it) and resets
@@ -90,11 +95,17 @@ function GameHostImpl(props: GameHostProps) {
       const n = runStreak;
       const grade = q === undefined ? undefined : gradeFor(q);
       if (at) fx.current?.burst(at, def.accent, grade === 'Blazing' || grade === 'Perfect' ? palette.white : theme.primary, read, grade);
-      // Pitch climbs with every hit up to +40%, and the sound gets fuller as the streak grows.
-      const rate = 1 + Math.min(n - 1, 16) * 0.025;
-      Audio.play(soundName('ok'), (0.8 + 0.2 * Math.min(1, n / 10)) * (grade === 'Close' ? 0.75 : 1), rate);
-      if (grade === 'Blazing') Audio.play('new_best', 0.25);
-      haptic(n % 10 === 0 ? 'heavy' : grade === 'Close' ? 'tap' : 'success');
+      if (grade === 'Close') {
+        Audio.play(soundName('ok'), 0.6);
+        Audio.play('near_miss');
+      } else {
+        // A chime climbs the scale as the level fills up, so the last hit always lands on the
+        // top note. The longer the streak, the louder it rings.
+        Audio.play(soundName('ok'), 0.9);
+        Audio.play(rung(progress.current, target), 0.45 + 0.55 * Math.min(1, n / 12));
+        if (grade === 'Blazing') Audio.play('blazing');
+      }
+      haptic(n % 10 === 0 ? 'streak' : grade === 'Close' ? 'close' : 'hit');
       propsRef.current.onSuccess(rt, at);
     };
     const api: GameApi = {
@@ -131,7 +142,7 @@ function GameHostImpl(props: GameHostProps) {
         }
         propsRef.current.onFail(reason, lateByMs, at);
       },
-      sfx: (kind, gain = 1, rate) => Audio.play(soundName(kind), gain, rate),
+      sfx: (kind, gain = 1, rate = 1) => Audio.play(soundName(kind), gain, inTune(rate)),
       play: (name, gain = 1) => Audio.play(name, gain),
       haptic: (e) => haptic(e),
       now: gameNow,
@@ -157,8 +168,8 @@ function GameHostImpl(props: GameHostProps) {
 
   // Preload this game's sounds.
   useEffect(() => {
-    const base = ['cue', 'ok', 'miss'].map((k) => `g_${def.id}_${k}` as SoundName);
-    Audio.preload([...base, ...(def.extraSounds ?? [])]);
+    const own = ['cue', 'ok', 'miss'].map((k) => `g_${def.id}_${k}`).filter((n) => n in SOUNDS) as SoundName[];
+    Audio.preload([...own, ...RUNGS, 'near_miss', 'blazing', ...(def.extraSounds ?? [])]);
   }, [def]);
 
   // ── pause / resume bookkeeping ──

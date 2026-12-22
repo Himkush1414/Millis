@@ -120,7 +120,11 @@ export default function Play() {
         toast({ icon: 'key', text: `Key earned for reaching level ${lvl}!`, color: palette.gold });
       });
     }
-    if (ev.newCheckpoint && lvl > 1) later(900, () => toast({ icon: 'flag', text: `Checkpoint unlocked · Level ${lvl}`, color: tierThemes[t.id].primary }));
+    // A key is only ever earned at a checkpoint, and its own fanfare says enough.
+    if (ev.newCheckpoint && lvl > 1 && !ev.keyAwarded) later(900, () => {
+      Audio.play('checkpoint');
+      toast({ icon: 'flag', text: `Checkpoint unlocked · Level ${lvl}`, color: tierThemes[t.id].primary });
+    });
     if (ev.newCast.length) {
       const first = ev.newCast[0] as CastId;
       later(1300, () => {
@@ -221,6 +225,10 @@ export default function Play() {
     });
   }, [dispatch, later]);
 
+  useEffect(() => {
+    Audio.preload(['level_start', 'level_complete', 'level_fail', 'revive', 'key_earned', 'checkpoint']);
+  }, []);
+
   // ── pause handling ──
   const pause = useCallback(() => {
     if (step === 'play' && !paused) {
@@ -273,7 +281,7 @@ export default function Play() {
     if (!canRevive(runRef.current, getSave().progress.keys)) return;
     if (!spendKeyForRevive()) return;
     Audio.play('revive');
-    haptic('heavy');
+    haptic('streak');
     dispatch({ type: 'revive' });
     setJustRevived(true);
     setStep('reviveCount');

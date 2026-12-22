@@ -72,7 +72,7 @@ export function Button({ label, sublabel, icon, onPress, variant = 'primary', si
         onPressOut={press.up}
         onPress={() => {
           if (sound) Audio.play(sound);
-          haptic('select');
+          haptic('tap');
           onPress?.();
         }}
         style={[
@@ -120,7 +120,7 @@ export function IconButton({ icon, onPress, label, size = 48, color = palette.te
         onPressOut={press.up}
         onPress={() => {
           if (sound) Audio.play(sound);
-          haptic('select');
+          haptic('tap');
           onPress();
         }}
         style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#FFFFFF', 0.06), borderWidth: 1, borderColor: withAlpha('#FFFFFF', 0.08) }}

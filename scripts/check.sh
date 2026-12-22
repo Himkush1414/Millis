@@ -16,7 +16,8 @@ run lint node node_modules/eslint/bin/eslint.js src --max-warnings 0 --cache --c
 JEST="node node_modules/jest/bin/jest.js --maxWorkers=1"
 run jest $JEST --testPathIgnorePatterns bots.test & c=$!
 run bots $JEST bots.test & g=$!
-wait_all $a $b $c $g
+run audio node scripts/check-audio.mjs & h=$!
+wait_all $a $b $c $g $h
 if [[ "${1:-}" == "--full" ]]; then
   # Second group, so the machine never holds all five in memory at once.
   run export node node_modules/expo/bin/cli export -p web --max-workers 4 --output-dir "${EXPORT_DIR:-dist}" & d=$!

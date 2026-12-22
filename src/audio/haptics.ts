@@ -1,42 +1,39 @@
-/** Haptic feedback mapped to game events. Respects the Haptics setting. No-op on web. */
+/**
+ * Vibration, by what happened. Respects the Haptics setting; does nothing on the web.
+ *
+ * Menus use Android's own touch tick, so they match the phone and its system setting. Game
+ * events drive the motor, each at its own strength: expo-haptics plays its "selection" and
+ * "light" kinds as the same faint buzz, so a good hit must be stronger than either.
+ */
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 import { getSave } from '@/store/store';
 
-export type HapticEvent = 'tap' | 'success' | 'miss' | 'fail' | 'clear' | 'milestone' | 'warning' | 'heavy' | 'select';
+const { ImpactFeedbackStyle: Impact, NotificationFeedbackType: Notice } = Haptics;
+const impact = (style: Haptics.ImpactFeedbackStyle) => () => Haptics.impactAsync(style);
+const notice = (type: Haptics.NotificationFeedbackType) => () => Haptics.notificationAsync(type);
+
+const PATTERNS = {
+  /** A button or switch. */
+  tap: () => (Platform.OS === 'android' ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Virtual_Key) : Haptics.selectionAsync()),
+  /** A hit at the very edge of the window. */
+  close: impact(Impact.Light),
+  hit: impact(Impact.Rigid),
+  /** Every tenth hit in a row, a revive, a new tier. */
+  streak: impact(Impact.Heavy),
+  fail: notice(Notice.Error),
+  /** A level or milestone cleared. */
+  clear: notice(Notice.Success),
+};
+
+export type HapticEvent = keyof typeof PATTERNS;
 
 export function haptic(event: HapticEvent) {
   if (Platform.OS === 'web' || !getSave().settings.haptics) return;
-  // Haptics must never break a game: catch both a rejected promise and a synchronous throw
-  // (for example a device without a vibrator, or the native module missing in a dev client).
-  const run = (call: () => Promise<void>) => {
-    try {
-      call().catch(() => undefined);
-    } catch {
-      /* no haptics on this device */
-    }
-  };
-  switch (event) {
-    case 'tap':
-    case 'select':
-      run(() => Haptics.selectionAsync());
-      break;
-    case 'success':
-      run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
-      break;
-    case 'heavy':
-      run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
-      break;
-    case 'miss':
-    case 'fail':
-      run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
-      break;
-    case 'warning':
-      run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));
-      break;
-    case 'clear':
-    case 'milestone':
-      run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
-      break;
+  // A phone without a motor may reject, or throw at once. Neither may break a game.
+  try {
+    PATTERNS[event]().catch(() => undefined);
+  } catch {
+    /* no haptics on this device */
   }
 }

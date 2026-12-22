@@ -14,9 +14,10 @@ describe('game registry', () => {
     expect(new Set(GAMES.map((g) => g.title)).size).toBe(MAX_LEVEL);
   });
 
-  it('gives every game its own cue/ok/miss sounds and only real extra sounds', () => {
+  it('gives every game its own hit and miss, and something to hear before the hit', () => {
     for (const g of GAMES) {
-      for (const kind of ['cue', 'ok', 'miss']) expect(SOUNDS).toHaveProperty(`g_${g.id}_${kind}`);
+      for (const kind of ['ok', 'miss']) expect(SOUNDS).toHaveProperty(`g_${g.id}_${kind}`);
+      expect(`g_${g.id}_cue` in SOUNDS || (g.extraSounds ?? []).length > 0).toBe(true);
       for (const extra of g.extraSounds ?? []) expect(SOUNDS).toHaveProperty(extra);
     }
   });

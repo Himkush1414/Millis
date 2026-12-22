@@ -65,6 +65,7 @@ function QuickCount({ api }: GameProps) {
       const showAt = t + 350;
       sim.r = { id: ++sim.id, dots, options: [...opts].sort((a, b) => a - b), showAt, hideAt: showAt + flashMs, win: api.window() };
       sim.answering = false;
+      api.sfx('cue', 0.7);
       rerender();
       return;
     }

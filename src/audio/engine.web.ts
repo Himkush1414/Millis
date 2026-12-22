@@ -9,6 +9,8 @@ import type { AudioBackend, MusicTrack } from './types';
 type Ctx = AudioContext;
 let ctx: Ctx | null = null;
 let musicGain: GainNode | null = null;
+/** A sound that arrives later than this after it was asked for is worse than none. */
+const LATE_S = 0.4;
 const buffers = new Map<SoundName, AudioBuffer>();
 const loading = new Map<SoundName, Promise<AudioBuffer | null>>();
 
@@ -130,21 +132,25 @@ export const backend: AudioBackend = {
   },
 
   play(name, volume, rate = 1) {
-    if (volume <= 0) return;
     const c = getCtx();
-    if (!c || c.state !== 'running') return;
-    const b = buffers.get(name);
-    if (!b) {
-      void load(name);
-      return;
-    }
-    const src = c.createBufferSource();
-    src.buffer = b;
-    src.playbackRate.value = rate;
-    const g = c.createGain();
-    g.gain.value = volume;
-    src.connect(g).connect(c.destination);
-    src.start();
+    if (volume <= 0 || !c) return;
+    const start = (b: AudioBuffer) => {
+      if (c.state !== 'running') return;
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.playbackRate.value = rate;
+      const g = c.createGain();
+      g.gain.value = volume;
+      src.connect(g).connect(c.destination);
+      src.start();
+    };
+    const ready = buffers.get(name);
+    if (ready) return start(ready);
+    // First time: play it once loaded, unless its moment has passed.
+    const asked = c.currentTime;
+    void load(name).then((b) => {
+      if (b && c.currentTime - asked < LATE_S) start(b);
+    });
   },
 
   setMusic(track, volume, withLayer) {
@@ -168,5 +174,11 @@ export const backend: AudioBackend = {
     if (c.state !== 'running') {
       void c.resume().then(() => applyMusic());
     }
+  },
+
+  setHidden(hidden) {
+    // A context the player never unlocked stays suspended either way.
+    if (!ctx || !current) return;
+    void (hidden ? ctx.suspend() : ctx.resume());
   },
 };

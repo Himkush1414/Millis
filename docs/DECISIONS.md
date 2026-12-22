@@ -152,3 +152,17 @@ These were removed because they looked like a chat UI, an AI badge or a watermar
 - **Lottie plays on phones only.** The web player would add a large dependency to a build that has no animations, so the web shows the picture or the built-in drawing.
 - **No Rive.** It needs a native module that Expo Go does not have, and the owner tests in Expo Go. Rive files can be exported to Lottie.
 - **Lines fit the moment.** New situations: first launch, first ever mistake, a near miss, a long streak, entering the city. Every line is 60 characters or fewer (test).
+
+## 21. Audio (Phase 4)
+
+- **Pitch did not work on phones.** `expo-audio` keeps the pitch when the rate changes, unless `shouldCorrectPitch` is turned off. So the rising streak and every "higher" or "lower" cue only worked in the browser. Players are now made with it off, and a test guards it.
+- **One key for the whole game.** Music and game sounds share A minor pentatonic (A C D E G), so any hit is in tune over any track. Bent sounds snap to the nearest semitone.
+- **The streak is a melody, not a faster sample.** Eight chimes climb the scale as the level fills, so the last hit lands on the top note. The chimes get louder with the streak. They are separate files, so nothing depends on a phone bending pitch well.
+- **Sounds come from the game's world.** Struck, plucked and popped objects are built from their real modes (`scripts/audio/instruments.mjs`): sonar for Peripheral Ping, hammer on metal for Hot Swarm, a pipe organ for the carnival in Liar Lights. The old set had 95 pairs of games that sounded nearly the same; now there are none (gate in `scripts/check-audio.mjs`).
+- **Mixed for a phone speaker.** Loudness is measured above 350 Hz, because a phone plays almost nothing below that. Low sounds get overtones, so a thud is heard as a thud. The old cues differed by 23 dB from game to game and more than 1,000 samples clipped. Now the spread is under 5 dB for cues and nothing passes −1 dBFS.
+- **Effects at 32 kHz, music at 16 kHz.** The music has soft highs by design, which leaves room for cues, so half the rate costs little and halves the download. WAV, because compressed loops have a gap at the seam. Budget: 9 MB.
+- **The next player is rewound early.** Each sound has up to three players. As one starts, the next is rewound, so a repeat never waits for a seek.
+- **Haptics have six events and distinct strengths.** `expo-haptics` plays "selection" and "light" as the same faint buzz on Android, so menus and good hits felt identical. Menus now use Android's own touch tick. Hits use a firmer pulse, every tenth in a row a heavy one.
+- **Other apps' music keeps playing** (`mixWithOthers`). A quick game should not stop a podcast.
+- **Developer screens are not in production.** `/debug` and `/audition` are loaded behind `__DEV__`, so the bundler drops them.
+- **Limit of the checks.** Loudness, clipping, onset, likeness and loop seams are measured. How it sounds is a matter for ears, and nobody has listened on a phone yet. `/audition` plays everything.
