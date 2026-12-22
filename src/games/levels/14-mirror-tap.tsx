@@ -7,10 +7,10 @@ import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
-import { ApproachRing, Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { ApproachRing, Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#9EE8FF';
+const ACCENT = '#FFE066';
 const R = 70;
 const MID_X = STAGE_W / 2;
 const MID_Y = (PLAY.top + PLAY.bottom) / 2;
@@ -26,9 +26,9 @@ const mirrorOf = (s: Spark): Point => (s.axis === 'v' ? { x: 2 * MID_X - s.x, y:
 
 function Mirror({ axis }: { axis: 'v' | 'h' }) {
   return axis === 'v' ? (
-    <View pointerEvents="none" style={{ position: 'absolute', left: MID_X - 4, top: PLAY.top - 40, width: 8, height: PLAY.bottom - PLAY.top + 80, borderRadius: 4, backgroundColor: 'rgba(158,232,255,0.55)' }} />
+    <View pointerEvents="none" style={{ position: 'absolute', left: MID_X - 7, top: PLAY.top - 40, width: 14, height: PLAY.bottom - PLAY.top + 80, borderRadius: 7, backgroundColor: '#D6F2FF' }} />
   ) : (
-    <View pointerEvents="none" style={{ position: 'absolute', left: PLAY.left - 40, top: MID_Y - 4, width: PLAY.right - PLAY.left + 80, height: 8, borderRadius: 4, backgroundColor: 'rgba(158,232,255,0.55)' }} />
+    <View pointerEvents="none" style={{ position: 'absolute', left: PLAY.left - 40, top: MID_Y - 7, width: PLAY.right - PLAY.left + 80, height: 14, borderRadius: 7, backgroundColor: '#D6F2FF' }} />
   );
 }
 
@@ -90,7 +90,6 @@ function MirrorTap({ api }: GameProps) {
   const s = sim.spark;
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
       <Mirror axis={sim.axis} />
       {s ? (
         <>
@@ -98,10 +97,10 @@ function MirrorTap({ api }: GameProps) {
             <Glyph shape="star" size={R * 2} color={ACCENT} />
           </Sprite>
           {/* the reflection's ring closes on the empty mirror spot: shows the time, not the place */}
-          <ApproachRing key={`r${s.id}`} x={s.x} y={s.y} size={R * 2} t0={s.t0} window={s.win} color="rgba(158,232,255,0.6)" />
+          <ApproachRing key={`r${s.id}`} x={s.x} y={s.y} size={R * 2} t0={s.t0} window={s.win} color="#D6F2FF" />
         </>
       ) : null}
-      <StageText x={STAGE_W / 2} y={STAGE_H - 70} size={30} color="rgba(255,255,255,0.45)">tap the reflection, not the star</StageText>
+      <StageText x={STAGE_W / 2} y={STAGE_H - 70} size={30} color="rgba(255,255,255,0.88)">tap the reflection, not the star</StageText>
     </>
   );
 }

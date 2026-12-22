@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist } from '../kit/geometry';
-import { Backdrop, Glyph } from '../kit/primitives';
+import { Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#B08CFF';
@@ -120,8 +120,7 @@ function MagnetCore({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="rings" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE_R, top: CY - CORE_R, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#2A2004', borderWidth: 8, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE_R, top: CY - CORE_R, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#1A1A54', borderWidth: 14, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
         <Glyph shape="hex" size={CORE_R * 1.1} color={ACCENT} />
       </View>
       {sim.orbs.map((o) => (

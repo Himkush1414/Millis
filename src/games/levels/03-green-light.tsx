@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { ApproachRing, Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { ApproachRing, Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#3DFFA0';
@@ -84,7 +84,6 @@ function GreenLight({ api }: GameProps) {
   const s = sim.sig;
   return (
     <>
-      <Backdrop motif="rays" color={ACCENT} />
       <Tower />
       {s ? (
         <>
@@ -114,7 +113,7 @@ function GreenLight({ api }: GameProps) {
           <StageText x={CX} y={CY + 400} size={64} color={s.kind === 'go' ? ACCENT : STOP_C}>{s.kind === 'go' ? 'GO' : 'STOP'}</StageText>
         </>
       ) : (
-        <StageText x={CX} y={CY + 400} size={40} color="rgba(255,255,255,0.35)">wait…</StageText>
+        <StageText x={CX} y={CY + 400} size={40} color="rgba(255,255,255,0.88)">wait…</StageText>
       )}
     </>
   );

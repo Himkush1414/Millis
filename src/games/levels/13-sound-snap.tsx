@@ -11,7 +11,7 @@ import { Audio } from '@/audio';
 import { requestFlash } from '@/engine/flashGuard';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Sprite, StageText } from '../kit/primitives';
+import { Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FF6B9A';
@@ -29,7 +29,7 @@ function Speaker() {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: CX - 150, top: CY - 150 }}>
       <Svg width={300} height={300} viewBox="0 0 100 100">
-        <Path d="M20 38 H36 L56 20 V80 L36 62 H20 Z" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth={4} strokeLinejoin="round" />
+        <Path d="M20 38 H36 L56 20 V80 L36 62 H20 Z" fill="#FFE1E9" stroke="#FFE1E9" strokeWidth={6} strokeLinejoin="round" />
       </Svg>
     </View>
   );
@@ -48,7 +48,7 @@ function Flash({ t0, soft }: { t0: number; soft: boolean }) {
 function Waves() {
   return (
     <Svg width={300} height={300} viewBox="0 0 100 100">
-      <Path d="M62 36 Q70 50 62 64 M72 28 Q84 50 72 72 M82 20 Q98 50 82 80" stroke={ACCENT} strokeWidth={6} fill="none" strokeLinecap="round" />
+      <Path d="M62 36 Q70 50 62 64 M72 28 Q84 50 72 72 M82 20 Q98 50 82 80" stroke="#FFE066" strokeWidth={8} fill="none" strokeLinecap="round" />
     </Svg>
   );
 }
@@ -109,7 +109,6 @@ function SoundSnap({ api }: GameProps) {
   const e = sim.ev;
   return (
     <>
-      <Backdrop motif="waves" color={ACCENT} />
       <Speaker />
       {sim.flashes.map((f) => (
         <Flash key={f} t0={f} soft={api.reduceFlashing} />
@@ -119,7 +118,7 @@ function SoundSnap({ api }: GameProps) {
           <Waves />
         </Sprite>
       ) : null}
-      <StageText x={CX} y={CY + 330} size={36} color="rgba(255,255,255,0.5)">
+      <StageText x={CX} y={CY + 330} size={36} color="rgba(255,255,255,0.88)">
         {visual ? 'tap on the sound-wave symbol' : 'listen…'}
       </StageText>
     </>

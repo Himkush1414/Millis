@@ -9,7 +9,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { angleDiff } from '../kit/geometry';
-import { Backdrop, Glyph } from '../kit/primitives';
+import { Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#7CF7FF';
@@ -19,7 +19,7 @@ const CY = 720;
 const SR = 230; // shield radius
 const CORE = 80;
 const SPAWN_R = 640;
-const MR = 36;
+const MR = 44;
 
 interface Meteor {
   id: number;
@@ -109,12 +109,11 @@ function MeteorShield({ api }: GameProps) {
   const shieldStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.value}rad` }] }));
   return (
     <>
-      <Backdrop motif="stars" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - SR, top: CY - SR, width: SR * 2, height: SR * 2, borderRadius: SR, borderWidth: 2, borderColor: 'rgba(124,247,255,0.15)' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE, top: CY - CORE, width: CORE * 2, height: CORE * 2, borderRadius: CORE, backgroundColor: '#0E2A3A', borderWidth: 6, borderColor: ACCENT }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - SR, top: CY - SR, width: SR * 2, height: SR * 2, borderRadius: SR, borderWidth: 5, borderColor: 'rgba(124,247,255,0.35)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE, top: CY - CORE, width: CORE * 2, height: CORE * 2, borderRadius: CORE, backgroundColor: '#2F8FD0', borderWidth: 14, borderColor: ACCENT }} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 300, top: CY - 300, width: 600, height: 600 }, shieldStyle]}>
         <Svg width={600} height={600}>
-          <Path d={arc(arcW)} stroke={ACCENT} strokeWidth={30} strokeLinecap="round" fill="none" />
+          <Path d={arc(arcW)} stroke={ACCENT} strokeWidth={40} strokeLinecap="round" fill="none" />
           <Path d={arc(arcW)} stroke="#F2FBFF" strokeWidth={8} strokeLinecap="round" fill="none" />
         </Svg>
       </Animated.View>

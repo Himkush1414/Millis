@@ -226,7 +226,7 @@ function GameHostImpl(props: GameHostProps) {
 
   return (
     <GameRuntimeContext.Provider value={runtime}>
-      <View style={{ width: boxW, height: boxH, overflow: 'hidden' }}>
+      <View style={{ width: boxW, height: boxH }}>
         <Animated.View style={[StyleSheet.absoluteFill, shakeStyle]} pointerEvents="none">
           <View
             style={{
@@ -236,7 +236,6 @@ function GameHostImpl(props: GameHostProps) {
               left: (boxW - STAGE_W) / 2,
               top: (boxH - STAGE_H) / 2,
               transform: [{ scale }],
-              overflow: 'hidden',
             }}
           >
             <Game api={runtime.api} />

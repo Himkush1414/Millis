@@ -6,10 +6,10 @@
 import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, SHAPE_NAMES, Sprite, StageText, type Shape } from '../kit/primitives';
+import { Glyph, SHAPE_NAMES, Sprite, StageText, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#E9B8FF';
+const ACCENT = '#FFF0FF';
 const GOLD = '#FFD45E';
 const CX = STAGE_W / 2;
 const CY = 760;
@@ -108,8 +108,7 @@ function ShapeShift({ api }: GameProps) {
   const cur = sim.idx >= 0 ? sim.steps[sim.idx] : undefined;
   return (
     <>
-      <Backdrop motif="hex" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 110, top: 210, width: 220, height: 220, borderRadius: 30, borderWidth: 4, borderColor: GOLD, backgroundColor: 'rgba(255,212,94,0.08)', alignItems: 'center', justifyContent: 'center' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 110, top: 210, width: 220, height: 220, borderRadius: 30, borderWidth: 8, borderColor: GOLD, backgroundColor: '#3E1F6C', alignItems: 'center', justifyContent: 'center' }}>
         <Glyph shape={sim.target} size={140} color={GOLD} />
       </View>
       <StageText x={CX} y={470} size={30} color={GOLD}>{`TARGET · ${SHAPE_NAMES[sim.target]}`}</StageText>

@@ -25,6 +25,7 @@ import { hasBreatherAfter, isTierEntry, milestoneAfter, tierFor } from '@/engine
 import { average } from '@/engine/timing';
 import { currentStreak, GameHost, resetStreak } from '@/games/kit/GameHost';
 import { gameForLevel } from '@/games/registry';
+import { SceneView } from '@/games/scenes';
 import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic } from '@/play/Moments';
 import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, type ToastItem } from '@/play/Overlays';
@@ -291,6 +292,7 @@ export default function Play() {
         <Background theme={theme} intensity={0.55} />
 
         <Animated.View pointerEvents={covered ? 'none' : 'box-none'} style={[StyleSheet.absoluteFill, gameLayerStyle]}>
+          <SceneView id={def.id} width={width} height={height} stageX={layout.stageX} stageY={layout.stageY} scale={layout.fit.scale} />
           <View style={{ position: 'absolute', left: layout.stageX, top: layout.stageY, width: layout.fit.width, height: layout.fit.height }}>
             <GameHost
               key={`${level}-${seed}-${run.mountKey}`}

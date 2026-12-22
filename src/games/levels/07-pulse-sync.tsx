@@ -8,10 +8,10 @@ import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, StageText } from '../kit/primitives';
+import { Glyph, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#B98CFF';
+const ACCENT = '#FFE066';
 const CX = STAGE_W / 2;
 const CY = 700;
 const CORE = 180;
@@ -26,13 +26,13 @@ function BeatRing({ at, lead }: { at: number; lead: number }) {
     const scale = k <= 1 ? 3 - 2 * k : 1 + (k - 1) * 0.6;
     return { opacity: visible ? (k <= 1 ? 0.35 + 0.65 * k : Math.max(0, 1 - (k - 1) * 4)) : 0, transform: [{ scale }] };
   });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - CORE / 2, top: CY - CORE / 2, width: CORE, height: CORE, borderRadius: CORE / 2, borderWidth: 10, borderColor: ACCENT }, st]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - CORE / 2, top: CY - CORE / 2, width: CORE, height: CORE, borderRadius: CORE / 2, borderWidth: 14, borderColor: ACCENT }, st]} />;
 }
 
 function Core() {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE / 2, top: CY - CORE / 2, width: CORE, height: CORE, alignItems: 'center', justifyContent: 'center' }}>
-      <Glyph shape="ring" size={CORE} color="rgba(185,140,255,0.55)" />
+      <Glyph shape="ring" size={CORE} color="#C9A8FF" />
       <View style={{ position: 'absolute' }}>
         <Glyph shape="circle" size={CORE * 0.42} color={ACCENT} />
       </View>
@@ -100,12 +100,11 @@ function PulseSync({ api }: GameProps) {
   const visible = sim.beats.slice(Math.max(0, sim.idx - 1), sim.idx + 3);
   return (
     <>
-      <Backdrop motif="waves" color={ACCENT} />
       <Core />
       {visible.map((b) => (
         <BeatRing key={b} at={b} lead={lead} />
       ))}
-      <StageText x={CX} y={CY + 330} size={38} color={sim.idx < COUNT_IN ? ACCENT : 'rgba(255,255,255,0.4)'}>
+      <StageText x={CX} y={CY + 330} size={38} color={sim.idx < COUNT_IN ? ACCENT : 'rgba(255,255,255,0.88)'}>
         {sim.idx < COUNT_IN ? `count-in ${sim.idx + 1}…` : `±${tol} ms`}
       </StageText>
     </>

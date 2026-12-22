@@ -6,12 +6,12 @@ import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist } from '../kit/geometry';
-import { ApproachRing, Backdrop, Glyph, Orb, Sprite, StageText } from '../kit/primitives';
+import { ApproachRing, Glyph, Orb, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const GO = '#7CF29A';
 const STOP = '#FF5D73';
-const SPARK = '#7CF7FF';
+const SPARK = '#FFE066';
 const HALF = STAGE_W / 2;
 const SIG = { x: HALF / 2, y: 700 };
 const R = 60;
@@ -97,11 +97,10 @@ function SplitFocus({ api }: GameProps) {
   const k = sim.spark;
   return (
     <>
-      <Backdrop motif="grid" color={SPARK} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: HALF - 3, top: 160, width: 6, height: STAGE_H - 320, backgroundColor: 'rgba(255,255,255,0.3)' }} />
-      <StageText x={HALF / 2} y={250} size={30} color="rgba(255,255,255,0.55)">GO / STOP</StageText>
-      <StageText x={HALF * 1.5} y={250} size={30} color="rgba(255,255,255,0.55)">SPARKS</StageText>
-      <View pointerEvents="none" style={{ position: 'absolute', left: SIG.x - 150, top: SIG.y - 150, width: 300, height: 300, borderRadius: 60, borderWidth: 4, borderColor: 'rgba(255,255,255,0.15)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: HALF - 3, top: 160, width: 8, borderRadius: 4, height: STAGE_H - 320, backgroundColor: 'rgba(255,255,255,0.7)' }} />
+      <StageText x={HALF / 2} y={250} size={30} color="rgba(255,255,255,0.88)">GO / STOP</StageText>
+      <StageText x={HALF * 1.5} y={250} size={30} color="rgba(255,255,255,0.88)">SPARKS</StageText>
+      <View pointerEvents="none" style={{ position: 'absolute', left: SIG.x - 150, top: SIG.y - 150, width: 300, height: 300, borderRadius: 60, borderWidth: 12, borderColor: '#5A60B8', backgroundColor: '#1C1F54' }} />
       {s ? (
         <Sprite key={s.id} x={SIG.x} y={SIG.y} size={280} t0={s.t0} appear={90}>
           <Glyph shape={s.go ? 'circle' : 'octagon'} size={230} color={s.go ? GO : STOP} />

@@ -8,7 +8,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, StageText } from '../kit/primitives';
+import { StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#A0FFDA';
@@ -88,14 +88,13 @@ function ClockStop({ api }: GameProps) {
   const markY = CY + Math.sin(sim.markA) * (R - 30);
   return (
     <>
-      <Backdrop motif="rings" color={ACCENT} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - R - 20, top: CY - R - 20 }}>
         <Svg width={R * 2 + 40} height={R * 2 + 40}>
-          <Circle cx={R + 20} cy={R + 20} r={R} stroke="rgba(124,247,255,0.5)" strokeWidth={6} fill="rgba(5,10,20,0.6)" />
+          <Circle cx={R + 20} cy={R + 20} r={R} stroke="#D9FFF0" strokeWidth={18} fill="#0B3B3A" />
           {Array.from({ length: 60 }, (_, i) => {
             const a = (i / 60) * Math.PI * 2;
             const r1 = i % 5 === 0 ? R - 40 : R - 18;
-            return <Line key={i} x1={R + 20 + Math.cos(a) * r1} y1={R + 20 + Math.sin(a) * r1} x2={R + 20 + Math.cos(a) * (R - 4)} y2={R + 20 + Math.sin(a) * (R - 4)} stroke="rgba(255,255,255,0.35)" strokeWidth={i % 5 === 0 ? 6 : 3} />;
+            return <Line key={i} x1={R + 20 + Math.cos(a) * r1} y1={R + 20 + Math.sin(a) * r1} x2={R + 20 + Math.cos(a) * (R - 4)} y2={R + 20 + Math.sin(a) * (R - 4)} stroke="#8FD8C4" strokeWidth={i % 5 === 0 ? 6 : 3} />;
           })}
         </Svg>
       </View>
@@ -104,7 +103,7 @@ function ClockStop({ api }: GameProps) {
       ) : null}
       <Hand seg={sim.seg} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 26, top: CY - 26, width: 52, height: 52, borderRadius: 26, backgroundColor: ACCENT }} />
-      <StageText x={CX} y={CY + R + 110} size={30} color="rgba(255,255,255,0.45)">{`tap as the hand crosses the mark · ±${tol} ms`}</StageText>
+      <StageText x={CX} y={CY + R + 110} size={30} color="rgba(255,255,255,0.88)">{`tap as the hand crosses the mark · ±${tol} ms`}</StageText>
     </>
   );
 }

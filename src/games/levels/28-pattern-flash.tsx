@@ -5,7 +5,7 @@
 import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph, StageText } from '../kit/primitives';
+import { DrainBar, Glyph, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#7CFFCB';
@@ -92,8 +92,7 @@ function PatternFlash({ api }: GameProps) {
   const cell = GRID / n;
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
-      <StageText x={STAGE_W / 2} y={230} size={36} color={sim.phase === 'recall' ? ACCENT : 'rgba(255,255,255,0.55)'}>
+      <StageText x={STAGE_W / 2} y={230} size={36} color={sim.phase === 'recall' ? ACCENT : 'rgba(255,255,255,0.88)'}>
         {sim.phase === 'show' ? 'memorise…' : sim.phase === 'recall' ? 'tap them all' : ''}
       </StageText>
       {Array.from({ length: n * n }, (_, i) => {
@@ -101,8 +100,8 @@ function PatternFlash({ api }: GameProps) {
         const on = !!r && sim.phase === 'show' && r.cells.includes(i);
         const found = !!r && r.found.includes(i);
         return (
-          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: c.x - cell / 2 + 7, top: c.y - cell / 2 + 7, width: cell - 14, height: cell - 14, borderRadius: 18, borderWidth: 3, borderColor: on || found ? ACCENT : 'rgba(255,255,255,0.14)', backgroundColor: on ? ACCENT : found ? 'rgba(255,212,94,0.25)' : 'rgba(255,255,255,0.04)', alignItems: 'center', justifyContent: 'center' }}>
-            {on ? <Glyph shape="star" size={cell * 0.45} color="#3A2A00" /> : found ? <Glyph shape="ring" size={cell * 0.4} color={ACCENT} /> : null}
+          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: c.x - cell / 2 + 7, top: c.y - cell / 2 + 7, width: cell - 14, height: cell - 14, borderRadius: 18, borderWidth: 3, borderColor: on || found ? ACCENT : '#4A69B4', backgroundColor: on ? ACCENT : found ? 'rgba(124,255,203,0.35)' : '#263C7C', alignItems: 'center', justifyContent: 'center' }}>
+            {on ? <Glyph shape="star" size={cell * 0.45} color="#17614A" /> : found ? <Glyph shape="ring" size={cell * 0.4} color={ACCENT} /> : null}
           </View>
         );
       })}

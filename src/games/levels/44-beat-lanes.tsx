@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import type { SoundName } from '@/audio';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, type Shape } from '../kit/primitives';
+import { Glyph, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const LANES = 4;
@@ -103,11 +103,10 @@ function BeatLanes({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="lanes" color="#7CF7FF" lanes={LANES} />
       {COLORS.map((c, i) => (
-        <View key={i} pointerEvents="none" style={{ position: 'absolute', left: LANE_W * i + LANE_W / 2 - NOTE / 2 - 6, top: LINE_Y - NOTE / 2 - 6, width: NOTE + 12, height: NOTE + 12, borderRadius: 24, borderWidth: 5, borderColor: c, opacity: 0.6 }} />
+        <View key={i} pointerEvents="none" style={{ position: 'absolute', left: LANE_W * i + LANE_W / 2 - NOTE / 2 - 6, top: LINE_Y - NOTE / 2 - 6, width: NOTE + 12, height: NOTE + 12, borderRadius: 24, borderWidth: 9, borderColor: c, backgroundColor: 'rgba(12,8,36,0.5)' }} />
       ))}
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: LINE_Y - 3, width: STAGE_W, height: 6, backgroundColor: 'rgba(255,255,255,0.6)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: LINE_Y - 4, width: STAGE_W, height: 8, backgroundColor: '#FFFFFF' }} />
       {sim.notes.filter((n) => !n.hit).map((n) => (
         <NoteView key={n.id} n={n} travel={travel} />
       ))}

@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist } from '../kit/geometry';
-import { ApproachRing, Backdrop, Glyph, Sprite } from '../kit/primitives';
+import { ApproachRing, Glyph, Sprite } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#FF4D6D';
@@ -91,7 +91,6 @@ function PeripheralPing({ api }: GameProps) {
   const p = sim.ping;
   return (
     <>
-      <Backdrop motif="rings" color={ACCENT} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 120, top: CY - 120, width: 240, height: 240, borderRadius: 120, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
         {sim.mode === 'ring' ? <Glyph shape="ring" size={150} color={GO} /> : <Glyph shape="cross" size={140} color={ACCENT} />}
       </View>

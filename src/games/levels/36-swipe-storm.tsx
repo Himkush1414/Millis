@@ -5,11 +5,11 @@
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { swipeDirection } from '../kit/geometry';
-import { ApproachRing, Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { ApproachRing, Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#3DF5B5';
-const HOLLOW = '#FF7CF2';
+const ACCENT = '#FFE066';
+const HOLLOW = '#FFFFFF';
 const CX = STAGE_W / 2;
 const CY = 680;
 const NAMES8 = ['right', 'up-right', 'up', 'up-left', 'left', 'down-left', 'down', 'down-right'];
@@ -82,16 +82,15 @@ function SwipeStorm({ api }: GameProps) {
   const tr = sim.tr;
   return (
     <>
-      <Backdrop motif="rays" color={ACCENT} />
       {tr ? (
         <>
-          <ApproachRing key={`r${tr.id}`} x={CX} y={CY} size={360} t0={tr.t0} window={tr.win} color="rgba(255,255,255,0.35)" />
+          <ApproachRing key={`r${tr.id}`} x={CX} y={CY} size={360} t0={tr.t0} window={tr.win} color="rgba(255,255,255,0.8)" />
           <Sprite key={tr.id} x={CX} y={CY} size={340} t0={tr.t0} appear={90}>
-            <Glyph shape="arrow" size={300} color={tr.hollow ? HOLLOW : ACCENT} outline={tr.hollow} strokeWidth={6} rotate={-tr.dir8 * 45} />
+            <Glyph shape="arrow" size={300} color={tr.hollow ? HOLLOW : ACCENT} outline={tr.hollow} strokeWidth={9} rotate={-tr.dir8 * 45} />
           </Sprite>
         </>
       ) : null}
-      <StageText x={CX} y={1120} size={32} color="rgba(255,255,255,0.5)">solid → with it · hollow → against it</StageText>
+      <StageText x={CX} y={1120} size={32} color="rgba(255,255,255,0.88)">solid → with it · hollow → against it</StageText>
     </>
   );
 }

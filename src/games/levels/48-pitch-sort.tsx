@@ -7,10 +7,10 @@ import { View } from 'react-native';
 import { Audio } from '@/audio';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#E08CFF';
+const ACCENT = '#FFE066';
 const MID = STAGE_H / 2;
 
 interface Tone {
@@ -64,10 +64,9 @@ function PitchSort({ api }: GameProps) {
   const tn = sim.tone;
   return (
     <>
-      <Backdrop motif="waves" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: 60, top: MID - 2, width: STAGE_W - 120, height: 4, backgroundColor: 'rgba(255,255,255,0.3)' }} />
-      <StageText x={STAGE_W / 2} y={MID / 2} size={46} color="rgba(255,255,255,0.35)">HIGH</StageText>
-      <StageText x={STAGE_W / 2} y={MID * 1.5} size={46} color="rgba(255,255,255,0.35)">LOW</StageText>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 60, top: MID - 2, width: STAGE_W - 120, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.65)' }} />
+      <StageText x={STAGE_W / 2} y={MID / 2} size={46} color="rgba(255,255,255,0.88)">HIGH</StageText>
+      <StageText x={STAGE_W / 2} y={MID * 1.5} size={46} color="rgba(255,255,255,0.88)">LOW</StageText>
       {tn ? (
         <Sprite key={tn.id} x={STAGE_W / 2} y={MID} size={220} t0={tn.t0} appear={70} fadeAt={tn.t0 + 350}>
           <Glyph shape="arrow" size={200} color="#FFB020" rotate={tn.arrowUp ? -90 : 90} />

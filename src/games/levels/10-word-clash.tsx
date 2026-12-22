@@ -5,10 +5,10 @@
 import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph, SHAPE_NAMES, Sprite, StageText, type Shape } from '../kit/primitives';
+import { DrainBar, Glyph, type Shape, SHAPE_NAMES, Slab, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFC24B';
+const ACCENT = '#FFE066';
 const POOL: Shape[] = ['circle', 'square', 'triangle', 'star', 'diamond', 'hex', 'heart', 'cross'];
 const CX = STAGE_W / 2;
 const CY = 560;
@@ -77,12 +77,11 @@ function WordClash({ api }: GameProps) {
   const tr = sim.trial;
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
-      <StageText x={CX} y={250} size={34} color="rgba(255,255,255,0.55)">TAP THE FRAME</StageText>
+      <StageText x={CX} y={250} size={34} color="rgba(255,255,255,0.88)">TAP THE FRAME</StageText>
       {tr ? (
         <>
           <Sprite key={tr.id} x={CX} y={CY} size={520} t0={tr.t0} appear={150}>
-            <Glyph shape={tr.frame} size={460} color={ACCENT} outline strokeWidth={5} />
+            <Glyph shape={tr.frame} size={460} color="#FFFFFF" outline strokeWidth={6} />
             <View style={{ position: 'absolute' }}>
               <StageText x={0} y={14} width={400} size={64} color="#FFFFFF">{SHAPE_NAMES[tr.word]}</StageText>
             </View>
@@ -91,9 +90,9 @@ function WordClash({ api }: GameProps) {
           {tr.options.map((s, i) => {
             const b = btnPos(i, tr.options.length);
             return (
-              <View key={`${tr.id}${s}`} style={{ position: 'absolute', left: b.x - BTN / 2, top: b.y - BTN / 2, width: BTN, height: BTN, borderRadius: 32, borderWidth: 3, borderColor: 'rgba(255,255,255,0.2)', backgroundColor: 'rgba(255,255,255,0.05)', alignItems: 'center', justifyContent: 'center' }}>
-                <Glyph shape={s} size={BTN * 0.62} color="#EAF6FF" />
-              </View>
+              <Slab key={`${tr.id}${s}`} w={BTN} h={BTN + 14} color="#FFF1D6" r={36} style={{ position: 'absolute', left: b.x - BTN / 2, top: b.y - BTN / 2 }}>
+                <Glyph shape={s} size={BTN * 0.62} color="#B8412A" />
+              </Slab>
             );
           })}
         </>

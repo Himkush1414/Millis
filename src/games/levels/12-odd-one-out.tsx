@@ -5,10 +5,10 @@
 import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph, Sprite, type Shape } from '../kit/primitives';
+import { DrainBar, Glyph, Sprite, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFD166';
+const ACCENT = '#B0562C';
 const GRID_W = 760;
 const TOP = 260;
 
@@ -87,23 +87,22 @@ function OddOneOut({ api }: GameProps) {
   });
 
   const r = sim.round;
-  if (!r) return <Backdrop motif="grid" color={ACCENT} />;
+  if (!r) return null;
   const cell = GRID_W / r.n;
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
       {Array.from({ length: r.n * r.n }, (_, i) => {
         const c = cellCenter(i, r.n);
         const odd = i === r.odd;
         return (
           <Sprite key={`${r.id}-${i}`} x={c.x} y={c.y} size={cell} t0={r.t0} appear={120}>
-            <View style={{ width: cell - 14, height: cell - 14, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 2, borderColor: 'rgba(255,209,102,0.18)', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: cell - 14, height: cell - 14, borderRadius: 18, backgroundColor: 'rgba(150,90,40,0.10)', alignItems: 'center', justifyContent: 'center' }}>
               <Glyph shape={odd ? r.pair.b : r.pair.a} rotate={(odd ? r.pair.rb : r.pair.ra) ?? 0} size={cell * 0.58} color={ACCENT} />
             </View>
           </Sprite>
         );
       })}
-      <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={TOP + GRID_W + 60} width={GRID_W} t0={r.t0} dur={r.win} color={ACCENT} />
+      <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={TOP + GRID_W + 60} width={GRID_W} t0={r.t0} dur={r.win} color="#FFE066" />
     </>
   );
 }

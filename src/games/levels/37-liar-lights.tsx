@@ -9,10 +9,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { fonts } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, StageText } from '../kit/primitives';
+import { StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#FFE066';
 const CX = STAGE_W / 2;
 const CY = 660;
 
@@ -35,10 +35,10 @@ function SignView({ s, spin }: { s: Sign; spin: number }) {
   });
   const now = s.word === 'NOW';
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 260, top: CY - 150, width: 520, height: 300, borderRadius: 40, borderWidth: 10, borderColor: now ? '#7CF29A' : '#FFB020', backgroundColor: '#0A0F1E', alignItems: 'center', justifyContent: 'center' }, st]}>
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 260, top: CY - 150, width: 520, height: 300, borderRadius: 40, borderWidth: 18, borderColor: now ? '#2FBF76' : '#F08A24', backgroundColor: '#FFF1D6', alignItems: 'center', justifyContent: 'center' }, st]}>
       {/* the bar under the word makes orientation obvious at a glance */}
-      <Text style={{ fontFamily: fonts.display, fontSize: 130, color: '#F2FBFF', letterSpacing: 6 }}>{s.word}</Text>
-      <View style={{ position: 'absolute', bottom: 30, width: 300, height: 14, borderRadius: 7, backgroundColor: now ? '#7CF29A' : '#FFB020' }} />
+      <Text style={{ fontFamily: fonts.display, fontSize: 130, color: '#1B2148', letterSpacing: 6 }}>{s.word}</Text>
+      <View style={{ position: 'absolute', bottom: 30, width: 300, height: 14, borderRadius: 7, backgroundColor: now ? '#2FBF76' : '#F08A24' }} />
     </Animated.View>
   );
 }
@@ -91,9 +91,8 @@ function LiarLights({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
       {sim.s ? <SignView key={sim.s.id} s={sim.s} spin={spin} /> : null}
-      <StageText x={CX} y={1080} size={32} color="rgba(255,255,255,0.5)">upright = truth · upside-down = lie</StageText>
+      <StageText x={CX} y={1080} size={32} color="rgba(255,255,255,0.88)">upright = truth · upside-down = lie</StageText>
     </>
   );
 }

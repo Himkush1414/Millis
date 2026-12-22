@@ -8,10 +8,10 @@ import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, StageText } from '../kit/primitives';
+import { StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#A66BFF';
+const ACCENT = '#FFF0FA';
 const GOLD = '#FFD45E';
 const CY = 640;
 const DOT = 92;
@@ -29,7 +29,7 @@ function BeatDot({ i, n, at }: { i: number; n: number; at: number }) {
   const st = useAnimatedStyle(() => {
     const k = (clock.value - at) / 260;
     const lit = k >= 0 && k < 1;
-    return { opacity: lit ? 1 - k * 0.6 : 0.18, transform: [{ scale: lit ? 1.25 - 0.25 * k : 1 }] };
+    return { opacity: lit ? 1 - k * 0.5 : 0.35, transform: [{ scale: lit ? 1.25 - 0.25 * k : 1 }] };
   });
   const x = STAGE_W / 2 + (i - (n - 1) / 2) * (DOT + 30);
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: x - DOT / 2, top: CY - DOT / 2, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: ACCENT }, st]} />;
@@ -108,7 +108,6 @@ function EchoRhythm({ api }: GameProps) {
   const yourTurn = !!p && sim.demoIdx > p.offsets.length;
   return (
     <>
-      <Backdrop motif="waves" color={ACCENT} />
       {p ? (
         <View key={p.id} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
           {p.offsets.map((o, i) => (
@@ -119,10 +118,10 @@ function EchoRhythm({ api }: GameProps) {
           ))}
         </View>
       ) : null}
-      <StageText x={STAGE_W / 2} y={CY - 220} size={44} color={yourTurn ? GOLD : 'rgba(255,255,255,0.55)'}>
+      <StageText x={STAGE_W / 2} y={CY - 220} size={44} color={yourTurn ? GOLD : 'rgba(255,255,255,0.88)'}>
         {p ? (yourTurn ? 'YOUR TURN — tap it back' : 'listen & watch…') : ''}
       </StageText>
-      <StageText x={STAGE_W / 2} y={CY + 260} size={30} color="rgba(255,255,255,0.4)">{`tolerance ±${tol} ms`}</StageText>
+      <StageText x={STAGE_W / 2} y={CY + 260} size={30} color="rgba(255,255,255,0.88)">{`tolerance ±${tol} ms`}</StageText>
     </>
   );
 }

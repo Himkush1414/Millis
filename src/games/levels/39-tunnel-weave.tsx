@@ -13,11 +13,13 @@ import { clamp } from '../kit/geometry';
 import { Mover, StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FF8F70';
-const WALL = '#2A1B4A';
+const ACCENT = '#FFB08A';
+const WALL = '#B8456C';
 const SHIP_Y = 1120;
-const SHIP_R = 34;
+const SHIP_R = 40;
 const CHUNK = 1400;
+/** The reef walls reach past the stage so they meet the screen edge on tablets. */
+const WIDE = 700;
 
 function makeTunnel(seed: number, amp: number, w0: number, wMin: number, shrink: number) {
   const p1 = seed * 0.37;
@@ -34,10 +36,10 @@ function Chunk({ k, s0, v, start, d }: { k: number; s0: number; v: number; start
     return { transform: [{ translateY: SHIP_Y - ((k + 1) * CHUNK - s) }] };
   });
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: CHUNK }, st]}>
-      <Svg width={STAGE_W} height={CHUNK + 2}>
-        <Path d={d.left} fill={WALL} stroke={ACCENT} strokeWidth={6} />
-        <Path d={d.right} fill={WALL} stroke="#FF7CF2" strokeWidth={6} />
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: -WIDE, top: 0, width: STAGE_W + WIDE * 2, height: CHUNK }, st]}>
+      <Svg width={STAGE_W + WIDE * 2} height={CHUNK + 2} viewBox={`${-WIDE} 0 ${STAGE_W + WIDE * 2} ${CHUNK + 2}`}>
+        <Path d={d.left} fill={WALL} stroke={ACCENT} strokeWidth={14} />
+        <Path d={d.right} fill={WALL} stroke={ACCENT} strokeWidth={14} />
       </Svg>
     </Animated.View>
   );
@@ -58,8 +60,8 @@ function TunnelWeave({ api }: GameProps) {
     return (k: number) => {
       const hit = cache.get(k);
       if (hit) return hit;
-      let left = `M0 0`;
-      let right = `M${STAGE_W} 0`;
+      let left = `M${-WIDE} 0`;
+      let right = `M${STAGE_W + WIDE} 0`;
       const pts: [number, number, number][] = [];
       for (let y = 0; y <= CHUNK; y += 20) {
         const w = (k + 1) * CHUNK - y;
@@ -68,9 +70,9 @@ function TunnelWeave({ api }: GameProps) {
         pts.push([y, c - half, c + half]);
       }
       for (const [y, l] of pts) left += ` L${l.toFixed(1)} ${y}`;
-      left += ` L0 ${CHUNK} Z`;
+      left += ` L${-WIDE} ${CHUNK} Z`;
       for (const [y, , r] of pts) right += ` L${r.toFixed(1)} ${y}`;
-      right += ` L${STAGE_W} ${CHUNK} Z`;
+      right += ` L${STAGE_W + WIDE} ${CHUNK} Z`;
       const out = { left, right };
       cache.set(k, out);
       return out;

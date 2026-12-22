@@ -7,10 +7,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
-import { Backdrop, DrainBar, Glyph, StageText, type Shape } from '../kit/primitives';
+import { DrainBar, Glyph, StageText, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFCF8A';
+const ACCENT = '#FFE0A6';
 const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'star', 'diamond', 'hex', 'heart', 'arrow', 'moon', 'bolt', 'cross', 'drop'];
 const SIZE = 100;
 /** Shapes whose 90° and 180° turns look different (a turned square would be invisible). */
@@ -105,7 +105,6 @@ function ChangeSpot({ api }: GameProps) {
   const r = sim.r;
   return (
     <>
-      <Backdrop motif="dots" color={ACCENT} />
       {r
         ? r.items.map((it, i) => (
             <ItemView key={`${r.id}-${i}a`} it={it} from={0} to={r.blinkAt} />
@@ -117,7 +116,7 @@ function ChangeSpot({ api }: GameProps) {
           ))
         : null}
       {r ? <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={1230} width={600} t0={r.findAt} dur={r.win} color={ACCENT} /> : null}
-      <StageText x={STAGE_W / 2} y={210} size={32} color="rgba(255,255,255,0.5)">spot the change</StageText>
+      <StageText x={STAGE_W / 2} y={210} size={32} color="rgba(255,255,255,0.88)">spot the change</StageText>
     </>
   );
 }

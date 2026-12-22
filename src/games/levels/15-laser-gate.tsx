@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph, StageText } from '../kit/primitives';
+import { DrainBar, Glyph, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FF3B5C';
@@ -165,7 +165,6 @@ function LaserGate({ api }: GameProps) {
   const armWait = sim.phase === 'arm';
   return (
     <>
-      <Backdrop motif="circuit" color={ACCENT} />
       <Doors key={`${sim.openAt}-${sim.flickAt}`} openAt={sim.openAt} flickAt={sim.flickAt} closedAt={sim.closedAt} />
       {sim.phase === 'open' ? (
         <>
@@ -179,7 +178,7 @@ function LaserGate({ api }: GameProps) {
       {/* the core and its shield */}
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 70, top: CORE_Y - 70, width: 140, height: 140, borderRadius: 70, backgroundColor: '#FFE3EA', borderWidth: 8, borderColor: ACCENT }} />
       {holding ? <View pointerEvents="none" style={{ position: 'absolute', left: CX - 150, top: CORE_Y - 150, width: 300, height: 300, borderRadius: 150, borderWidth: 10, borderColor: SHIELD, backgroundColor: 'rgba(124,247,255,0.12)' }} /> : null}
-      <StageText x={CX} y={CORE_Y + 210} size={40} color={armWait ? SHIELD : 'rgba(255,255,255,0.5)'}>
+      <StageText x={CX} y={CORE_Y + 210} size={40} color={armWait ? SHIELD : 'rgba(255,255,255,0.88)'}>
         {armWait ? (sim.first ? 'Press & HOLD to shield' : 'HOLD again — quick!') : sim.phase === 'open' ? 'RELEASE!' : 'hold… wait for ▲'}
       </StageText>
       {armWait && sim.deadline >= 0 ? <DrainBar key={`arm${sim.deadline}`} x={CX} y={CORE_Y + 280} width={360} t0={sim.deadline - rearm} dur={rearm} color={ACCENT} /> : null}

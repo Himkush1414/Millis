@@ -9,10 +9,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph } from '../kit/primitives';
+import { DrainBar, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFA94D';
+const ACCENT = '#FFC46B';
 const CX = STAGE_W / 2;
 const CY = 760;
 const RING_R = 240;
@@ -124,9 +124,8 @@ function GapHop({ api }: GameProps) {
   const r = sim.ring;
   return (
     <>
-      <Backdrop motif="rings" color={ACCENT} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 50, top: CY - RING_R - 150 }}>
-        <Glyph shape="triangle" size={100} color="rgba(255,255,255,0.75)" />
+        <Glyph shape="triangle" size={100} color="#FFFFFF" />
       </View>
       {r ? <RingView key={r.id} ring={r} /> : null}
       {r ? <DrainBar key={`d${r.id}`} x={CX} y={CY + RING_R + 120} width={440} t0={r.t0} dur={r.life} color={ACCENT} /> : null}

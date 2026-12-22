@@ -3,13 +3,12 @@
  * shared value, so visuals freeze on pause and always match what the judge sees.
  */
 import { memo, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Text, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Circle, Defs, G, Line, LinearGradient, Mask, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { fonts, palette, withAlpha } from '@/theme/tokens';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Stop } from 'react-native-svg';
+import { fonts, mix, palette } from '@/theme/tokens';
 import { useClock } from './context';
-import { STAGE_H, STAGE_W } from './types';
 
 // ─────────────────────────────── Glyphs ───────────────────────────────
 
@@ -68,42 +67,87 @@ export interface GlyphProps {
   rotate?: number;
 }
 
+/** The dark ink used for lips and outlines. Every world's darkest tone sits near it. */
+export const INK = '#14102E';
+const isHex = (c: string) => /^#[0-9a-f]{6}$/i.test(c);
+
+/**
+ * A game piece. Filled glyphs are drawn like moulded plastic: rounded corners, a darker lip
+ * below and a soft light from the top. The light and the lip stay put when the piece turns.
+ */
 export const Glyph = memo(function Glyph({ shape, size, color, outline, strokeWidth = 7, rotate = 0 }: GlyphProps) {
-  const fill = outline ? 'none' : color;
-  const stroke = outline ? color : 'none';
+  const solid = !outline && isHex(color);
+  const turn = `rotate(${rotate} 50 50)`;
+  const body = (fill: string, stroke: string, sw: number) =>
+    shape === 'circle' ? (
+      <Circle cx={50} cy={50} r={outline ? 42 : 43} fill={fill} stroke={stroke} strokeWidth={sw} />
+    ) : shape === 'ring' ? (
+      <Circle cx={50} cy={50} r={37} fill="none" stroke={stroke === 'none' ? fill : stroke} strokeWidth={outline ? strokeWidth : 17} />
+    ) : (
+      <Path d={PATHS[shape] ?? ''} transform={turn} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />
+    );
+  if (!solid) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 100 100">
+        {outline ? body('none', color, strokeWidth) : body(color, shape === 'ring' ? color : 'none', 0)}
+      </Svg>
+    );
+  }
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" style={rotate ? { transform: [{ rotate: `${rotate}deg` }] } : undefined}>
+    <Svg width={size} height={size} viewBox="-5 -4 110 110">
+      <Defs>
+        <LinearGradient id="pieceLight" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.55} />
+          <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0.08} />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <G transform="translate(0 7)">{body(mix(color, INK, 0.5), mix(color, INK, 0.5), 7)}</G>
+      {body(color, color, 7)}
       {shape === 'circle' ? (
-        <Circle cx={50} cy={50} r={outline ? 42 : 44} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />
+        <>
+          <Circle cx={50} cy={50} r={43} fill="url(#pieceLight)" />
+          <Ellipse cx={36} cy={27} rx={13} ry={8} fill="#FFFFFF" opacity={0.7} transform="rotate(-32 36 27)" />
+        </>
       ) : shape === 'ring' ? (
-        <Circle cx={50} cy={50} r={38} fill="none" stroke={color} strokeWidth={outline ? strokeWidth : 16} />
-      ) : (
-        <Path d={PATHS[shape] ?? ''} fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
-      )}
+        <Path d="M20 40A32 32 0 0 1 60 20" stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={5} strokeLinecap="round" fill="none" />
+      ) : rotate % 360 === 0 ? (
+        <Path d={PATHS[shape] ?? ''} fill="url(#pieceLight)" />
+      ) : null}
     </Svg>
   );
 });
 
 // ─────────────────────────────── Orbs ───────────────────────────────
 
+/** The round spark: a glossy ball with a hot core. */
 export const Orb = memo(function Orb({ size, color, core = palette.white, glow = true }: { size: number; color: string; core?: string; glow?: boolean }) {
+  const lip = isHex(color) ? mix(color, INK, 0.45) : color;
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: color,
-        alignItems: 'center',
-        justifyContent: 'center',
-        ...(glow ? { shadowColor: color, shadowOpacity: 0.9, shadowRadius: size * 0.35, shadowOffset: { width: 0, height: 0 }, elevation: 10 } : null),
-      }}
-    >
-      <View style={{ width: size * 0.62, height: size * 0.62, borderRadius: size, backgroundColor: withAlpha(core, 0.55) }} />
-      <View style={{ position: 'absolute', width: size * 0.26, height: size * 0.26, borderRadius: size, backgroundColor: core, top: size * 0.18, left: size * 0.24, opacity: 0.85 }} />
-    </View>
+    <Svg width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible' }}>
+      {glow ? <Circle cx={50} cy={50} r={64} fill={color} opacity={0.22} /> : null}
+      <Circle cx={50} cy={54} r={46} fill={lip} />
+      <Circle cx={50} cy={48} r={46} fill={color} />
+      <Circle cx={50} cy={50} r={27} fill={core} opacity={0.4} />
+      <Circle cx={50} cy={51} r={16} fill={core} opacity={0.75} />
+      <Ellipse cx={33} cy={24} rx={14} ry={8} fill="#FFFFFF" opacity={0.85} transform="rotate(-34 33 24)" />
+    </Svg>
   );
 });
+
+/**
+ * A solid slab with a lip: keys, tiles, answer buttons. `down` draws it pressed in.
+ */
+export function Slab({ w, h = w, color, r = 28, down, lip = 12, children, style }: { w: number; h?: number; color: string; r?: number; down?: boolean; lip?: number; children?: ReactNode; style?: ViewStyle }) {
+  const under = isHex(color) ? mix(color, INK, 0.5) : 'rgba(0,0,0,0.3)';
+  const face = isHex(color) ? mix(color, '#FFFFFF', 0.22) : 'rgba(255,255,255,0.2)';
+  const d = down ? lip * 0.7 : 0;
+  return (
+    <View style={[{ width: w, height: h, borderRadius: r, backgroundColor: under }, style]}>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: d, height: h - lip, borderRadius: r, backgroundColor: color, borderTopWidth: 5, borderTopColor: face, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
+    </View>
+  );
+}
 
 // ─────────────────────────────── Clock-driven sprites ───────────────────────────────
 
@@ -164,11 +208,11 @@ export function Sprite({ x, y, size, t0, appear = 120, fadeAt, fadeDur = 160, ch
  * The approach ring: starts wide and closes onto the target exactly when its window ends.
  * Players read "time left" from it without any numbers.
  */
-export function ApproachRing({ x, y, size, t0, window: win, color, thickness = 6 }: { x: number; y: number; size: number; t0: number; window: number; color: string; thickness?: number }) {
+export function ApproachRing({ x, y, size, t0, window: win, color, thickness = 10 }: { x: number; y: number; size: number; t0: number; window: number; color: string; thickness?: number }) {
   const clock = useClock();
   const anim = useAnimatedStyle(() => {
     const k = Math.min(1, Math.max(0, (clock.value - t0) / win));
-    return { opacity: 0.25 + 0.75 * k, transform: [{ scale: 2.1 - 1.1 * k }] };
+    return { opacity: 0.45 + 0.55 * k, transform: [{ scale: 2.1 - 1.1 * k }] };
   });
   return (
     <Animated.View
@@ -179,7 +223,7 @@ export function ApproachRing({ x, y, size, t0, window: win, color, thickness = 6
 }
 
 /** Horizontal bar that drains from full to empty over [t0, t0 + dur]. */
-export function DrainBar({ x, y, width, height = 14, t0, dur, color, track = 'rgba(255,255,255,0.08)' }: { x: number; y: number; width: number; height?: number; t0: number; dur: number; color: string; track?: string }) {
+export function DrainBar({ x, y, width, height = 26, t0, dur, color, track = 'rgba(12,8,36,0.45)' }: { x: number; y: number; width: number; height?: number; t0: number; dur: number; color: string; track?: string }) {
   const clock = useClock();
   const anim = useAnimatedStyle(() => {
     const k = Math.min(1, Math.max(0, (clock.value - t0) / dur));
@@ -187,7 +231,7 @@ export function DrainBar({ x, y, width, height = 14, t0, dur, color, track = 'rg
   });
   return (
     <View style={{ position: 'absolute', left: x - width / 2, top: y - height / 2, width, height, borderRadius: height / 2, backgroundColor: track, overflow: 'hidden' }}>
-      <Animated.View style={[{ width, height, borderRadius: height / 2, backgroundColor: color }, anim]} />
+      <Animated.View style={[{ width, height, borderRadius: height / 2, backgroundColor: color, borderTopWidth: 6, borderTopColor: 'rgba(255,255,255,0.45)' }, anim]} />
     </View>
   );
 }
@@ -203,115 +247,16 @@ export function Pulse({ x, y, size, color, period = 1200, clock }: { x: number; 
 
 // ─────────────────────────────── Text ───────────────────────────────
 
-export function StageText({ x, y, width = 600, size = 40, color = palette.text, children, mono, weight = 'display', align = 'center' }: {
+export function StageText({ x, y, width = 820, size = 40, color = palette.text, children, mono, weight = 'display', align = 'center' }: {
   x: number; y: number; width?: number; size?: number; color?: string; children: ReactNode; mono?: boolean; weight?: 'display' | 'body'; align?: 'center' | 'left' | 'right';
 }) {
   const family = mono ? fonts.monoBold : weight === 'display' ? fonts.display : fonts.bodyBold;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x - width / 2, top: y - size * 0.7, width }}>
-      <Text style={{ fontFamily: family, fontSize: size, lineHeight: size * 1.3, color, textAlign: align, letterSpacing: weight === 'display' ? 1 : 0 }}>{children}</Text>
+      <Text style={{ fontFamily: family, fontSize: size, lineHeight: size * 1.3, color, textAlign: align, letterSpacing: weight === 'display' ? 1 : 0, textShadowColor: 'rgba(12,8,36,0.55)', textShadowOffset: { width: 0, height: Math.max(2, size * 0.06) }, textShadowRadius: 1 }}>{children}</Text>
     </View>
   );
 }
-
-// ─────────────────────────────── Backdrops ───────────────────────────────
-
-export type Motif = 'grid' | 'dots' | 'rings' | 'rays' | 'hex' | 'waves' | 'stars' | 'lanes' | 'circuit' | 'none';
-
-/**
- * Each game's atmosphere, static so it costs nothing per frame: a field tinted with the
- * game's own accent (strong at the top, falling to black), a soft focal glow where play
- * happens, and the game's motif. No hard edges, so the field blends into the screen.
- */
-export const Backdrop = memo(function Backdrop({ motif, color, lanes = 3 }: { motif: Motif; color: string; lanes?: number }) {
-  const c = withAlpha(color, 0.11);
-  const c2 = withAlpha(color, 0.22);
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width={STAGE_W} height={STAGE_H}>
-        <Defs>
-          <LinearGradient id="field" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={color} stopOpacity={0} />
-            <Stop offset="0.2" stopColor={color} stopOpacity={0.15} />
-            <Stop offset="0.6" stopColor={color} stopOpacity={0.05} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
-          </LinearGradient>
-          <RadialGradient id="fadeGrad" cx="50%" cy="50%" r="60%">
-            <Stop offset="0.55" stopColor="#fff" stopOpacity={1} />
-            <Stop offset="1" stopColor="#fff" stopOpacity={0} />
-          </RadialGradient>
-          <Mask id="fade" x="0" y="0" width={STAGE_W} height={STAGE_H} maskUnits="userSpaceOnUse">
-            <Rect width={STAGE_W} height={STAGE_H} fill="url(#fadeGrad)" />
-          </Mask>
-          <RadialGradient id="focus" cx="50%" cy="52%" r="48%">
-            <Stop offset="0" stopColor={color} stopOpacity={0.16} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
-          </RadialGradient>
-          <Pattern id="grid" width={75} height={75} patternUnits="userSpaceOnUse">
-            <Path d="M75 0 H0 V75" fill="none" stroke={c} strokeWidth={2} />
-          </Pattern>
-          <Pattern id="dots" width={60} height={60} patternUnits="userSpaceOnUse">
-            <Circle cx={30} cy={30} r={3} fill={c2} />
-          </Pattern>
-          <Pattern id="hex" width={104} height={180} patternUnits="userSpaceOnUse">
-            <Path d="M52 0 L104 30 V90 L52 120 L0 90 V30 Z M52 120 V180" fill="none" stroke={c} strokeWidth={2} />
-          </Pattern>
-          <Pattern id="circuit" width={150} height={150} patternUnits="userSpaceOnUse">
-            <Path d="M0 40 H50 L70 60 H150 M40 150 V100 L60 80 V0 M110 150 V120 H150" fill="none" stroke={c} strokeWidth={2} />
-            <Circle cx={70} cy={60} r={5} fill={c2} />
-            <Circle cx={60} cy={80} r={5} fill={c2} />
-          </Pattern>
-        </Defs>
-        <Rect width={STAGE_W} height={STAGE_H} fill="url(#field)" />
-        <Rect width={STAGE_W} height={STAGE_H} fill="url(#focus)" />
-        <G mask="url(#fade)">
-        {motif === 'grid' && <Rect width={STAGE_W} height={STAGE_H} fill="url(#grid)" />}
-        {motif === 'dots' && <Rect width={STAGE_W} height={STAGE_H} fill="url(#dots)" />}
-        {motif === 'hex' && <Rect width={STAGE_W} height={STAGE_H} fill="url(#hex)" />}
-        {motif === 'circuit' && <Rect width={STAGE_W} height={STAGE_H} fill="url(#circuit)" />}
-        {motif === 'rings' && (
-          <G>
-            {[120, 240, 360, 480, 600, 720].map((r) => (
-              <Circle key={r} cx={STAGE_W / 2} cy={STAGE_H / 2} r={r} fill="none" stroke={c} strokeWidth={2} />
-            ))}
-          </G>
-        )}
-        {motif === 'rays' && (
-          <G>
-            {Array.from({ length: 24 }, (_, i) => {
-              const a = (i / 24) * Math.PI * 2;
-              return <Line key={i} x1={STAGE_W / 2} y1={STAGE_H / 2} x2={STAGE_W / 2 + Math.cos(a) * 1000} y2={STAGE_H / 2 + Math.sin(a) * 1000} stroke={c} strokeWidth={2} />;
-            })}
-          </G>
-        )}
-        {motif === 'waves' && (
-          <G>
-            {Array.from({ length: 12 }, (_, i) => (
-              <Path key={i} d={`M0 ${120 * i + 60} Q 225 ${120 * i + 10} 450 ${120 * i + 60} T 900 ${120 * i + 60}`} fill="none" stroke={c} strokeWidth={2} />
-            ))}
-          </G>
-        )}
-        {motif === 'stars' && (
-          <G>
-            {Array.from({ length: 70 }, (_, i) => {
-              const x = (i * 337) % STAGE_W;
-              const y = (i * 521) % STAGE_H;
-              return <Circle key={i} cx={x} cy={y} r={(i % 3) + 1.5} fill={withAlpha(color, 0.15 + (i % 4) * 0.08)} />;
-            })}
-          </G>
-        )}
-        {motif === 'lanes' && (
-          <G>
-            {Array.from({ length: lanes - 1 }, (_, i) => (
-              <Line key={i} x1={((i + 1) * STAGE_W) / lanes} y1={0} x2={((i + 1) * STAGE_W) / lanes} y2={STAGE_H} stroke={c2} strokeWidth={3} strokeDasharray="30 30" />
-            ))}
-          </G>
-        )}
-        </G>
-      </Svg>
-    </View>
-  );
-});
 
 // ─────────────────────────────── Movers ───────────────────────────────
 

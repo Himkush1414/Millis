@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { ApproachRing, Backdrop, Sprite } from '../kit/primitives';
+import { ApproachRing, Sprite } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#FFD45E';
@@ -36,9 +36,9 @@ function Bulb({ lit }: { lit: boolean }) {
             return <Path key={k} d={`M${50 + Math.cos(a) * 40} ${46 + Math.sin(a) * 40} L${50 + Math.cos(a) * 48} ${46 + Math.sin(a) * 48}`} stroke={ACCENT} strokeWidth={4} strokeLinecap="round" />;
           })
         : null}
-      <Circle cx={50} cy={44} r={30} fill={lit ? ACCENT : 'rgba(255,255,255,0.03)'} stroke={lit ? '#FFF6D0' : 'rgba(255,255,255,0.22)'} strokeWidth={4} />
-      <Path d="M40 52 L45 40 L50 52 L55 40 L60 52" stroke={lit ? '#7A4A00' : 'rgba(255,255,255,0.25)'} strokeWidth={3.5} fill="none" strokeLinejoin="round" />
-      <Path d="M38 74 H62 M40 82 H60 M44 90 H56" stroke="rgba(255,255,255,0.35)" strokeWidth={4} strokeLinecap="round" />
+      <Circle cx={50} cy={44} r={30} fill={lit ? ACCENT : '#4A2036'} stroke={lit ? '#FFF6D0' : '#C98A94'} strokeWidth={4} />
+      <Path d="M40 52 L45 40 L50 52 L55 40 L60 52" stroke={lit ? '#7A4A00' : '#C98A94'} strokeWidth={3.5} fill="none" strokeLinejoin="round" />
+      <Path d="M38 74 H62 M40 82 H60 M44 90 H56" stroke="#F0C8B0" strokeWidth={4} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -99,7 +99,6 @@ function LightChain({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="circuit" color={ACCENT} />
       {Array.from({ length: COLS * ROWS }, (_, i) => {
         const c = lampAt(i);
         const on = sim.lit.some((l) => l.lamp === i);

@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FF5D73';
@@ -115,14 +115,13 @@ function ReflexDuel({ api }: GameProps) {
   const d = sim.d;
   return (
     <>
-      <Backdrop motif="rays" color={ACCENT} />
       <Rival key={d?.id ?? 0} duel={d} />
       {d && sim.drawn ? (
         <Sprite key={`b${d.id}`} x={CX + 140} y={RIVAL_Y - 140} size={200} t0={d.drawAt} appear={60}>
           <Glyph shape="star" size={180} color={GOLD} />
         </Sprite>
       ) : null}
-      <StageText x={CX} y={RIVAL_Y + 330} size={70} color={d && sim.drawn ? GOLD : 'rgba(255,255,255,0.3)'}>
+      <StageText x={CX} y={RIVAL_Y + 330} size={70} color={d && sim.drawn ? GOLD : 'rgba(255,255,255,0.88)'}>
         {d ? (sim.drawn ? 'DRAW!' : 'steady…') : ''}
       </StageText>
     </>

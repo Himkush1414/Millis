@@ -10,7 +10,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { fonts } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, StageText } from '../kit/primitives';
+import { StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#8CF5FF';
@@ -36,7 +36,7 @@ function Readout({ round }: { round: Round | null }) {
   });
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 420, width: STAGE_W, alignItems: 'center' }}>
-      <Text style={{ fontFamily: fonts.monoBold, fontSize: 210, color: round ? '#EAF6FF' : 'rgba(255,255,255,0.25)', textShadowColor: ACCENT, textShadowRadius: 24, fontVariant: ['tabular-nums'] }}>{round ? txt : '0.00'}</Text>
+      <Text style={{ fontFamily: fonts.monoBold, fontSize: 210, color: round ? '#EAF6FF' : 'rgba(255,255,255,0.6)', textShadowColor: 'rgba(12,8,36,0.5)', textShadowRadius: 1, textShadowOffset: { width: 0, height: 10 }, fontVariant: ['tabular-nums'] }}>{round ? txt : '0.00'}</Text>
     </View>
   );
 }
@@ -54,10 +54,10 @@ function Gauge({ round, tol }: { round: Round | null; tol: number }) {
   const zone = tol * 2 * PX_PER_MS;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: CX - GAUGE_W / 2, top: GAUGE_Y - 40, width: GAUGE_W, height: 80 }}>
-      <View style={{ position: 'absolute', left: 0, top: 34, width: GAUGE_W, height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.08)' }} />
-      <View style={{ position: 'absolute', left: GAUGE_W / 2 - zone / 2, top: 10, width: zone, height: 60, borderRadius: 10, backgroundColor: 'rgba(140,245,255,0.18)', borderWidth: 3, borderColor: ACCENT }} />
+      <View style={{ position: 'absolute', left: 0, top: 26, width: GAUGE_W, height: 28, borderRadius: 14, backgroundColor: 'rgba(12,8,36,0.5)' }} />
+      <View style={{ position: 'absolute', left: GAUGE_W / 2 - zone / 2, top: 10, width: zone, height: 60, borderRadius: 10, backgroundColor: '#3DF5A8', borderWidth: 4, borderColor: '#E4FFF2' }} />
       <View style={{ position: 'absolute', left: GAUGE_W / 2 - 2, top: 0, width: 4, height: 80, backgroundColor: '#fff' }} />
-      <Animated.View style={[{ position: 'absolute', left: GAUGE_W / 2 - 14, top: 12, width: 28, height: 56, borderRadius: 8, backgroundColor: '#FFB020', borderWidth: 3, borderColor: '#FFF1C9' }, marker]} />
+      <Animated.View style={[{ position: 'absolute', left: GAUGE_W / 2 - 17, top: 4, width: 34, height: 72, borderRadius: 12, backgroundColor: '#FFB020', borderWidth: 3, borderColor: '#FFF1C9' }, marker]} />
     </View>
   );
 }
@@ -98,8 +98,7 @@ function ZeroStop({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="rings" color={ACCENT} />
-      <StageText x={CX} y={330} size={34} color="rgba(234,246,255,0.6)">STOP ON ZERO</StageText>
+      <StageText x={CX} y={330} size={34} color="rgba(255,255,255,0.88)">STOP ON ZERO</StageText>
       <Readout round={sim.round} />
       <Gauge key={sim.round?.id ?? 0} round={sim.round} tol={tol} />
       <StageText x={CX} y={1010} size={30} color={ACCENT}>{`zero zone ±${tol} ms`}</StageText>

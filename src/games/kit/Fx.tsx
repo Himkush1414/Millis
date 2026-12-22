@@ -179,7 +179,7 @@ export function FxLayer({ ref, reduceMotion, reduceFlashing = false, sparkStyle 
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: palette.bad }, flashStyle]} />
+      <Animated.View style={[styles.field, flashStyle]} />
       {Array.from({ length: SLOTS }, (_, i) => (
         <BurstSlot
           key={i}
@@ -239,6 +239,8 @@ const shadow = { textShadowColor: 'rgba(0,0,0,0.65)', textShadowRadius: 8, textS
 
 const styles = StyleSheet.create({
   abs00: { position: 'absolute', left: 0, top: 0 },
+  // Reaches past the stage: the painted world is the play field, edge to edge. The HUD sits above it.
+  field: { position: 'absolute', left: -1700, right: -1700, top: -900, bottom: -900, backgroundColor: palette.bad },
   ring: { width: 140, height: 140, borderRadius: 70, borderWidth: 7 },
   core: { width: 100, height: 100, borderRadius: 50 },
   readWrap: { width: 260, alignItems: 'center' },

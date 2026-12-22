@@ -9,13 +9,13 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, StageText } from '../kit/primitives';
+import { StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#9C8CFF';
+const ACCENT = '#FFD94A';
 const GATE_X = 760;
 const START_X = 110;
-const R = 34;
+const R = 42;
 
 interface Shot {
   id: number;
@@ -93,11 +93,10 @@ function BlackoutArrival({ api }: GameProps) {
   const s = sim.s;
   return (
     <>
-      <Backdrop motif="stars" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 5, top: 250, width: 10, height: 900, borderRadius: 5, backgroundColor: '#FF7CF2', opacity: 0.85 }} />
-      {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 2, width: GATE_X - START_X, height: 4, backgroundColor: 'rgba(124,247,255,0.15)' }} /> : null}
+      <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 11, top: 250, width: 22, height: 900, borderRadius: 11, backgroundColor: '#FF9AF4' }} />
+      {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 2, width: GATE_X - START_X, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' }} /> : null}
       {s ? <Comet key={s.id} s={s} /> : null}
-      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.5)">{`tap when it reaches the gate · ±${tol} ms`}</StageText>
+      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`tap when it reaches the gate · ±${tol} ms`}</StageText>
     </>
   );
 }

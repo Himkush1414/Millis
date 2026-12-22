@@ -8,10 +8,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Mover } from '../kit/primitives';
+import { Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#5EB8FF';
+const ACCENT = '#7CE0FF';
 const HOT = '#FF7CF2';
 const LANE_W = STAGE_W / 4;
 const laneX = (l: number) => LANE_W * l + LANE_W / 2;
@@ -46,7 +46,7 @@ function WallView({ w, v }: { w: Wave; v: number }) {
 
 function ShipArt({ color }: { color: string }) {
   return (
-    <Svg width={110} height={110} viewBox="0 0 100 100">
+    <Svg width={150} height={150} viewBox="0 0 100 100">
       <Path d="M50 6 L78 70 L62 64 L50 90 L38 64 L22 70 Z" fill="#F2FBFF" stroke={color} strokeWidth={5} strokeLinejoin="round" />
     </Svg>
   );
@@ -128,15 +128,14 @@ function DualLanes({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="lanes" color={ACCENT} lanes={4} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 3, top: 0, width: 6, height: 1400, backgroundColor: 'rgba(255,255,255,0.35)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 3, top: 0, width: 6, height: 1400, backgroundColor: '#FFFFFF' }} />
       {sim.waves.map((w) => (
         <WallView key={w.id} w={w} v={v} />
       ))}
-      <Mover pos={mk(0)} size={120}>
+      <Mover pos={mk(0)} size={160}>
         <ShipArt color={ACCENT} />
       </Mover>
-      <Mover pos={mk(1)} size={120}>
+      <Mover pos={mk(1)} size={160}>
         <ShipArt color={HOT} />
       </Mover>
     </>

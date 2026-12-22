@@ -7,11 +7,11 @@ import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist } from '../kit/geometry';
 import { buildPath, pathPoint, randomWaypoints, type TimedPath } from '../kit/path';
-import { Backdrop, Glyph, Mover } from '../kit/primitives';
+import { Glyph, Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, type GameProps } from '../kit/types';
 
-const ACCENT = '#FF9B3D';
-const PLAIN = 'rgba(234,246,255,0.75)';
+const ACCENT = '#FFD94A';
+const PLAIN = '#8A93A8';
 const DECOY = '#FF7CF2';
 const R = 46;
 
@@ -110,7 +110,6 @@ function HotSwarm({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="hex" color={ACCENT} />
       {sim.dots.map((d, i) => (
         <DotView key={i} path={d.path} kind={d.kind} />
       ))}

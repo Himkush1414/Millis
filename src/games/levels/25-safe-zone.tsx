@@ -10,10 +10,10 @@ import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/con
 import { defineGame } from '../kit/define';
 import { PLAY } from '../kit/geometry';
 import { buildPath, pathPoint, randomWaypoints } from '../kit/path';
-import { Backdrop, StageText } from '../kit/primitives';
+import { StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#5EC8FF';
+const ACCENT = '#FFE066';
 const R_START = 210;
 const R_MIN = 105;
 const TICK = 1000;
@@ -33,11 +33,11 @@ function Zone({ pos, total, start, warn }: { pos: (t: number) => [number, number
       width: r * 2,
       height: r * 2,
       borderRadius: r,
-      borderColor: warn.value > 0 ? '#FFB020' : ACCENT,
+      borderColor: warn.value > 0 ? '#FF5D73' : ACCENT,
       transform: [{ translateX: x - r }, { translateY: y - r }],
     };
   });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, borderWidth: 8, backgroundColor: 'rgba(124,242,154,0.12)' }, st]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, borderWidth: 20, backgroundColor: 'rgba(255,255,255,0.16)' }, st]} />;
 }
 
 function SafeZone({ api }: GameProps) {
@@ -115,7 +115,6 @@ function SafeZone({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
       <Zone pos={pos} total={total} start={sim.start} warn={warn} />
       {sim.start < 0 ? (
         <StageText x={STAGE_W / 2} y={(ys[0] as number) + R_START + 70} size={38} color={ACCENT}>
@@ -131,7 +130,7 @@ export default defineGame({
   level: 25,
   title: 'Safe Zone',
   rule: 'Keep your finger inside the shrinking safe zone.',
-  hint: 'Hold inside the green zone. It drifts, shrinks and sometimes darts away fast. Every second inside counts. The rim turns amber if you slip.',
+  hint: 'Hold inside the zone. It drifts, shrinks and sometimes darts away fast. Every second inside counts. The rim turns red if you slip.',
   category: 'track',
   inputs: ['drag'],
   rtBase: 280,

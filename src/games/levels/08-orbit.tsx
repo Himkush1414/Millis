@@ -10,7 +10,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Mover, Orb, Pulse, StageText } from '../kit/primitives';
+import { Mover, Orb, Pulse, StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#FFB347';
@@ -142,8 +142,7 @@ function OrbitGame({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="stars" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - RING, top: CY - RING, width: RING * 2, height: RING * 2, borderRadius: RING, borderWidth: 3, borderColor: 'rgba(255,179,71,0.3)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - RING, top: CY - RING, width: RING * 2, height: RING * 2, borderRadius: RING, borderWidth: 8, borderColor: 'rgba(255,196,110,0.5)' }} />
       <Star />
       {sim.start < 0 ? <Pulse x={CX} y={CY - RING} size={PR * 3} color={ACCENT} clock={clock} /> : <Warn off={off} pos={pos} />}
       <Mover pos={pos} size={PR * 2.4}>
