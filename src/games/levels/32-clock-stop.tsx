@@ -103,7 +103,7 @@ function ClockStop({ api }: GameProps) {
       ) : null}
       <Hand seg={sim.seg} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 26, top: CY - 26, width: 52, height: 52, borderRadius: 26, backgroundColor: ACCENT }} />
-      <StageText x={CX} y={CY + R + 110} size={30} color="rgba(255,255,255,0.88)">{`tap as the hand crosses the mark · ±${tol} ms`}</StageText>
+      <StageText x={CX} y={CY + R + 110} size={30} color="rgba(255,255,255,0.88)">{`stop the hand on the mark · ±${tol} ms`}</StageText>
     </>
   );
 }

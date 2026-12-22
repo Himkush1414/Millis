@@ -96,7 +96,7 @@ function BlackoutArrival({ api }: GameProps) {
       <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 11, top: 250, width: 22, height: 900, borderRadius: 11, backgroundColor: '#FF9AF4' }} />
       {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 2, width: GATE_X - START_X, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' }} /> : null}
       {s ? <Comet key={s.id} s={s} /> : null}
-      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`tap when it reaches the gate · ±${tol} ms`}</StageText>
+      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`tap as it hits the gate · ±${tol} ms`}</StageText>
     </>
   );
 }

@@ -98,7 +98,7 @@ function ZeroStop({ api }: GameProps) {
 
   return (
     <>
-      <StageText x={CX} y={330} size={34} color="rgba(255,255,255,0.88)">STOP ON ZERO</StageText>
+      <StageText x={CX} y={330} size={34} color="rgba(255,255,255,0.88)">Stop on zero</StageText>
       <Readout round={sim.round} />
       <Gauge key={sim.round?.id ?? 0} round={sim.round} tol={tol} />
       <StageText x={CX} y={1010} size={30} color={ACCENT}>{`zero zone ±${tol} ms`}</StageText>

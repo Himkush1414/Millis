@@ -247,9 +247,23 @@ export function Pulse({ x, y, size, color, period = 1200, clock }: { x: number; 
 
 // ─────────────────────────────── Text ───────────────────────────────
 
+/**
+ * Text on the stage. Small text (up to 44 units) is a hint: it sits on its own dark pill in
+ * the body face, so it reads on any scene. Larger text is a sign: display face, ink shadow.
+ */
 export function StageText({ x, y, width = 820, size = 40, color = palette.text, children, mono, weight = 'display', align = 'center' }: {
   x: number; y: number; width?: number; size?: number; color?: string; children: ReactNode; mono?: boolean; weight?: 'display' | 'body'; align?: 'center' | 'left' | 'right';
 }) {
+  if (size <= HINT_MAX && !mono) {
+    if (!children) return null;
+    return (
+      <View pointerEvents="none" style={{ position: 'absolute', left: x - width / 2, top: y - 40, width, alignItems: 'center' }}>
+        <View style={{ backgroundColor: 'rgba(16,12,40,0.62)', borderRadius: 40, paddingHorizontal: 34, paddingVertical: 14 }}>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: Math.max(HINT_MIN, size), lineHeight: Math.max(HINT_MIN, size) * 1.3, color: color.startsWith('rgba(255') ? palette.white : color, textAlign: 'center' }}>{children}</Text>
+        </View>
+      </View>
+    );
+  }
   const family = mono ? fonts.monoBold : weight === 'display' ? fonts.display : fonts.bodyBold;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x - width / 2, top: y - size * 0.7, width }}>
@@ -257,6 +271,8 @@ export function StageText({ x, y, width = 820, size = 40, color = palette.text, 
     </View>
   );
 }
+const HINT_MAX = 44;
+const HINT_MIN = 36;
 
 // ─────────────────────────────── Movers ───────────────────────────────
 

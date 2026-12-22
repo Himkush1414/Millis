@@ -77,7 +77,7 @@ function WordClash({ api }: GameProps) {
   const tr = sim.trial;
   return (
     <>
-      <StageText x={CX} y={250} size={34} color="rgba(255,255,255,0.88)">TAP THE FRAME</StageText>
+      <StageText x={CX} y={250} size={34} color="rgba(255,255,255,0.88)">Tap the frame</StageText>
       {tr ? (
         <>
           <Sprite key={tr.id} x={CX} y={CY} size={520} t0={tr.t0} appear={150}>
