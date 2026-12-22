@@ -8,7 +8,7 @@
 import { useKeepScreenOn } from '@/hooks/useKeepScreenOn';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AppState, BackHandler, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -411,5 +411,6 @@ export default function Play() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: palette.ink, overflow: 'hidden' },
+  // A browser may scroll a 'hidden' box to a focused button and shift the whole game; 'clip' cannot scroll.
+  root: { flex: 1, backgroundColor: palette.ink, overflow: Platform.OS === 'web' ? ('clip' as 'hidden') : 'hidden' },
 });
