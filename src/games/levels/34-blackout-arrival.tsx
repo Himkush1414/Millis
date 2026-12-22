@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { StageText } from '../kit/primitives';
+import { StageText, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FFD94A';
@@ -48,9 +48,11 @@ function Comet({ s }: { s: Shot }) {
             <Stop offset="1" stopColor={ACCENT} stopOpacity={0.8} />
           </LinearGradient>
         </Defs>
-        <Rect x={0} y={R - 12} width={150} height={24} rx={12} fill={`url(#tail${s.id})`} />
+        <Rect x={0} y={R - 26} width={150} height={52} rx={26} fill={`url(#tail${s.id})`} />
       </Svg>
-      <View style={{ position: 'absolute', left: 150 - R, top: 0, width: R * 2, height: R * 2, borderRadius: R, backgroundColor: '#F2FBFF', borderWidth: 5, borderColor: ACCENT }} />
+      <View style={{ position: 'absolute', left: 150 - R - 6, top: -6 }}>
+        <Glyph shape="circle" size={R * 2 + 12} color="#FFF1B8" />
+      </View>
     </Animated.View>
   );
 }
@@ -92,8 +94,8 @@ function BlackoutArrival({ api }: GameProps) {
   const s = sim.s;
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 11, top: 250, width: 22, height: 900, borderRadius: 11, backgroundColor: '#FF9AF4' }} />
-      {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 2, width: GATE_X - START_X, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' }} /> : null}
+      <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 24, top: 250, width: 48, height: 900, borderRadius: 24, backgroundColor: '#FF8FEA', borderRightWidth: 16, borderRightColor: '#A6479E' }} />
+      {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 5, width: GATE_X - START_X, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.32)' }} /> : null}
       {s ? <Comet key={s.id} s={s} /> : null}
       <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`tap as it hits the gate · ±${tol} ms`}</StageText>
     </>
