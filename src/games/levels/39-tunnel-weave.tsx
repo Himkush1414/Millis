@@ -25,7 +25,7 @@ function makeTunnel(seed: number, amp: number, w0: number, wMin: number, shrink:
   const p1 = seed * 0.37;
   const p2 = seed * 1.13;
   const center = (w: number) => STAGE_W / 2 + amp * 0.62 * Math.sin(w / 340 + p1) + amp * 0.38 * Math.sin(w / 170 + p2);
-  const width = (w: number) => Math.max(wMin, w0 - w * shrink);
+  const width = (w: number) => Math.min(w0, Math.max(wMin, w0 - w * shrink));
   return { center, width };
 }
 
@@ -50,8 +50,8 @@ function TunnelWeave({ api }: GameProps) {
   const shipX = useSharedValue(STAGE_W / 2);
   const v = 0.3 * api.d.speed;
   const grace = Math.round(110 + 30 * api.d.factor);
-  const tunnel = useMemo(() => makeTunnel(api.rng.range(0, 100), 140 + 120 * api.d.complexity, 470, 230 - 40 * api.d.complexity, 0.012), [api]);
-  const sim = useSim(() => ({ start: -1, finger: -1, x: STAGE_W / 2, offSince: -1, ticks: 0, chunk: 0 }));
+  const sim = useSim(() => ({ tunnel: makeTunnel(api.rng.range(0, 100), 140 + 120 * api.d.complexity, 470, 230 - 40 * api.d.complexity, 0.012), start: -1, finger: -1, x: STAGE_W / 2, offSince: -1, ticks: 0, chunk: 0 }));
+  const { tunnel } = sim;
   // world distance under the ship before the run starts: the tunnel mouth sits at the ship
   const s0 = 0;
 
@@ -129,7 +129,7 @@ function TunnelWeave({ api }: GameProps) {
     'worklet';
     return [shipX.value, SHIP_Y];
   };
-  const visible = [sim.chunk - 1, sim.chunk, sim.chunk + 1].filter((k) => k >= 0);
+  const visible = [sim.chunk - 1, sim.chunk, sim.chunk + 1];
   return (
     <>
       {visible.map((k) => (
