@@ -75,7 +75,7 @@ function LiarLights({ api }: GameProps) {
       const s = sim.s;
       if (!s || p.t < s.t0 + spin * 0.5) return; // the sign is still spinning in: ignored
       if (!isGo(s)) {
-        api.fail(s.flipped ? 'Upside-down NOW is a lie — it meant WAIT' : 'The sign said WAIT', { x: CX, y: CY });
+        api.fail(s.flipped ? 'Upside-down NOW is a lie. It meant WAIT' : 'The sign said WAIT', { x: CX, y: CY });
         return;
       }
       if (p.t > s.t0 + s.win) {
@@ -92,7 +92,7 @@ function LiarLights({ api }: GameProps) {
   return (
     <>
       {sim.s ? <SignView key={sim.s.id} s={sim.s} spin={spin} /> : null}
-      <StageText x={CX} y={1080} size={32} color="rgba(255,255,255,0.88)">upright = truth · upside-down = lie</StageText>
+      <StageText x={CX} y={1080} size={32} color="rgba(255,255,255,0.88)">Upside-down signs lie</StageText>
     </>
   );
 }
@@ -101,8 +101,8 @@ export default defineGame({
   id: 'liar-lights',
   level: 37,
   title: 'Liar Lights',
-  rule: 'The sign says NOW or WAIT. Upside-down signs lie.',
-  hint: 'Tap on an upright NOW. An upside-down sign means the opposite: upside-down WAIT = tap, upside-down NOW = hold still.',
+  rule: 'Tap on NOW, wait on WAIT. Flipped signs lie.',
+  hint: 'An upside-down WAIT means tap. An upside-down NOW means hold still.',
   category: 'fake-out',
   inputs: ['tap'],
   rtBase: 480,

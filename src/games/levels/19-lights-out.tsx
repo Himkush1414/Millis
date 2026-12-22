@@ -22,7 +22,7 @@ const LX = (i: number) => STAGE_W / 2 + (i - (N - 1) / 2) * GAP;
 interface Seq {
   id: number;
   onTimes: number[]; // when each light turns on
-  outAt: number; // all out (go) — or abort time
+  outAt: number; // all out (go), or abort time
   abort: boolean;
   win: number;
 }
@@ -88,7 +88,7 @@ function LightsOut({ api }: GameProps) {
       sim.outCue = true;
       api.sfx('cue', 0.5, 0.7);
     }
-    if (t > s.outAt + s.win + EXPIRY_GRACE_MS) api.fail('The lights went out — and you waited', { x: STAGE_W / 2, y: CY });
+    if (t > s.outAt + s.win + EXPIRY_GRACE_MS) api.fail('The lights went out and you waited', { x: STAGE_W / 2, y: CY });
   });
 
   usePointer({
@@ -96,11 +96,11 @@ function LightsOut({ api }: GameProps) {
       const s = sim.seq;
       if (!s || p.t < (s.onTimes[0] as number)) return; // between sequences: harmless
       if (s.abort) {
-        api.fail(p.t >= s.outAt ? 'That was an ABORT — no start' : 'False start — lights were still on', { x: STAGE_W / 2, y: CY });
+        api.fail(p.t >= s.outAt ? 'That was an ABORT' : 'False start. Lights were still on', { x: STAGE_W / 2, y: CY });
         return;
       }
       if (p.t < s.outAt) {
-        api.fail(`False start — ${Math.round(s.outAt - p.t)} ms early`, { x: STAGE_W / 2, y: CY });
+        api.fail(`False start, ${Math.round(s.outAt - p.t)} ms early`, { x: STAGE_W / 2, y: CY });
         return;
       }
       if (p.t > s.outAt + s.win) {
@@ -121,7 +121,7 @@ function LightsOut({ api }: GameProps) {
       <View pointerEvents="none" style={{ position: 'absolute', left: LX(0) - 100, top: CY - 110, width: LX(N - 1) - LX(0) + 200, height: 220, borderRadius: 40, backgroundColor: '#07060A', borderWidth: 4, borderColor: '#2A2030' }} />
       {s ? Array.from({ length: N }, (_, i) => <Light key={`${s.id}-${i}`} i={i} seq={s} soft={api.reduceFlashing} />) : Array.from({ length: N }, (_, i) => <Light key={`idle-${i}`} i={i} seq={{ id: 0, onTimes: Array(N).fill(1e12), outAt: 0, abort: false, win: 0 }} soft />)}
       <StageText x={STAGE_W / 2} y={CY + 210} size={44} color={s?.abort ? AMBER : 'rgba(255,255,255,0.88)'}>
-        {s ? 'wait for lights out…' : 'get ready'}
+        {s ? 'Wait for lights out' : 'Get ready'}
       </StageText>
       {s?.abort ? <AbortSign at={s.outAt} /> : null}
     </>
@@ -142,8 +142,8 @@ export default defineGame({
   id: 'lights-out',
   level: 19,
   title: 'Lights Out',
-  rule: 'Tap the instant the lights go out — not before.',
-  hint: 'Five lights fill up, hold, then all go dark: GO. Any tap while lit is a false start. "! ABORT !" means no start this time.',
+  rule: 'Tap the moment the lights go out.',
+  hint: "Not before! And if it says ABORT, don't move at all.",
   category: 'fake-out',
   inputs: ['tap'],
   rtBase: 230,

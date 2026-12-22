@@ -69,7 +69,7 @@ function MirrorTap({ api }: GameProps) {
       if (!s) return;
       const m = mirrorOf(s);
       if (dist(p, s) <= R * 1.3) {
-        api.fail('You tapped the spark — tap its reflection', s);
+        api.fail('You tapped the spark. Tap its reflection', s);
         return;
       }
       if (dist(p, m) > R * 1.6) {
@@ -109,8 +109,8 @@ export default defineGame({
   id: 'mirror-tap',
   level: 14,
   title: 'Mirror Tap',
-  rule: "Tap where the spark's mirror twin would be.",
-  hint: 'Picture the reflection across the glowing mirror line and tap there. Touching the star itself is the trap. The mirror may turn sideways.',
+  rule: 'Tap where the mirror twin would be.',
+  hint: 'Picture the reflection across the line and tap there. Never tap the star itself.',
   category: 'choice',
   inputs: ['tap'],
   rtBase: 520,

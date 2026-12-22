@@ -19,11 +19,11 @@ const R = 64;
 
 type Kind = 'spark' | 'gonogo' | 'arrow' | 'lights' | 'core';
 const PHASES: { kind: Kind; name: string }[] = [
-  { kind: 'spark', name: 'SPARK' },
-  { kind: 'gonogo', name: 'GO / STOP' },
-  { kind: 'arrow', name: 'POINT' },
-  { kind: 'lights', name: 'LIGHTS OUT' },
-  { kind: 'core', name: 'THE LIMIT' },
+  { kind: 'spark', name: 'Sparks' },
+  { kind: 'gonogo', name: 'Go or stop' },
+  { kind: 'arrow', name: 'Follow the arrow' },
+  { kind: 'lights', name: 'Lights out' },
+  { kind: 'core', name: 'The limit' },
 ];
 
 interface Trial {
@@ -103,7 +103,7 @@ function OneHumanLimit({ api }: GameProps) {
       if (ph !== sim.phase) {
         sim.phase = ph;
         api.play('g_final-pulse_phase', 1);
-        api.callout(`PHASE ${ph + 1} · ${(PHASES[ph] as { name: string }).name}`, 'info');
+        api.callout((PHASES[ph] as { name: string }).name, 'info');
         sim.nextAt = t + 1100; // let the banner land
         rerender();
         return;
@@ -189,7 +189,7 @@ function OneHumanLimit({ api }: GameProps) {
   return (
     <>
       <StageText x={CX} y={1250} size={34} color={color}>
-        {sim.phase >= 0 ? `PHASE ${sim.phase + 1}/5 · ${(PHASES[sim.phase] as { name: string }).name}` : 'ONE HUMAN LIMIT'}
+        {sim.phase >= 0 ? `Phase ${sim.phase + 1} of 5: ${(PHASES[sim.phase] as { name: string }).name}` : 'One Human Limit'}
       </StageText>
       {tr?.kind === 'spark' ? (
         <>
@@ -228,8 +228,8 @@ export default defineGame({
   id: 'final-pulse',
   level: 50,
   title: 'One Human Limit',
-  rule: 'The final trial: every kind of reaction, one last time.',
-  hint: 'Five phases: tap sparks · GO not STOP · tap where the arrow points · wait for lights out (not an abort) · the limit core. A chime marks each new phase.',
+  rule: 'Every kind of reaction, one last time.',
+  hint: 'Sparks, GO and STOP, arrows, lights out, then the core. A chime marks each change.',
   category: 'finale',
   inputs: ['tap'],
   rtBase: 240,

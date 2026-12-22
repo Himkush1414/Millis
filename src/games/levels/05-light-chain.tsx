@@ -128,7 +128,7 @@ export default defineGame({
   level: 5,
   title: 'Light Chain',
   rule: 'Tap each lamp while it glows.',
-  hint: 'Lamps light up one after another — tap every glowing one before its ring closes. Never tap a dark lamp.',
+  hint: 'They light up one by one, faster and faster. Leave the dark ones alone.',
   category: 'tap',
   inputs: ['tap'],
   rtBase: 290,

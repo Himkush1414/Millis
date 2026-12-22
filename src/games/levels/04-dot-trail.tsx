@@ -120,7 +120,7 @@ function DotTrail({ api }: GameProps) {
       </Mover>
       {sim.start < 0 ? (
         <StageText x={STAGE_W / 2} y={(ys[0] as number) + 190} size={38} color={ACCENT}>
-          Touch & hold the dot
+          Hold the dot
         </StageText>
       ) : null}
     </>
@@ -132,7 +132,7 @@ export default defineGame({
   level: 4,
   title: 'Dot Trail',
   rule: 'Keep your finger on the gliding dot.',
-  hint: 'Touch and hold the dot to start. Each waypoint it reaches with you on it counts. A short slip is forgiven — the ring turns amber.',
+  hint: 'Hold the dot to start, then stay with it. A tiny slip is forgiven.',
   category: 'track',
   inputs: ['drag'],
   rtBase: 260,

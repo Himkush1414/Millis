@@ -74,7 +74,7 @@ function NumberRush({ api }: GameProps) {
       if (!hit) return; // empty space is harmless here
       const lowest = Math.min(...c.bubbles.filter((b) => !b.done).map((b) => b.n));
       if (hit.n !== lowest) {
-        api.fail(`Out of order — ${lowest} came before ${hit.n}`, hit);
+        api.fail(`${lowest} comes before ${hit.n}`, hit);
         return;
       }
       if (p.t > c.t0 + c.win) {
@@ -116,8 +116,8 @@ export default defineGame({
   id: 'number-rush',
   level: 17,
   title: 'Number Rush',
-  rule: 'Tap the numbers in ascending order before they collapse.',
-  hint: 'Lowest number first, then the next, and so on. Numbers skip around — read carefully. Clear the cluster before the bar runs out.',
+  rule: 'Tap the numbers from low to high.',
+  hint: 'They skip around, so read carefully. Clear them all before the bar runs out.',
   category: 'choice',
   inputs: ['tap'],
   rtBase: 300,

@@ -31,10 +31,10 @@ export interface RtComparison {
 }
 
 const BANDS: readonly { max: number; label: string; detail: string }[] = [
-  { max: 170, label: 'Sprinter reflexes', detail: 'Olympic sprinters react to the gun in roughly 150–190 ms.' },
+  { max: 170, label: 'Sprinter reflexes', detail: 'Olympic sprinters react to the gun in roughly 150 to 190 ms.' },
   { max: 220, label: 'Faster than most', detail: 'Quicker than the ~220 ms average for a simple visual reaction.' },
-  { max: 270, label: 'Sharp and steady', detail: 'Right around the typical human range of ~200–270 ms.' },
-  { max: 350, label: 'Solid human speed', detail: 'Choice reactions usually take 300–400 ms. You are in good company.' },
+  { max: 270, label: 'Sharp and steady', detail: 'Right around the typical human range of 200 to 270 ms.' },
+  { max: 350, label: 'Solid human speed', detail: 'Choice reactions usually take 300 to 400 ms. You are in good company.' },
   { max: 500, label: 'Thoughtful', detail: 'Decisions add time. Every choice you add costs milliseconds (Hick\'s law).' },
   { max: Infinity, label: 'Warming up', detail: 'Reactions get faster with focus and practice.' },
 ];

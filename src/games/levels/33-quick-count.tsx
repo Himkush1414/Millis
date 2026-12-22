@@ -74,7 +74,7 @@ function QuickCount({ api }: GameProps) {
       sim.answering = true;
       rerender();
     }
-    if (t > r.hideAt + r.win + EXPIRY_GRACE_MS) api.fail(`Too slow — there were ${r.dots.length}`, { x: STAGE_W / 2, y: 560 });
+    if (t > r.hideAt + r.win + EXPIRY_GRACE_MS) api.fail(`Too slow. There were ${r.dots.length}`, { x: STAGE_W / 2, y: 560 });
   });
 
   usePointer({
@@ -123,8 +123,8 @@ export default defineGame({
   id: 'quick-count',
   level: 33,
   title: 'Quick Count',
-  rule: 'Count the flash. Tap the number.',
-  hint: 'Dots flash for a blink. Then four numbers appear — tap how many dots there were, before the bar runs out.',
+  rule: 'Count the dots. Tap the number.',
+  hint: 'You only get a blink. Trust your first guess.',
   category: 'estimate',
   inputs: ['tap'],
   rtBase: 560,

@@ -132,7 +132,7 @@ function ReflexDuel({ api }: GameProps) {
         </Sprite>
       ) : null}
       <StageText x={CX} y={RIVAL_Y + 330} size={70} color={d && sim.drawn ? GOLD : 'rgba(255,255,255,0.88)'}>
-        {d ? (sim.drawn ? 'DRAW!' : 'steady…') : ''}
+        {d ? (sim.drawn ? 'DRAW!' : 'Steady') : ''}
       </StageText>
     </>
   );
@@ -142,8 +142,8 @@ export default defineGame({
   id: 'reflex-duel',
   level: 47,
   title: 'Reflex Duel',
-  rule: 'Your rival feints. Tap only when it truly draws.',
-  hint: 'Half-raised arms and twitches are feints. Wait for the full draw — arm straight up, star burst, DRAW! — then tap faster than your rival.',
+  rule: 'Tap only when your rival really draws.',
+  hint: 'Twitches and half-raised arms are feints. Arm up and a burst means DRAW.',
   category: 'fake-out',
   inputs: ['tap'],
   rtBase: 310,

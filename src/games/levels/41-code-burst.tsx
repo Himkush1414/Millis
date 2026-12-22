@@ -49,7 +49,7 @@ function CodeBurst({ api }: GameProps) {
       if (idx >= 0 && idx < len) api.play('g_code-burst_digit', 0.6);
       rerender();
     }
-    if (t > c.inputAt + c.win + EXPIRY_GRACE_MS) api.fail(`Time's up — the code was ${c.digits.join('')}`, { x: STAGE_W / 2, y: 420 });
+    if (t > c.inputAt + c.win + EXPIRY_GRACE_MS) api.fail(`Time's up. The code was ${c.digits.join('')}`, { x: STAGE_W / 2, y: 420 });
   });
 
   usePointer({
@@ -101,7 +101,7 @@ function CodeBurst({ api }: GameProps) {
           </Slab>
         ),
       )}
-      <StageText x={STAGE_W / 2} y={200} size={32} color="rgba(255,255,255,0.88)">{c ? (input ? 'type the code' : 'memorise…') : ''}</StageText>
+      <StageText x={STAGE_W / 2} y={200} size={32} color="rgba(255,255,255,0.88)">{c ? (input ? 'Type the code' : 'Remember these') : ''}</StageText>
     </>
   );
 }
@@ -110,8 +110,8 @@ export default defineGame({
   id: 'code-burst',
   level: 41,
   title: 'Code Burst',
-  rule: 'Digits flash one by one. Type the code.',
-  hint: 'Watch the digits flash in order. When the keypad lights up, type them back in the same order before time runs out.',
+  rule: 'Remember the digits. Type the code.',
+  hint: 'They flash one at a time. Say them in your head.',
   category: 'memory',
   inputs: ['tap'],
   rtBase: 380,

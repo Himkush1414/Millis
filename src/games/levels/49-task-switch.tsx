@@ -40,7 +40,7 @@ function TaskSwitch({ api }: GameProps) {
       api.sfx('cue', 0.5, sim.round ? 1.1 : 0.9);
       rerender();
     } else if (tr && t > tr.t0 + tr.win + EXPIRY_GRACE_MS) {
-      api.fail(`Too slow — ${tr.round ? 'round means BIGGER' : 'square means SMALLER'}`, { x: STAGE_W / 2, y: CY });
+      api.fail(`Too slow. ${tr.round ? 'Circle means BIGGER' : 'Square means SMALLER'}`, { x: STAGE_W / 2, y: CY });
     }
   });
 
@@ -54,7 +54,7 @@ function TaskSwitch({ api }: GameProps) {
       const other = tr.nums[1 - i] as number;
       const correct = tr.round ? mine > other : mine < other;
       if (!correct) {
-        api.fail(tr.round ? 'Round frame — tap the BIGGER number' : 'Square frame — tap the SMALLER number', at);
+        api.fail(tr.round ? 'Circle means BIGGER' : 'Square means SMALLER', at);
         return;
       }
       if (p.t > tr.t0 + tr.win) {
@@ -71,7 +71,7 @@ function TaskSwitch({ api }: GameProps) {
   const tr = sim.tr;
   return (
     <>
-      <StageText x={STAGE_W / 2} y={230} size={32} color="rgba(255,255,255,0.88)">○ round → BIGGER · □ square → SMALLER</StageText>
+      <StageText x={STAGE_W / 2} y={230} size={32} color="rgba(255,255,255,0.88)">Circle: bigger. Square: smaller.</StageText>
       {tr ? (
         <>
           <Sprite key={tr.id} x={STAGE_W / 2} y={CY} size={BOX + 20} t0={tr.t0} appear={90}>
@@ -93,8 +93,8 @@ export default defineGame({
   id: 'task-switch',
   level: 49,
   title: 'Task Switch',
-  rule: 'Circle frame: tap the bigger number. Square: the smaller.',
-  hint: 'Check the frame first. Round frame → tap the bigger number. Square frame → tap the smaller one. The rule can switch on any trial.',
+  rule: 'Circle: tap the bigger number. Square: the smaller.',
+  hint: 'Look at the frame first. The rule can switch every time.',
   category: 'choice',
   inputs: ['tap'],
   rtBase: 700,

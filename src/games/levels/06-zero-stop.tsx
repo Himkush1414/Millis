@@ -27,7 +27,7 @@ interface Round {
 }
 
 function Readout({ round }: { round: Round | null }) {
-  const [txt, setTxt] = useState('—');
+  const [txt, setTxt] = useState('');
   useTicker((t) => {
     if (!round) return;
     const v = ((round.stopped ?? t) < round.start ? round.zeroAt - round.start : round.zeroAt - (round.stopped ?? t)) / 1000;
@@ -100,7 +100,7 @@ function ZeroStop({ api }: GameProps) {
       <StageText x={CX} y={330} size={34} color="rgba(255,255,255,0.88)">Stop on zero</StageText>
       <Readout round={sim.round} />
       <Gauge key={sim.round?.id ?? 0} round={sim.round} tol={tol} />
-      <StageText x={CX} y={1010} size={30} color={ACCENT}>{`zero zone ±${tol} ms`}</StageText>
+      <StageText x={CX} y={1010} size={30} color={ACCENT}>{`Within ${tol} ms`}</StageText>
     </>
   );
 }
@@ -110,7 +110,7 @@ export default defineGame({
   level: 6,
   title: 'Zero Stop',
   rule: 'Stop the countdown on 0.00.',
-  hint: 'Tap when the marker reaches the bright zone in the middle. Early or late outside the zone ends the run.',
+  hint: 'Tap as the marker reaches the bright middle. Early counts as wrong too.',
   category: 'timing',
   inputs: ['tap'],
   rtBase: 260,

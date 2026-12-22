@@ -178,7 +178,7 @@ export default defineGame({
   level: 2,
   title: 'Mole Mash',
   rule: 'Whack every mole. Never whack a bomb.',
-  hint: 'Moles pop up from nine holes — tap them before they duck. Bombs (spiky, with crossed eyes) must be left alone. Missing a hole is fine.',
+  hint: 'Catch them before they duck. Bombs are the spiky ones with crossed eyes.',
   category: 'tap',
   inputs: ['tap'],
   rtBase: 300,

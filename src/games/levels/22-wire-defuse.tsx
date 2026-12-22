@@ -116,7 +116,7 @@ function WireDefuse({ api }: GameProps) {
       s.last = p;
       if (at && b) {
         if (p.t > b.t0 + b.win) {
-          api.fail('Cut it — but the fuse beat you', at, Math.round(p.t - b.t0 - b.win));
+          api.fail('Cut it, but the fuse beat you', at, Math.round(p.t - b.t0 - b.win));
           return;
         }
         api.success(p.t - b.t0, at);
@@ -158,8 +158,8 @@ export default defineGame({
   id: 'wire-defuse',
   level: 22,
   title: 'Wire Defuse',
-  rule: 'Swipe across the wire the detonator shows.',
-  hint: 'Match the symbol on the detonator to a wire tag, then swipe through that wire. The first wire your swipe crosses gets cut — careful with look-alikes.',
+  rule: 'Swipe across the wire the bomb shows.',
+  hint: 'Match the symbol to the tag. The first wire you cross gets cut.',
   category: 'choice',
   inputs: ['swipe'],
   rtBase: 620,

@@ -145,7 +145,7 @@ export default defineGame({
   level: 20,
   title: 'Gravity Flip',
   rule: 'Tap to flip gravity and dodge the spikes.',
-  hint: 'Each tap flips you between floor and ceiling. Dodge every spike — some come in quick pairs that need a double flip.',
+  hint: 'Floor to ceiling and back. Some spikes come in pairs and need a double flip.',
   category: 'dodge',
   inputs: ['tap'],
   rtBase: 330,

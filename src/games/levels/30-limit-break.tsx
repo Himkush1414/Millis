@@ -84,7 +84,7 @@ function LimitBreak({ api }: GameProps) {
       api.sfx('cue', 1, 1);
       rerender();
     }
-    if (sim.lit && t > r.igniteAt + r.win + EXPIRY_GRACE_MS) api.fail('The core ignited — you were a beat behind', { x: CX, y: CY });
+    if (sim.lit && t > r.igniteAt + r.win + EXPIRY_GRACE_MS) api.fail('The core ignited. You were a beat behind', { x: CX, y: CY });
   });
 
   usePointer({
@@ -94,11 +94,11 @@ function LimitBreak({ api }: GameProps) {
       if (p.t < r.readyAt) return;
       if (p.t < r.igniteAt) {
         const onPulse = r.pulses.some((x) => p.t >= x && p.t < x + 400);
-        api.fail(onPulse ? 'That was a pre-pulse, not ignition' : `Too early — ${Math.round(r.igniteAt - p.t)} ms before ignition`, { x: CX, y: CY });
+        api.fail(onPulse ? 'That was a pre-pulse, not ignition' : `Too early, ${Math.round(r.igniteAt - p.t)} ms before ignition`, { x: CX, y: CY });
         return;
       }
       if (p.t > r.igniteAt + r.win) {
-        api.fail('Late — the limit is unforgiving', { x: CX, y: CY }, Math.round(p.t - r.igniteAt - r.win));
+        api.fail('So close. A moment too late', { x: CX, y: CY }, Math.round(p.t - r.igniteAt - r.win));
         return;
       }
       sim.r = null;
@@ -133,8 +133,8 @@ export default defineGame({
   id: 'limit-break',
   level: 30,
   title: 'Limit Break',
-  rule: 'Pure reaction. Tap the instant the core ignites.',
-  hint: 'The core charges, sometimes with faint pre-pulses — those are fakes. When it bursts into a blazing star, tap. This is the edge of human speed.',
+  rule: 'Tap the instant the core ignites.',
+  hint: 'Faint pulses are fakes. Wait for the burst, then go. This is the edge of human speed.',
   category: 'fake-out',
   inputs: ['tap'],
   rtBase: 260,

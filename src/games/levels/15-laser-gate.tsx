@@ -158,7 +158,7 @@ function LaserGate({ api }: GameProps) {
       sim.holding.delete(p.id);
       if (sim.holding.size > 0) return;
       if (sim.phase === 'hold' || sim.phase === 'flicker') {
-        api.fail(sim.phase === 'flicker' ? 'That was a fake — the gate never opened' : 'Let go before the gate opened', { x: CX, y: GATE_Y });
+        api.fail(sim.phase === 'flicker' ? 'That was a fake. The gate never opened' : 'Let go before the gate opened', { x: CX, y: GATE_Y });
         return;
       }
       if (sim.phase === 'open') {
@@ -196,7 +196,7 @@ function LaserGate({ api }: GameProps) {
       </View>
       {holding ? <View pointerEvents="none" style={{ position: 'absolute', left: CX - 150, top: CORE_Y - 150, width: 300, height: 300, borderRadius: 150, borderWidth: 22, borderColor: SHIELD, backgroundColor: 'rgba(124,247,255,0.28)' }} /> : null}
       <StageText x={CX} y={CORE_Y + 210} size={40} color={armWait ? SHIELD : 'rgba(255,255,255,0.88)'}>
-        {armWait ? (sim.first ? 'Press & HOLD to shield' : 'HOLD again — quick!') : sim.phase === 'open' ? 'RELEASE!' : 'hold… wait for ▲'}
+        {armWait ? (sim.first ? 'Press and hold' : 'Hold again, quick!') : sim.phase === 'open' ? 'Let go!' : 'Hold... wait for ▲'}
       </StageText>
       {armWait && sim.deadline >= 0 ? <DrainBar key={`arm${sim.deadline}`} x={CX} y={CORE_Y + 280} width={360} t0={sim.deadline - rearm} dur={rearm} color={ACCENT} /> : null}
     </>
@@ -207,8 +207,8 @@ export default defineGame({
   id: 'laser-gate',
   level: 15,
   title: 'Laser Gate',
-  rule: 'Hold to shield. Release when the gate opens.',
-  hint: 'Keep holding while the gate is shut. When it swings open and ▲ appears, let go. Then hold again before the laser sweeps. Twitching doors are fakes.',
+  rule: 'Hold to shield. Let go when the gate opens.',
+  hint: 'Then hold again before the laser sweeps back. A twitching door is a fake.',
   category: 'go-no-go',
   inputs: ['hold'],
   rtBase: 300,

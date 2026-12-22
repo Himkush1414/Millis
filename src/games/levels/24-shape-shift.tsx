@@ -111,7 +111,7 @@ function ShapeShift({ api }: GameProps) {
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 110, top: 210, width: 220, height: 220, borderRadius: 30, borderWidth: 8, borderColor: GOLD, backgroundColor: '#3E1F6C', alignItems: 'center', justifyContent: 'center' }}>
         <Glyph shape={sim.target} size={140} color={GOLD} />
       </View>
-      <StageText x={CX} y={470} size={30} color={GOLD}>{`TARGET · ${SHAPE_NAMES[sim.target]}`}</StageText>
+      <StageText x={CX} y={470} size={30} color={GOLD}>{`Target: ${SHAPE_NAMES[sim.target]}`}</StageText>
       {cur ? (
         <Sprite key={`${sim.round}-${sim.idx}`} x={CX} y={CY} size={420} t0={cur.at} appear={90}>
           <Glyph shape={cur.shape} size={360} color={ACCENT} />
@@ -125,8 +125,8 @@ export default defineGame({
   id: 'shape-shift',
   level: 24,
   title: 'Shape Shift',
-  rule: 'Tap the instant it becomes the target shape.',
-  hint: 'The crystal keeps changing shape. Tap only when it matches the gold target. Watch for look-alikes.',
+  rule: 'Tap when it becomes the target shape.',
+  hint: 'The target is shown above. Watch out for lookalikes.',
   category: 'timing',
   inputs: ['tap'],
   rtBase: 330,

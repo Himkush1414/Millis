@@ -119,9 +119,9 @@ function EchoRhythm({ api }: GameProps) {
         </View>
       ) : null}
       <StageText x={STAGE_W / 2} y={CY - 220} size={44} color={yourTurn ? GOLD : 'rgba(255,255,255,0.88)'}>
-        {p ? (yourTurn ? 'YOUR TURN — tap it back' : 'listen & watch…') : ''}
+        {p ? (yourTurn ? 'Your turn! Tap it back' : 'Watch and listen') : ''}
       </StageText>
-      <StageText x={STAGE_W / 2} y={CY + 260} size={30} color="rgba(255,255,255,0.88)">{`tolerance ±${tol} ms`}</StageText>
+      <StageText x={STAGE_W / 2} y={CY + 260} size={30} color="rgba(255,255,255,0.88)">{`Within ${tol} ms`}</StageText>
     </>
   );
 }
@@ -130,8 +130,8 @@ export default defineGame({
   id: 'echo-rhythm',
   level: 21,
   title: 'Echo Rhythm',
-  rule: 'Watch and hear the beat, then tap it back.',
-  hint: 'A short rhythm plays with flashing dots. When it says YOUR TURN, tap the same rhythm — your first tap sets the start.',
+  rule: 'Watch the beat, then tap it back.',
+  hint: 'Your first tap starts the clock, so take a breath. Then match the rhythm.',
   category: 'rhythm',
   inputs: ['tap'],
   rtBase: 300,
