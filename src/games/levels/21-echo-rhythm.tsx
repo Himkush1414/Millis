@@ -137,6 +137,7 @@ export default defineGame({
   rtBase: 300,
   targetScale: 0.4,
   accent: ACCENT,
+  burst: 'leaf',
   extraSounds: ['g_echo-rhythm_beat'],
   Component: EchoRhythm,
 });

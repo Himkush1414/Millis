@@ -111,5 +111,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 560,
   accent: ACCENT,
+  burst: 'chip',
   Component: WordClash,
 });

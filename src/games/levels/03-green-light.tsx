@@ -129,5 +129,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 270,
   accent: ACCENT,
+  burst: 'chip',
   Component: GreenLight,
 });

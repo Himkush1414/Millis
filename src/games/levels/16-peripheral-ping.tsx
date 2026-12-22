@@ -117,5 +117,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 340,
   accent: ACCENT,
+  burst: 'pixel',
   Component: PeripheralPing,
 });

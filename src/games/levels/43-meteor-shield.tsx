@@ -134,5 +134,6 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'shard',
   Component: MeteorShield,
 });

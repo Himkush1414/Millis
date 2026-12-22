@@ -20,6 +20,7 @@ const SHIP_Y = 1160;
 const SPAWN_Y = 120;
 const WALL_H = 70;
 const HIT = WALL_H / 2 + 46;
+const CLOSE_MS = 150;
 
 interface Wave {
   id: number;
@@ -27,6 +28,8 @@ interface Wave {
   blocked: number[];
   passed: boolean;
   needMove: boolean;
+  /** The ship left this wall's lane at the last moment. */
+  close?: boolean;
 }
 
 function WaveView({ w, v }: { w: Wave; v: number }) {
@@ -82,7 +85,7 @@ function LaneDodge({ api }: GameProps) {
       }
       if (!w.passed && y >= SHIP_Y + HIT) {
         w.passed = true;
-        api.success(undefined, { x: laneX(sim.lane), y: SHIP_Y - 120 });
+        api.success(undefined, { x: laneX(sim.lane), y: SHIP_Y - 120 }, w.close);
       }
     }
     const before = sim.waves.length;
@@ -121,6 +124,7 @@ function LaneDodge({ api }: GameProps) {
       const forcing = sim.waves.find((w) => !w.passed && w.needMove && w.blocked.includes(sim.from));
       if (forcing) {
         forcing.needMove = false;
+        forcing.close = (SHIP_Y - HIT - yOf(forcing, p.t)) / v < CLOSE_MS;
         api.haptic('tap');
       }
       api.sfx('cue', 0.3, 1.6);
@@ -159,5 +163,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'dot',
   Component: LaneDodge,
 });

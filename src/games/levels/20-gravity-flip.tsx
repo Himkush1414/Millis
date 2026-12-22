@@ -26,6 +26,8 @@ interface Spike {
   t0: number;
   side: 'floor' | 'ceil';
   passed: boolean;
+  /** Flipped away from this spike at the last moment. */
+  close?: boolean;
 }
 
 function SpikeView({ s, v }: { s: Spike; v: number }) {
@@ -70,7 +72,7 @@ function GravityFlip({ api }: GameProps) {
       }
       if (x <= PX - PR - SPIKE_W / 2) {
         s.passed = true;
-        api.success(undefined, { x: PX, y: surfaceY === FLOOR ? FLOOR - 140 : CEIL + 140 });
+        api.success(undefined, { x: PX, y: surfaceY === FLOOR ? FLOOR - 140 : CEIL + 140 }, s.close);
       }
     }
     const before = sim.spikes.length;
@@ -93,6 +95,8 @@ function GravityFlip({ api }: GameProps) {
   usePointer({
     down: (p) => {
       const cur = yAt(p.t);
+      const ahead = sim.spikes.find((s) => !s.passed && s.side === sim.side);
+      if (ahead) ahead.close = (xOf(ahead, p.t) - PX - PR - SPIKE_W / 2) / v < FLIP_MS + 130;
       sim.side = sim.side === 'floor' ? 'ceil' : 'floor';
       // start the flip from wherever we are (supports flipping mid-flip)
       const to = sim.side === 'floor' ? FLOOR : CEIL;
@@ -146,5 +150,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 330,
   accent: ACCENT,
+  burst: 'dot',
   Component: GravityFlip,
 });

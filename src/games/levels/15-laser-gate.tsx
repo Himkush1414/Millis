@@ -196,6 +196,7 @@ export default defineGame({
   inputs: ['hold'],
   rtBase: 300,
   accent: ACCENT,
+  burst: 'spark',
   extraSounds: ['g_laser-gate_laser'],
   Component: LaserGate,
 });

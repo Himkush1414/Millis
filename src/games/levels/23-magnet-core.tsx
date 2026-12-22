@@ -140,5 +140,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 360,
   accent: ACCENT,
+  burst: 'shard',
   Component: MagnetCore,
 });

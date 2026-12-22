@@ -17,7 +17,7 @@ import { now as perfNow } from '@/engine/timing';
 import { tierFor } from '@/engine/tiers';
 import { palette, tierThemes } from '@/theme/tokens';
 import { GameRuntimeContext } from './context';
-import { FxLayer, gradeFor, type FxHandle, type SparkStyle } from './Fx';
+import { FxLayer, gradeFor, reactionQuality, type FxHandle } from './Fx';
 import { InputSurface, type RawPointer } from './InputSurface';
 import { STAGE_H, STAGE_W, type GameApi, type GameDef, type GameRuntime, type Point, type Pointer, type PointerHandlers } from './types';
 
@@ -52,11 +52,6 @@ export function currentStreak() {
 }
 
 /** Spark shape per kind of game, so effects match the mechanic. */
-const SPARK_STYLE: Partial<Record<GameDef['category'], SparkStyle>> = {
-  track: 'dot', dodge: 'dot', rhythm: 'dot', audio: 'dot',
-  memory: 'shard', search: 'shard', choice: 'shard', estimate: 'shard', 'fake-out': 'shard',
-};
-
 function GameHostImpl(props: GameHostProps) {
   const { def, level, seed, target, scale, running } = props;
   const propsRef = useRef(props);
@@ -86,6 +81,22 @@ function GameHostImpl(props: GameHostProps) {
     const d = getDifficulty(level);
     const rng = createRng(seed);
     const soundName = (kind: string) => `g_${def.id}_${kind}` as SoundName;
+    /** One good hit: burst, sound, haptic, then the score. `q` is 0 for the best, 1 for the edge. */
+    const land = (at: Point | undefined, q: number | undefined, read?: string, rt?: number) => {
+      if (!live.current) return;
+      progress.current += 1;
+      if (progress.current >= target) live.current = false;
+      runStreak += 1;
+      const n = runStreak;
+      const grade = q === undefined ? undefined : gradeFor(q);
+      if (at) fx.current?.burst(at, def.accent, grade === 'Blazing' || grade === 'Perfect' ? palette.white : theme.primary, read, grade);
+      // Pitch climbs with every hit up to +40%, and the sound gets fuller as the streak grows.
+      const rate = 1 + Math.min(n - 1, 16) * 0.025;
+      Audio.play(soundName('ok'), (0.8 + 0.2 * Math.min(1, n / 10)) * (grade === 'Close' ? 0.75 : 1), rate);
+      if (grade === 'Blazing') Audio.play('new_best', 0.25);
+      haptic(n % 10 === 0 ? 'heavy' : grade === 'Close' ? 'tap' : 'success');
+      propsRef.current.onSuccess(rt, at);
+    };
     const api: GameApi = {
       id: def.id,
       level,
@@ -100,22 +111,12 @@ function GameHostImpl(props: GameHostProps) {
       visualSoundCues: propsRef.current.visualSoundCues,
       window: (rtBase = def.rtBase) => windowFor(rtBase, level),
       gap: (base) => base * d.pace * (0.6 + 0.8 * rng.next()),
-      success: (rt, at) => {
-        if (!live.current) return;
-        progress.current += 1;
-        if (progress.current >= target) live.current = false;
-        runStreak += 1;
-        const n = runStreak;
-        const grade = typeof rt === 'number' && rt > 0 ? gradeFor(rt, windowFor(def.rtBase, level)) : undefined;
-        if (at) fx.current?.burst(at, def.accent, grade === 'Blazing' || grade === 'Perfect' ? palette.white : theme.primary, rt, grade);
-        // Pitch climbs a semitone-ish step per hit up to +40%; louder as the streak grows.
-        const rate = 1 + Math.min(n - 1, 16) * 0.025;
-        const gain = 0.8 + 0.2 * Math.min(1, n / 10);
-        Audio.play(soundName('ok'), gain, rate);
-        if (grade === 'Blazing') Audio.play('new_best', 0.25);
-        haptic(n % 10 === 0 ? 'heavy' : 'success');
-        propsRef.current.onSuccess(rt, at);
+      success: (rt, at, close) => {
+        const timed = rt !== undefined && rt > 0;
+        const q = timed ? reactionQuality(rt, def.rtBase, windowFor(def.rtBase, level)) : undefined;
+        land(at, close ? 1 : q, timed ? String(Math.round(rt)) : undefined, rt);
       },
+      onTime: (err, tol, at) => land(at, Math.abs(err) / tol, `${err > 0 ? '+' : err < 0 ? '−' : ''}${Math.abs(err)}`),
       fail: (reason, at, lateByMs) => {
         if (!live.current) return;
         live.current = false;
@@ -239,7 +240,7 @@ function GameHostImpl(props: GameHostProps) {
             }}
           >
             <Game api={runtime.api} />
-            <FxLayer ref={fx} reduceMotion={props.reduceMotion} reduceFlashing={props.reduceFlashing} sparkStyle={SPARK_STYLE[def.category] ?? 'spark'} accent={def.accent} />
+            <FxLayer ref={fx} reduceMotion={props.reduceMotion} reduceFlashing={props.reduceFlashing} kind={def.burst} accent={def.accent} />
           </View>
         </Animated.View>
         <InputSurface

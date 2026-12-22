@@ -84,8 +84,7 @@ function BlackoutArrival({ api }: GameProps) {
         api.fail(err < 0 ? `${-err} ms early` : `${err} ms late`, { x: GATE_X, y: s.y }, err > 0 ? err - tol : undefined);
         return;
       }
-      api.callout(`${err > 0 ? '+' : err < 0 ? '−' : '±'}${Math.abs(err)} ms`, 'good');
-      api.success(undefined, { x: GATE_X, y: s.y });
+      api.onTime(err, tol, { x: GATE_X, y: s.y });
       sim.nextAt = p.t + api.gap(900) + 300;
     },
   });
@@ -111,5 +110,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'spark',
   Component: BlackoutArrival,
 });

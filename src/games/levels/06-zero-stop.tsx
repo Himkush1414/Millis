@@ -87,8 +87,7 @@ function ZeroStop({ api }: GameProps) {
       const err = Math.round(p.t - r.zeroAt);
       if (Math.abs(err) <= tol) {
         sim.nextAt = p.t + api.gap(1000);
-        api.callout(`${err > 0 ? '+' : err < 0 ? '−' : '±'}${Math.abs(err)} ms`, 'good');
-        api.success(undefined, { x: CX, y: 520 });
+        api.onTime(err, tol, { x: CX, y: 520 });
       } else {
         api.fail(err < 0 ? `Stopped ${Math.abs(err)} ms early` : `Stopped ${err} ms late`, { x: CX, y: 520 }, err > 0 ? err - tol : undefined);
       }
@@ -116,5 +115,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'pixel',
   Component: ZeroStop,
 });

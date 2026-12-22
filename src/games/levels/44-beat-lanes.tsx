@@ -95,8 +95,7 @@ function BeatLanes({ api }: GameProps) {
       }
       best.hit = true;
       api.play(`g_beat-lanes_lane${lane}` as SoundName, 0.8);
-      api.success(undefined, at);
-      if (Math.abs(err) <= tol / 3) api.callout('PERFECT', 'good');
+      api.onTime(err, tol, at);
       rerender();
     },
   });
@@ -124,6 +123,7 @@ export default defineGame({
   inputs: ['tap', 'multi-touch'],
   rtBase: 260,
   accent: '#7CF7FF',
+  burst: 'dot',
   extraSounds: ['g_beat-lanes_lane0', 'g_beat-lanes_lane1', 'g_beat-lanes_lane2', 'g_beat-lanes_lane3'],
   Component: BeatLanes,
 });

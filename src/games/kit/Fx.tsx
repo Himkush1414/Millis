@@ -8,17 +8,20 @@
  *    Reduce motion drops the shake and shortens travel; Reduce flashing softens the flash.
  */
 import { memo, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
+import { LATENCY_ALLOWANCE_MS } from '@/engine/difficulty';
 import { fonts, palette, withAlpha } from '@/theme/tokens';
+import { INK } from './primitives';
 import { STAGE_W, type Point } from './types';
 
-export type Grade = 'Good' | 'Great' | 'Perfect' | 'Blazing';
-export type SparkStyle = 'spark' | 'dot' | 'shard';
+export type Grade = 'Close' | 'Good' | 'Great' | 'Perfect' | 'Blazing';
+/** What flies out of a hit. Each game picks the one that belongs in its world. */
+export type BurstKind = 'spark' | 'dot' | 'shard' | 'leaf' | 'drop' | 'bubble' | 'pixel' | 'chip';
 
 export interface FxHandle {
-  burst(at: Point, c1: string, c2: string, rt?: number, grade?: Grade): void;
+  burst(at: Point, c1: string, c2: string, read?: string, grade?: Grade): void;
   miss(at: Point): void;
   flash(): void;
   callout(text: string, tone: 'good' | 'bad' | 'info'): void;
@@ -31,68 +34,91 @@ const READ_MS = 600;
 const easeOut = Easing.out(Easing.cubic);
 
 export const GRADE_COLOR: Record<Grade, string> = {
-  Good: '#BFD3FF',
+  Close: '#FFB3A0',
+  Good: '#D5E2FF',
   Great: '#7CF7C8',
   Perfect: '#FFE37A',
-  Blazing: '#FF8A5C',
+  Blazing: '#FF9A5C',
 };
+/** How far the burst reaches: a better hit is a bigger one. */
+const POWER: Record<Grade, number> = { Close: 0.7, Good: 0.85, Great: 1, Perfect: 1.2, Blazing: 1.4 };
 
-/** Grade a reaction against this level's own window (see docs/DECISIONS.md §19). */
-export function gradeFor(rt: number, windowMs: number): Grade {
-  const r = rt / Math.max(1, windowMs);
-  if (r <= 0.45 && rt < 240) return 'Blazing';
-  if (r <= 0.6) return 'Perfect';
-  if (r <= 0.8) return 'Great';
-  return 'Good';
+/** Grade from quality: 0 is as good as a person gets, 1 is the very edge of the window. */
+export function gradeFor(q: number): Grade {
+  if (q <= 0.06) return 'Blazing';
+  if (q <= 0.22) return 'Perfect';
+  if (q <= 0.5) return 'Great';
+  return q < 0.9 ? 'Good' : 'Close';
+}
+
+/**
+ * Quality of a reaction. The scale runs from a very fast human (15% under the skilled time
+ * for this mechanic) to this level's own window, so every grade can be reached on every level.
+ */
+export function reactionQuality(rt: number, rtBase: number, windowMs: number): number {
+  const best = 0.85 * (rtBase + LATENCY_ALLOWANCE_MS);
+  return Math.min(1, Math.max(0, (rt - best) / Math.max(1, windowMs - best)));
 }
 
 // ───────────────────────────── one pooled burst ─────────────────────────────
 
 interface SlotHandle {
-  fire(at: Point, c1: string, c2: string, rt: number | undefined, grade: Grade | undefined): void;
+  fire(at: Point, c1: string, c2: string, read: string | undefined, grade: Grade | undefined): void;
 }
 
-const SPARK_BOX: Record<SparkStyle, object> = {
-  spark: { width: 26, height: 7, borderRadius: 4, marginLeft: -13, marginTop: -3.5 },
-  shard: { width: 14, height: 14, borderRadius: 2, marginLeft: -7, marginTop: -7 },
-  dot: { width: 14, height: 14, borderRadius: 7, marginLeft: -7, marginTop: -7 },
+/** Size, corner shape, spin (degrees over the flight) and drift (down is positive) of each particle. */
+const PARTICLE: Record<BurstKind, { box: ViewStyle; along?: boolean; spin: number; drift: number }> = {
+  spark: { box: { width: 52, height: 13, borderRadius: 7 }, along: true, spin: 0, drift: 0 },
+  dot: { box: { width: 28, height: 28, borderRadius: 14 }, spin: 0, drift: 10 },
+  shard: { box: { width: 30, height: 30, borderRadius: 5 }, spin: 135, drift: 0 },
+  leaf: { box: { width: 44, height: 25, borderTopLeftRadius: 25, borderBottomRightRadius: 25 }, spin: 110, drift: 34 },
+  drop: { box: { width: 28, height: 28, borderRadius: 14, borderTopLeftRadius: 2 }, spin: 0, drift: 46 },
+  bubble: { box: { width: 36, height: 36, borderRadius: 18, borderWidth: 8 }, spin: 0, drift: -38 },
+  pixel: { box: { width: 28, height: 28 }, spin: 0, drift: 0 },
+  chip: { box: { width: 38, height: 19, borderRadius: 4 }, spin: 260, drift: 40 },
 };
 
-function Spark({ i, t, x, y, color, kind, reach }: { i: number; t: SharedValue<number>; x: SharedValue<number>; y: SharedValue<number>; color: string; kind: SparkStyle; reach: number }) {
+function Spark({ i, t, x, y, power, color, kind, reach }: {
+  i: number; t: SharedValue<number>; x: SharedValue<number>; y: SharedValue<number>; power: SharedValue<number>; color: string; kind: BurstKind; reach: number;
+}) {
+  const { box, along, spin, drift } = PARTICLE[kind];
   const angle = (i / SPARKS) * Math.PI * 2 + (i % 2 ? 0.25 : -0.1);
-  const dist = reach * (i % 3 === 0 ? 1 : 0.78);
-  const deg = (angle * 180) / Math.PI + (kind === 'shard' ? 45 : 0);
-  const stretch = kind === 'spark' ? 1 : 0;
+  const far = reach * (i % 3 === 0 ? 1 : 0.78);
+  const deg = along ? (angle * 180) / Math.PI : i * 47;
+  const stretch = along ? 0.6 : 0;
   const style = useAnimatedStyle(() => {
     const k = Math.min(1, t.value / POP_MS);
-    const e = 1 - (1 - k) * (1 - k) * (1 - k);
+    const e = (1 - (1 - k) * (1 - k) * (1 - k)) * far * power.value;
     return {
-      opacity: t.value > 0 && k < 1 ? 1 - k : 0,
+      opacity: t.value > 0 && k < 1 ? 1 - k * k : 0,
       transform: [
-        { translateX: x.value + Math.cos(angle) * dist * e },
-        { translateY: y.value + Math.sin(angle) * dist * e },
-        { rotate: `${deg}deg` },
-        { scaleX: 1 + stretch * 0.6 - k * 0.6 },
+        { translateX: x.value + Math.cos(angle) * e },
+        { translateY: y.value + Math.sin(angle) * e + drift * k * k },
+        { rotate: `${deg + spin * k}deg` },
+        { scaleX: 1 + stretch - k * 0.6 },
         { scaleY: 1 - 0.5 * k },
       ],
     };
   });
-  return <Animated.View style={[styles.abs00, SPARK_BOX[kind], { backgroundColor: color }, style]} />;
+  const paint = kind === 'bubble' ? { borderColor: color } : { backgroundColor: color };
+  return <Animated.View style={[styles.abs00, box, { marginLeft: -Number(box.width) / 2, marginTop: -Number(box.height) / 2 }, paint, style]} />;
 }
 
-const BurstSlot = memo(function BurstSlot({ ref, kind, reduceMotion, accent }: { ref: Ref<SlotHandle>; kind: SparkStyle; reduceMotion: boolean; accent: string }) {
+const BurstSlot = memo(function BurstSlot({ ref, kind, reduceMotion, accent }: { ref: Ref<SlotHandle>; kind: BurstKind; reduceMotion: boolean; accent: string }) {
   const t = useSharedValue(0);
   const x = useSharedValue(-999);
   const y = useSharedValue(-999);
-  const [label, setLabel] = useState<{ rt?: number; grade?: Grade }>({});
+  const power = useSharedValue(1);
+  const [label, setLabel] = useState<{ read?: string; grade?: Grade }>({});
   const [colors, setColors] = useState<[string, string]>([accent, palette.white]);
 
   useImperativeHandle(ref, () => ({
-    fire(at, c1, c2, rt, grade) {
+    fire(at, c1, c2, read, grade) {
       x.value = at.x;
       y.value = at.y;
       setColors((c) => (c[0] === c1 && c[1] === c2 ? c : [c1, c2]));
-      setLabel({ rt, grade });
+      power.value = grade ? POWER[grade] : 1;
+      setLabel({ read, grade });
       t.value = 0.001;
       t.value = withTiming(READ_MS, { duration: READ_MS, easing: Easing.linear });
     },
@@ -101,8 +127,8 @@ const BurstSlot = memo(function BurstSlot({ ref, kind, reduceMotion, accent }: {
   const ring = useAnimatedStyle(() => {
     const k = Math.min(1, t.value / POP_MS);
     return {
-      opacity: t.value > 0 && k < 1 ? 0.85 * (1 - k) : 0,
-      transform: [{ translateX: x.value - 70 }, { translateY: y.value - 70 }, { scale: 0.35 + 1.25 * (1 - (1 - k) * (1 - k)) }],
+      opacity: t.value > 0 && k < 1 ? 1 - k * k : 0,
+      transform: [{ translateX: x.value - 70 }, { translateY: y.value - 70 }, { scale: 0.35 + (1.25 * power.value - 0.05) * (1 - (1 - k) * (1 - k)) }],
     };
   });
   const core = useAnimatedStyle(() => {
@@ -116,10 +142,10 @@ const BurstSlot = memo(function BurstSlot({ ref, kind, reduceMotion, accent }: {
   const read = useAnimatedStyle(() => {
     const k = Math.min(1, t.value / READ_MS);
     const lx = Math.max(130, Math.min(STAGE_W - 130, x.value));
-    const ly = Math.max(170, y.value);
+    const ly = Math.max(300, y.value);
     return {
       opacity: t.value > 0 && k < 1 ? (k < 0.1 ? k / 0.1 : k > 0.7 ? (1 - k) / 0.3 : 1) : 0,
-      transform: [{ translateX: lx - 130 }, { translateY: ly - 160 - rise * (1 - (1 - k) * (1 - k)) }],
+      transform: [{ translateX: lx - 130 }, { translateY: ly - 240 - rise * (1 - (1 - k) * (1 - k)) }],
     };
   });
 
@@ -128,13 +154,13 @@ const BurstSlot = memo(function BurstSlot({ ref, kind, reduceMotion, accent }: {
       <Animated.View testID="fx" style={[styles.abs00, styles.ring, { borderColor: colors[0] }, ring]} />
       <Animated.View testID="fx" style={[styles.abs00, styles.core, { backgroundColor: withAlpha(colors[1], 0.55) }, core]} />
       {Array.from({ length: SPARKS }, (_, i) => (
-        <Spark key={i} i={i} t={t} x={x} y={y} color={i % 2 ? colors[0] : colors[1]} kind={kind} reach={reduceMotion ? 60 : 130} />
+        <Spark key={i} i={i} t={t} x={x} y={y} power={power} color={i % 2 ? colors[0] : colors[1]} kind={kind} reach={reduceMotion ? 80 : 160} />
       ))}
       <Animated.View style={[styles.abs00, styles.readWrap, read]}>
-        {label.grade ? <Text style={[styles.grade, { color: GRADE_COLOR[label.grade] }]}>{label.grade}</Text> : null}
-        {typeof label.rt === 'number' && label.rt > 0 ? (
+        {label.grade ? <Text style={[styles.grade, { backgroundColor: GRADE_COLOR[label.grade] }]}>{label.grade}</Text> : null}
+        {label.read ? (
           <Text style={styles.rtText}>
-            {Math.round(label.rt)}
+            {label.read}
             <Text style={styles.rtUnit}> ms</Text>
           </Text>
         ) : null}
@@ -145,8 +171,8 @@ const BurstSlot = memo(function BurstSlot({ ref, kind, reduceMotion, accent }: {
 
 // ───────────────────────────── the layer ─────────────────────────────
 
-export function FxLayer({ ref, reduceMotion, reduceFlashing = false, sparkStyle = 'spark', accent = palette.white }: {
-  ref?: Ref<FxHandle>; reduceMotion: boolean; reduceFlashing?: boolean; sparkStyle?: SparkStyle; accent?: string;
+export function FxLayer({ ref, reduceMotion, reduceFlashing = false, kind, accent }: {
+  ref?: Ref<FxHandle>; reduceMotion: boolean; reduceFlashing?: boolean; kind: BurstKind; accent: string;
 }) {
   const slots = useRef<(SlotHandle | null)[]>([]);
   const next = useRef(0);
@@ -156,10 +182,10 @@ export function FxLayer({ ref, reduceMotion, reduceFlashing = false, sparkStyle 
   const flash = useSharedValue(0);
 
   useImperativeHandle(ref, () => ({
-    burst(at, c1, c2, rt, grade) {
+    burst(at, c1, c2, read, grade) {
       const i = next.current;
       next.current = (i + 1) % SLOTS;
-      slots.current[i]?.fire(at, c1, c2, rt, grade);
+      slots.current[i]?.fire(at, c1, c2, read, grade);
     },
     miss(at) {
       markId.current += 1;
@@ -186,7 +212,7 @@ export function FxLayer({ ref, reduceMotion, reduceFlashing = false, sparkStyle 
           ref={(h) => {
             slots.current[i] = h;
           }}
-          kind={sparkStyle}
+          kind={kind}
           reduceMotion={reduceMotion}
           accent={accent}
         />
@@ -244,9 +270,10 @@ const styles = StyleSheet.create({
   ring: { width: 140, height: 140, borderRadius: 70, borderWidth: 7 },
   core: { width: 100, height: 100, borderRadius: 50 },
   readWrap: { width: 260, alignItems: 'center' },
-  grade: { fontFamily: fonts.display, fontSize: 34, letterSpacing: 1.5, ...shadow },
-  rtText: { fontFamily: fonts.monoBold, fontSize: 44, color: palette.white, ...shadow },
-  rtUnit: { fontFamily: fonts.mono, fontSize: 24, color: palette.textDim },
+  // Dark on a solid tab: the grade reads on any of the fifty skies.
+  grade: { fontFamily: fonts.display, fontSize: 32, letterSpacing: 1, color: INK, paddingHorizontal: 18, paddingVertical: 4, borderRadius: 16, overflow: 'hidden' },
+  rtText: { fontFamily: fonts.monoBold, fontSize: 54, color: palette.white, ...shadow },
+  rtUnit: { fontFamily: fonts.monoBold, fontSize: 30, color: palette.white },
   missRing: { position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 5, borderColor: palette.bad },
   miss: {
     position: 'absolute', width: 112, height: 112, borderRadius: 56, borderWidth: 6,

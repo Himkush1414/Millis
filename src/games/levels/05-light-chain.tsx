@@ -133,5 +133,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 290,
   accent: ACCENT,
+  burst: 'spark',
   Component: LightChain,
 });

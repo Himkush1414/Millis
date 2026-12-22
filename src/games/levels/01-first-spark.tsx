@@ -80,5 +80,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 240,
   accent: ACCENT,
+  burst: 'spark',
   Component: FirstSpark,
 });

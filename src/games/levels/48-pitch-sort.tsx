@@ -90,6 +90,7 @@ export default defineGame({
   rtBase: 450,
   needsSound: true,
   accent: ACCENT,
+  burst: 'bubble',
   extraSounds: ['g_pitch-sort_high', 'g_pitch-sort_low'],
   Component: PitchSort,
 });

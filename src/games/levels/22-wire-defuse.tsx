@@ -164,5 +164,6 @@ export default defineGame({
   inputs: ['swipe'],
   rtBase: 620,
   accent: ACCENT,
+  burst: 'spark',
   Component: WireDefuse,
 });

@@ -137,5 +137,6 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'bubble',
   Component: DotTrail,
 });

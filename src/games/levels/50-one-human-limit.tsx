@@ -234,6 +234,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 240,
   accent: '#EAF6FF',
+  burst: 'spark',
   extraSounds: ['g_final-pulse_phase'],
   Component: OneHumanLimit,
 });

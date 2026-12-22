@@ -109,5 +109,6 @@ export default defineGame({
   rtBase: 260,
   targetScale: 0.7,
   accent: ACCENT,
+  burst: 'leaf',
   Component: BounceKeeper,
 });

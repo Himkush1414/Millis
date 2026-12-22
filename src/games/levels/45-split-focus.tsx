@@ -129,5 +129,6 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 420,
   accent: SPARK,
+  burst: 'dot',
   Component: SplitFocus,
 });

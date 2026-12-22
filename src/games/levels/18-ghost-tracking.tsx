@@ -164,5 +164,6 @@ export default defineGame({
   rtBase: 420,
   targetScale: 0.45,
   accent: ACCENT,
+  burst: 'bubble',
   Component: GhostTracking,
 });

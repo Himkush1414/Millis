@@ -139,5 +139,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'spark',
   Component: LimitBreak,
 });

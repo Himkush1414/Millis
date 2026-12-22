@@ -1,3 +1,4 @@
+import type { BurstKind } from './Fx';
 import type { ComponentType } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import type { SoundName } from '@/audio';
@@ -52,8 +53,10 @@ export interface GameApi {
   window(rtBase?: number): number;
   /** A randomised gap around `base` ms, scaled by the level's pace. */
   gap(base: number): number;
-  /** Counts one successful reaction. */
-  success(rt?: number, at?: Point): void;
+  /** Counts one good hit. `close` marks an escape by a whisker in games without a reaction time. */
+  success(rt?: number, at?: Point, close?: boolean): void;
+  /** Counts one good hit in a timing game: `err` ms off the mark, `tol` ms allowed. */
+  onTime(err: number, tol: number, at?: Point): void;
   /** Ends the run with a clear, player-facing reason. */
   fail(reason: string, at?: Point, lateByMs?: number): void;
   /** Plays this game's sound: 'cue' | 'ok' | 'miss' or an extra like 'snap'. */
@@ -92,6 +95,8 @@ export interface GameDef {
   extraSounds?: SoundName[];
   /** Signature color of the game (blended with the tier theme). */
   accent: string;
+  /** What flies out of a hit in this game's world. */
+  burst: BurstKind;
   Component: ComponentType<GameProps>;
 }
 

@@ -115,5 +115,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 520,
   accent: ACCENT,
+  burst: 'drop',
   Component: MirrorTap,
 });

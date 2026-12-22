@@ -106,5 +106,6 @@ export default defineGame({
   inputs: ['swipe'],
   rtBase: 460,
   accent: ACCENT,
+  burst: 'shard',
   Component: StarCompass,
 });

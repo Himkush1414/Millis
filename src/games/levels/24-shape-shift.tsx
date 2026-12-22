@@ -131,5 +131,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 330,
   accent: ACCENT,
+  burst: 'shard',
   Component: ShapeShift,
 });

@@ -127,5 +127,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'spark',
   Component: HotSwarm,
 });

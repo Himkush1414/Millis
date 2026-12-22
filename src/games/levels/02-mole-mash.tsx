@@ -183,6 +183,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 300,
   accent: ACCENT,
+  burst: 'leaf',
   extraSounds: ['g_mole-mash_bomb'],
   Component: MoleMash,
 });

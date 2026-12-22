@@ -91,8 +91,7 @@ function PulseSync({ api }: GameProps) {
         return;
       }
       sim.idx++;
-      api.callout(Math.abs(err) <= tol / 3 ? 'PERFECT' : `${err > 0 ? '+' : '−'}${Math.abs(err)} ms`, 'good');
-      api.success(undefined, { x: CX, y: CY });
+      api.onTime(err, tol, { x: CX, y: CY });
       rerender();
     },
   });
@@ -121,6 +120,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'dot',
   extraSounds: ['g_pulse-sync_beat'],
   Component: PulseSync,
 });

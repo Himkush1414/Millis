@@ -19,6 +19,7 @@ const SHIP_Y = 1160;
 const SPAWN_Y = 120;
 const WALL_H = 64;
 const HIT = WALL_H / 2 + 42;
+const CLOSE_MS = 150;
 
 interface Wave {
   id: number;
@@ -26,6 +27,8 @@ interface Wave {
   lane: number; // absolute lane 0..3
   t0: number;
   passed: boolean;
+  /** The ship left this wall's lane at the last moment. */
+  close?: boolean;
 }
 
 function WallView({ w, v }: { w: Wave; v: number }) {
@@ -78,7 +81,7 @@ function DualLanes({ api }: GameProps) {
       }
       if (y >= SHIP_Y + HIT) {
         w.passed = true;
-        api.success(undefined, { x: laneX(sim.lane[w.half] as number), y: SHIP_Y - 120 });
+        api.success(undefined, { x: laneX(sim.lane[w.half] as number), y: SHIP_Y - 120 }, w.close);
       }
     }
     const before = sim.waves.length;
@@ -103,6 +106,8 @@ function DualLanes({ api }: GameProps) {
       const cur = sim.lane[h] as number;
       const to = cur === h * 2 ? h * 2 + 1 : h * 2;
       const blocking = sim.waves.find((w) => !w.passed && w.lane === to && Math.abs(yOf(w, p.t) - SHIP_Y) < HIT);
+      const escaped = sim.waves.find((w) => !w.passed && w.lane === cur);
+      if (escaped) escaped.close = (SHIP_Y - HIT - yOf(escaped, p.t)) / v < CLOSE_MS;
       sim.from[h] = cur;
       sim.lane[h] = to;
       sim.moveT[h] = p.t;
@@ -152,5 +157,6 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 470,
   accent: ACCENT,
+  burst: 'drop',
   Component: DualLanes,
 });

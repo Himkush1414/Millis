@@ -76,8 +76,7 @@ function HoldRings({ api }: GameProps) {
         api.fail(err < 0 ? `Let go ${-err} ms early` : `Let go ${err} ms late`, r, err > 0 ? err - tol : undefined);
         return;
       }
-      api.callout(`${err > 0 ? '+' : err < 0 ? '−' : '±'}${Math.abs(err)} ms`, 'good');
-      api.success(undefined, r);
+      api.onTime(err, tol, r);
       sim.ring = null;
       sim.nextAt = p.t + api.gap(600);
       rerender();
@@ -109,5 +108,6 @@ export default defineGame({
   inputs: ['hold'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'bubble',
   Component: HoldRings,
 });

@@ -71,8 +71,7 @@ function ClockStop({ api }: GameProps) {
         api.fail(err < 0 ? `${-err} ms before the mark` : `${err} ms after the mark`, at, err > 0 ? err - tol : undefined);
         return;
       }
-      api.callout(`${err > 0 ? '+' : err < 0 ? '−' : '±'}${Math.abs(err)} ms`, 'good');
-      api.success(undefined, at);
+      api.onTime(err, tol, at);
       // continue from the true hand position at the tap; maybe reverse
       const s = sim.seg;
       const a = s.a0 + s.w * (p.t - s.t0);
@@ -118,5 +117,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'shard',
   Component: ClockStop,
 });

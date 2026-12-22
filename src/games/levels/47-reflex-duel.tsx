@@ -139,6 +139,7 @@ export default defineGame({
   rtBase: 310,
   targetScale: 0.6,
   accent: ACCENT,
+  burst: 'dot',
   extraSounds: ['g_reflex-duel_feint'],
   Component: ReflexDuel,
 });

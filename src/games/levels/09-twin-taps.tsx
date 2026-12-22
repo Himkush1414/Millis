@@ -106,5 +106,6 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 380,
   accent: ACCENT,
+  burst: 'leaf',
   Component: TwinTaps,
 });

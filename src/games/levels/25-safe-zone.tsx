@@ -135,5 +135,6 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 280,
   accent: ACCENT,
+  burst: 'drop',
   Component: SafeZone,
 });

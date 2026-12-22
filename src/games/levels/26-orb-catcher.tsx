@@ -149,5 +149,6 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 380,
   accent: ACCENT,
+  burst: 'leaf',
   Component: OrbCatcher,
 });

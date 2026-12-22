@@ -158,5 +158,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 300,
   accent: ACCENT,
+  burst: 'dot',
   Component: GapHop,
 });

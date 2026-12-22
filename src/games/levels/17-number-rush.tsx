@@ -123,5 +123,6 @@ export default defineGame({
   rtBase: 300,
   targetScale: 0.55,
   accent: ACCENT,
+  burst: 'bubble',
   Component: NumberRush,
 });

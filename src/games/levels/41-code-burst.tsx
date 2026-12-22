@@ -116,6 +116,7 @@ export default defineGame({
   rtBase: 380,
   targetScale: 0.4,
   accent: ACCENT,
+  burst: 'pixel',
   extraSounds: ['g_code-burst_digit'],
   Component: CodeBurst,
 });

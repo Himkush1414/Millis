@@ -98,5 +98,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 700,
   accent: ROUND,
+  burst: 'pixel',
   Component: TaskSwitch,
 });
