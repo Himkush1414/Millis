@@ -75,9 +75,10 @@ function TaskSwitch({ api }: GameProps) {
       {tr ? (
         <>
           <Sprite key={tr.id} x={STAGE_W / 2} y={CY} size={BOX + 20} t0={tr.t0} appear={90}>
-            <View style={{ width: BOX, height: BOX * 0.72, borderRadius: tr.round ? BOX : 24, borderWidth: 20, borderColor: tr.round ? ROUND : SQUARE, backgroundColor: '#123574', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
+            <View style={{ position: 'absolute', top: 104, width: BOX, height: BOX * 0.72, borderRadius: tr.round ? BOX : 24, backgroundColor: tr.round ? '#1B5E8A' : '#8A4A12' }} />
+            <View style={{ width: BOX, height: BOX * 0.72, borderRadius: tr.round ? BOX : 24, borderWidth: 30, borderColor: tr.round ? ROUND : SQUARE, backgroundColor: '#FFF6E4', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
               {tr.nums.map((n, i) => (
-                <Text key={i} style={{ fontFamily: fonts.monoBold, fontSize: 130, color: '#F2FBFF' }}>{n}</Text>
+                <Text key={i} style={{ fontFamily: fonts.monoBold, fontSize: 140, color: '#14245C' }}>{n}</Text>
               ))}
             </View>
           </Sprite>
