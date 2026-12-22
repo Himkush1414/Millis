@@ -47,7 +47,7 @@ function ItemView({ it, from, to }: { it: Item; from: number; to: number }) {
 
 function ChangeSpot({ api }: GameProps) {
   const rerender = useRerender();
-  const sim = useSim(() => ({ r: null as Round | null, nextAt: api.firstEventAt, id: 0 }));
+  const sim = useSim(() => ({ r: null as Round | null, nextAt: api.firstEventAt, id: 0, snapped: 0 }));
   const n = 7 + Math.round(api.d.complexity * 7);
   const lookMs = 700 + 600 * api.d.pace;
 
@@ -71,6 +71,10 @@ function ChangeSpot({ api }: GameProps) {
       sim.r = { id: ++sim.id, items, changed, after, blinkAt, findAt: blinkAt + 160, win: api.window() };
       rerender();
       return;
+    }
+    if (r && t >= r.blinkAt && sim.snapped !== r.id) {
+      sim.snapped = r.id;
+      api.sfx('cue', 0.8);
     }
     if (r && t > r.findAt + r.win + EXPIRY_GRACE_MS) api.fail('Time ran out — this one changed', r.items[r.changed]);
   });

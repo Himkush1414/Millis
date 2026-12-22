@@ -96,6 +96,7 @@ function OrbCatcher({ api }: GameProps) {
         sim.lastGood = x;
       }
       sim.drops.push({ id: ++sim.id, x, t0: t, bad, done: false });
+      api.sfx('cue', bad ? 0.4 : 0.6, bad ? 0.75 : 1);
       sim.nextAt = t + api.gap(bad ? 520 : 760);
       changed = true;
     }
