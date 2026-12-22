@@ -9,11 +9,12 @@ import { fonts } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
-import { DrainBar, Slab, StageText } from '../kit/primitives';
+import { DrainBar, Slab, StageText, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#FFE066';
 const DOT = 54;
+const FLY = 84; // drawn size of a firefly
 const FIELD = { top: 260, bottom: 860 };
 const BTN_Y = 1080;
 const BTN = 160;
@@ -33,7 +34,7 @@ const btnX = (i: number, n: number) => STAGE_W / 2 + (i - (n - 1) / 2) * (BTN + 
 function FlashDot({ d, showAt, hideAt }: { d: Point; showAt: number; hideAt: number }) {
   const clock = useClock();
   const st = useAnimatedStyle(() => ({ opacity: clock.value >= showAt && clock.value < hideAt ? 1 : 0 }));
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: d.x - DOT / 2, top: d.y - DOT / 2, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: ACCENT }, st]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: d.x - FLY / 2, top: d.y - FLY / 2 }, st]}><Glyph shape="circle" size={FLY} color={ACCENT} /></Animated.View>;
 }
 
 function QuickCount({ api }: GameProps) {
@@ -100,7 +101,7 @@ function QuickCount({ api }: GameProps) {
   const r = sim.r;
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: PLAY.left, top: FIELD.top, width: PLAY.right - PLAY.left, height: FIELD.bottom - FIELD.top, borderRadius: 30, borderWidth: 5, borderColor: 'rgba(255,255,255,0.35)', backgroundColor: 'rgba(12,30,40,0.35)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: PLAY.left, top: FIELD.top, width: PLAY.right - PLAY.left, height: FIELD.bottom - FIELD.top, borderRadius: 60, borderWidth: 18, borderColor: '#6CC24A', borderBottomWidth: 32, borderBottomColor: '#3E8A3A', backgroundColor: '#0E3438' }} />
       {r ? r.dots.map((d, i) => <FlashDot key={`${r.id}-${i}`} d={d} showAt={r.showAt} hideAt={r.hideAt} />) : null}
       {r && sim.answering ? (
         <>
