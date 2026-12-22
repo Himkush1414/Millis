@@ -120,7 +120,7 @@ function LightsOut({ api }: GameProps) {
     <>
       <View pointerEvents="none" style={{ position: 'absolute', left: LX(0) - 100, top: CY - 110, width: LX(N - 1) - LX(0) + 200, height: 220, borderRadius: 40, backgroundColor: '#07060A', borderWidth: 4, borderColor: '#2A2030' }} />
       {s ? Array.from({ length: N }, (_, i) => <Light key={`${s.id}-${i}`} i={i} seq={s} soft={api.reduceFlashing} />) : Array.from({ length: N }, (_, i) => <Light key={`idle-${i}`} i={i} seq={{ id: 0, onTimes: Array(N).fill(1e12), outAt: 0, abort: false, win: 0 }} soft />)}
-      <StageText x={STAGE_W / 2} y={CY + 230} size={44} color={s?.abort ? AMBER : 'rgba(255,255,255,0.88)'}>
+      <StageText x={STAGE_W / 2} y={CY + 210} size={44} color={s?.abort ? AMBER : 'rgba(255,255,255,0.88)'}>
         {s ? 'wait for lights out…' : 'get ready'}
       </StageText>
       {s?.abort ? <AbortSign at={s.outAt} /> : null}
@@ -147,6 +147,7 @@ export default defineGame({
   category: 'fake-out',
   inputs: ['tap'],
   rtBase: 230,
+  targetScale: 0.65,
   accent: ACCENT,
   extraSounds: ['g_lights-out_light', 'g_reflex-duel_feint'],
   Component: LightsOut,
