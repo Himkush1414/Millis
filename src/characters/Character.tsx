@@ -19,6 +19,7 @@ import { CAST, type Expression } from './cast';
 import { EyeWhites, FaceWear, LidsAndBrows, Mouth, Pupils } from './face';
 import { Arms, Body, Feet, Hands, poseOf, RIG } from './figures';
 import { onGaze } from './gaze';
+import { LottieArt } from './LottieArt';
 
 /** The drawing is 200 units square; the frame leaves room for raised hands and horns. */
 const VIEW = '-22 -36 244 244';
@@ -152,7 +153,11 @@ export const Character = memo(function Character({ id, expression = 'idle', size
         {stage}
         {floor}
         <Animated.View style={floatStyle}>
-          <Image source={art} style={{ width: size, height: size }} resizeMode="contain" />
+          {art.kind === 'image' ? (
+            <Image source={art.source} style={{ width: size, height: size }} resizeMode="contain" />
+          ) : (
+            <LottieArt source={art.source} size={size} moving={animate} />
+          )}
         </Animated.View>
       </View>
     );

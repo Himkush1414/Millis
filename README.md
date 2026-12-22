@@ -2,7 +2,7 @@
 
 **50 levels. One human limit.** A reaction-speed game for Android (and web), built with Expo SDK 58, TypeScript, expo-router and Reanimated.
 
-Every level is its own mini-game (`src/games/levels/`). Five tiers (Warm-up, Rising, Beast Mode, Legendary, Beyond Human), a cast of ten original characters, checkpoints at levels 5, 10, 15 … 50, keys for revives, and procedurally generated audio.
+Every level is its own mini-game (`src/games/levels/`). Five tiers (Warm-up, Rising, Beast Mode, Legendary, Beyond Human), a cast of four original characters, checkpoints at levels 5, 10, 15 … 50, keys for revives, and procedurally generated audio.
 
 ## Run it
 
@@ -41,10 +41,14 @@ When the build finishes, EAS prints a download link and a QR code for the `.apk`
 | `src/engine/` | Pure rules: difficulty, tiers, checkpoints, keys, run state, save. Unit-tested. |
 | `src/games/` | The 50 mini-games, the shared game kit and the registry |
 | `src/play/` | In-run overlays: intro, breather, milestones, fail panel, cinematics |
-| `src/characters/` | Cast art, dialogue and the line picker |
+| `src/characters/` | Cast drawings, faces, dialogue and the line picker |
 | `src/audio/` | Audio engine (native and Web Audio) and the sound manifest |
 | `scripts/` | Asset and audio generators, secret scanner, `push.sh` |
 | `docs/` | Research, game list, difficulty curve, progress |
+
+## Replacing the characters with drawn art
+
+Drop files into `assets/characters/<id>/<expression>.png` (still) or `.json` (Lottie animation) and restart with `npx expo start -c`. The game uses them at once, with no code changes. Sizes, names and fallbacks are in [assets/characters/README.md](assets/characters/README.md).
 
 ## Development notes
 
