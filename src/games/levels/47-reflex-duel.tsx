@@ -6,10 +6,10 @@
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Glyph, Sprite, StageText } from '../kit/primitives';
+import { Glyph, Sprite, StageText, INK } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FF5D73';
@@ -42,17 +42,27 @@ function Rival({ duel }: { duel: Duel | null }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: CX - 170, top: RIVAL_Y - 220, width: 340, height: 440 }}>
       <Svg width={340} height={440} viewBox="0 0 340 440">
-        <Rect x={95} y={150} width={150} height={190} rx={40} fill="#2A0F18" stroke={ACCENT} strokeWidth={8} />
-        <Rect x={110} y={40} width={120} height={110} rx={30} fill="#3A1420" stroke={ACCENT} strokeWidth={8} />
-        <Path d="M128 92 L160 100 M212 92 L180 100" stroke={GOLD} strokeWidth={10} strokeLinecap="round" />
-        <Circle cx={170} cy={22} r={12} fill={GOLD} />
-        <Path d="M170 34 V40" stroke={ACCENT} strokeWidth={6} />
-        <Path d="M120 340 L110 420 M220 340 L230 420" stroke={ACCENT} strokeWidth={16} strokeLinecap="round" />
+        <Path d="M112 330H152V410H112ZM188 330H228V410H188Z" fill="#3B2A5E" />
+        <Path d="M96 436V414Q96 396 116 396H158V436ZM182 436V396H224Q244 396 244 414V436Z" fill="#6B3426" />
+        <Rect x={92} y={156} width={156} height={196} rx={44} fill="#2A1C48" />
+        <Rect x={60} y={196} width={36} height={120} rx={18} fill="#1F7F78" />
+        <Rect x={58} y={292} width={40} height={40} rx={14} fill="#D8DCEB" />
+        <Path d="M66 214C96 150 244 150 274 214L256 312L170 346L84 312Z" fill="#155E5A" />
+        <Path d="M66 204C96 140 244 140 274 204L256 302L170 336L84 302Z" fill="#2BA59A" />
+        <Path d="M76 246L108 266L140 250L170 272L200 250L232 266L264 246" stroke="#FFE7B0" strokeWidth={14} strokeLinejoin="round" fill="none" />
+        <Rect x={108} y={66} width={124} height={106} rx={32} fill="#8F96B5" />
+        <Rect x={108} y={58} width={124} height={104} rx={32} fill="#E4E8F5" />
+        <Rect x={122} y={84} width={96} height={42} rx={21} fill={INK} />
+        <Path d="M136 98L160 106M204 98L180 106" stroke={GOLD} strokeWidth={11} strokeLinecap="round" />
+        <Path d="M112 146Q170 182 228 146L222 170Q170 200 118 170Z" fill={ACCENT} />
+        <Path d="M46 62Q170 100 294 62Q290 86 170 92Q50 86 46 62Z" fill="#3E1F18" />
+        <Path d="M46 54Q100 66 116 58C112 0 146 6 170 18C194 6 228 0 224 58Q240 66 294 54Q286 82 170 84Q54 82 46 54Z" fill="#9A5838" />
+        <Path d="M116 58Q170 74 224 58L223 42Q170 58 117 42Z" fill={GOLD} />
       </Svg>
       {/* drawing arm pivots at the shoulder */}
       <Animated.View style={[{ position: 'absolute', left: 240, top: 170, width: 40, height: 150, transformOrigin: '20px 10px' }, arm]}>
-        <View style={{ position: 'absolute', left: 8, top: 0, width: 24, height: 130, borderRadius: 12, backgroundColor: ACCENT }} />
-        <View style={{ position: 'absolute', left: 0, top: 118, width: 40, height: 32, borderRadius: 10, backgroundColor: GOLD }} />
+        <View style={{ position: 'absolute', left: 8, top: 0, width: 24, height: 130, borderRadius: 12, backgroundColor: '#1F7F78' }} />
+        <View style={{ position: 'absolute', left: 0, top: 118, width: 40, height: 32, borderRadius: 12, backgroundColor: '#E4E8F5' }} />
       </Animated.View>
     </View>
   );
