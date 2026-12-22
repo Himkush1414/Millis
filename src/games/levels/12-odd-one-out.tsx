@@ -91,17 +91,17 @@ function OddOneOut({ api }: GameProps) {
   const cell = GRID_W / r.n;
   return (
     <>
-      {Array.from({ length: r.n * r.n }, (_, i) => {
-        const c = cellCenter(i, r.n);
-        const odd = i === r.odd;
-        return (
-          <Sprite key={`${r.id}-${i}`} x={c.x} y={c.y} size={cell} t0={r.t0} appear={120}>
-            <View style={{ width: cell - 14, height: cell - 14, borderRadius: 18, backgroundColor: 'rgba(150,90,40,0.10)', alignItems: 'center', justifyContent: 'center' }}>
+      {/* the whole tray lands as one piece: one animation, not one per tile */}
+      <Sprite key={r.id} x={STAGE_W / 2} y={TOP + GRID_W / 2} size={GRID_W} t0={r.t0} appear={120}>
+        {Array.from({ length: r.n * r.n }, (_, i) => {
+          const odd = i === r.odd;
+          return (
+            <View key={i} style={{ position: 'absolute', left: cell * (i % r.n) + 7, top: cell * Math.floor(i / r.n) + 7, width: cell - 14, height: cell - 14, borderRadius: 18, backgroundColor: 'rgba(150,90,40,0.10)', alignItems: 'center', justifyContent: 'center' }}>
               <Glyph shape={odd ? r.pair.b : r.pair.a} rotate={(odd ? r.pair.rb : r.pair.ra) ?? 0} size={cell * 0.58} color={ACCENT} />
             </View>
-          </Sprite>
-        );
-      })}
+          );
+        })}
+      </Sprite>
       <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={TOP + GRID_W + 60} width={GRID_W} t0={r.t0} dur={r.win} color="#FFE066" />
     </>
   );
