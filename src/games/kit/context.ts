@@ -44,9 +44,15 @@ export function useRerender(): () => void {
   return force;
 }
 
+/** Test-only window into a game's private state, so a bot can play it (src/games/testing/bots.ts). */
+export const simProbe: { current: ((sim: unknown) => void) | null } = { current: null };
+
 /** A mutable simulation object created once per mount. */
 export function useSim<T>(init: () => T): T {
   const ref = useRef<T | null>(null);
-  if (ref.current === null) ref.current = init();
+  if (ref.current === null) {
+    ref.current = init();
+    if (__DEV__) simProbe.current?.(ref.current);
+  }
   return ref.current;
 }

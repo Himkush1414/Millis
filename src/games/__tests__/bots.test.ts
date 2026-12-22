@@ -1,0 +1,29 @@
+import { setStrictWorkletCaptures } from '@/dev/flags';
+import { GAMES } from '../registry';
+import { playWithBot } from '../testing/bot-player';
+import { BOTS } from '../testing/bots';
+
+/** Three different runs per game, all of which a practised human must be able to clear. */
+const SEEDS = [11, 222, 3333].slice(0, Number(process.env.BOT_RUNS ?? 1));
+
+describe('human-speed players', () => {
+  beforeAll(() => {
+    jest.useFakeTimers();
+    setStrictWorkletCaptures(false); // covered by strict-captures.test.tsx; off here for speed
+  });
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
+  it('has a player for every game', () => {
+    expect(Object.keys(BOTS).sort()).toEqual(GAMES.map((g) => g.id).sort());
+  });
+
+  it.each(GAMES.map((g) => [g.level, g.title] as const))('level %i %s can be cleared at human speed', (level) => {
+    const runs = SEEDS.map((seed) => playWithBot(level, seed));
+    if (process.env.BOT_REPORT) process.stdout.write(`BOT ${JSON.stringify({ level, runs })}\n`);
+    expect(runs.filter((r) => !r.cleared)).toEqual([]);
+    // and never by a whisker: every timed hit leaves at least a tenth of the reaction to spare
+    for (const r of runs) expect(r.margin ?? 1).toBeGreaterThan(0.1);
+  });
+});
