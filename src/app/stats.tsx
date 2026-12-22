@@ -10,6 +10,7 @@ import { Glass } from '@/ui/Glass';
 import { Screen } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 import { useTierTheme } from '@/ui/ThemeContext';
+import { plural } from '@/engine/plural';
 
 const BENCHMARKS = [
   { label: 'Elite sprinter (start gun)', ms: 160 },
@@ -51,7 +52,7 @@ export default function Stats() {
         <Tile label="Levels cleared" value={`${s.levelsCleared}`} />
         <Tile label="Reactions" value={s.reactions.toLocaleString()} />
         <Tile label="Runs" value={`${s.runs}`} />
-        <Tile label="Best run" value={`${s.bestRunLevels} levels`} />
+        <Tile label="Best run" value={plural(s.bestRunLevels, 'level')} />
         <Tile label="Mistakes" value={`${s.mistakes}`} />
         <Tile label="Revives" value={`${s.revivesUsed}`} />
         <Tile label="Play time" value={fmtTime(s.playTimeMs)} />

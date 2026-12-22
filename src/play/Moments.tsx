@@ -7,7 +7,7 @@ import { haptic } from '@/audio/haptics';
 import { CAST, type Expression } from '@/characters/cast';
 import { Character } from '@/characters/Character';
 import { SpeechBubble } from '@/characters/SpeechBubble';
-import type { CastId } from '@/engine/progress';
+import { clearLabel, isCheckpoint, type CastId } from '@/engine/progress';
 import { createRng } from '@/engine/rng';
 import { BREATHER_SECONDS, type TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
@@ -19,6 +19,7 @@ import { Icon } from '@/ui/Icon';
 import { LogoMark } from '@/ui/Logo';
 import { AppText } from '@/ui/Text';
 import { CATEGORY_ICON, LightSweep, Pop, Scrim } from './Overlays';
+import { plural } from '@/engine/plural';
 
 // ───────────────────────────── confetti ─────────────────────────────
 
@@ -83,7 +84,7 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }} style={{ width: '100%' }}>
         <View style={{ width: '100%', maxWidth: 520, gap: 14 }}>
           <Animated.View entering={FadeInDown.duration(400)} style={{ alignItems: 'center' }}>
-            <AppText variant="label" color={theme.primary}>{milestone ? 'Checkpoint reached' : `Level ${cleared} cleared`}</AppText>
+            <AppText variant="label" color={theme.primary}>{clearLabel(cleared)}</AppText>
             {avgMs !== null ? (
               <AppText variant="monoBig" style={{ marginTop: 4 }}>
                 {Math.round(avgMs)}<AppText variant="mono" color={palette.textDim}> ms avg</AppText>
@@ -113,7 +114,7 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
                   <Icon name={CATEGORY_ICON[nextDef.category] ?? 'target'} size={22} color={nextDef.accent} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <AppText variant="label" color={palette.textDim}>Up next · Level {next}</AppText>
+                  <AppText variant="label" color={palette.textDim}>Up next · Level {next}{isCheckpoint(next) ? ' · Checkpoint' : ''}</AppText>
                   <AppText variant="title">{nextDef.title}</AppText>
                 </View>
               </View>
@@ -200,7 +201,7 @@ export function Milestone({ level, theme, tier, speaker, line, expression, major
       <Confetti colors={[theme.primary, theme.secondary, theme.tertiary]} count={major ? 44 : 24} reduceMotion={reduceMotion} />
       <View style={{ alignItems: 'center', gap: 10, paddingHorizontal: 20 }}>
         <Pop>
-          <AppText variant="label" color={theme.primary} align="center">{checkpoint ? 'Checkpoint unlocked' : 'Milestone'}</AppText>
+          <AppText variant="label" color={theme.primary} align="center">{checkpoint ? 'Checkpoint cleared' : 'Milestone'}</AppText>
           <AppText style={{ fontFamily: fonts.display, fontSize: major ? 64 : 52, lineHeight: major ? 72 : 60, textAlign: 'center' }} glow={theme.primary}>
             {level}
           </AppText>
@@ -370,7 +371,7 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
         {step >= 4 ? (
           <Animated.View entering={FadeInUp} style={{ alignItems: 'center', gap: 12 }}>
             <AppText variant="body" color={palette.textDim} align="center" style={{ maxWidth: 400 }}>
-              {stats.reactions.toLocaleString()} {stats.reactions === 1 ? 'reaction' : 'reactions'}. {stats.runs} {stats.runs === 1 ? 'run' : 'runs'}.{stats.bestMs !== null ? ` A best of ${Math.round(stats.bestMs)} ms.` : ''} Every cast member was cheering for you. Thank you for playing Millis.
+              {plural(stats.reactions, 'reaction')}. {plural(stats.runs, 'run')}.{stats.bestMs !== null ? ` A best of ${Math.round(stats.bestMs)} ms.` : ''} Every cast member was cheering for you. Thank you for playing Millis.
             </AppText>
             <Button label="Take a bow" icon="star" variant="gold" size="lg" onPress={onDone} />
           </Animated.View>
