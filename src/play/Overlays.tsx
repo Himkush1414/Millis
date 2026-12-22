@@ -1,9 +1,9 @@
 /**
- * Play-screen overlays: intro card, countdown, clear beat, Beast flash, toasts, pause.
+ * Play-screen overlays: intro card, countdown, clear beat, next-game flash, toasts, pause.
  * Every panel uses the one UI entrance (src/anim/motion.tsx): fade, a short slide, no
  * overshoot. Only `Celebrate` may overshoot, once, and only for real celebrations.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Appear, celebrateSpring, easeOut, exitFade, MOTION, useReduceMotion } from '@/anim/motion';
@@ -12,52 +12,53 @@ import { Audio } from '@/audio';
 import type { TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
 import type { GameDef } from '@/games/kit/types';
-import { fonts, palette, radius, withAlpha, type TierTheme } from '@/theme/tokens';
+import { useScreen, Zoom } from '@/stage/zoom';
+import { fonts, palette, type TierTheme } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
-import { Glass } from '@/ui/Glass';
+import { Card } from '@/ui/Card';
+import { InputChips } from '@/ui/GameCard';
 import { Icon, type IconName } from '@/ui/Icon';
 import { AppText } from '@/ui/Text';
 
-export const CATEGORY_ICON: Record<string, IconName> = {
-  tap: 'target', track: 'eye', timing: 'timer', memory: 'grid', 'go-no-go': 'flag', choice: 'chevron', rhythm: 'music',
-  audio: 'volume', 'multi-touch': 'heart', dodge: 'bolt', estimate: 'stats', peripheral: 'eye', 'fake-out': 'flag', search: 'target', finale: 'trophy',
-};
+/** soft: the game's world shows through. solid: it does not (pause). none: over tier scenery. */
+const TONE = { none: 'transparent', soft: 'rgba(18,16,58,0.58)', solid: 'rgba(18,16,58,0.95)' } as const;
 
-export function Scrim({ children, strong }: { children: ReactNode; strong?: boolean }) {
+export function Scrim({ children, tone = 'none' }: { children: ReactNode; tone?: keyof typeof TONE }) {
   return (
-    <Animated.View entering={FadeIn.duration(MOTION.enterMs)} exiting={exitFade} style={[StyleSheet.absoluteFill, styles.scrim, strong && { backgroundColor: 'rgba(6,7,13,0.94)' }]}>
-      {children}
+    <Animated.View entering={FadeIn.duration(MOTION.enterMs)} exiting={exitFade} style={[StyleSheet.absoluteFill, { backgroundColor: TONE[tone] }]}>
+      <Zoom style={styles.center}>{children}</Zoom>
     </Animated.View>
   );
 }
 
-/** Game intro (first level of a run, or after the breather). */
+/** The first level of a run: what you do, in one glance, over the game's own world. */
 export function IntroCard({ level, def, tier, theme, onReady, needsSoundWarning }: { level: number; def: GameDef; tier: TierInfo; theme: TierTheme; onReady: () => void; needsSoundWarning: boolean }) {
   return (
-    <Scrim>
+    <Scrim tone="soft">
       <Appear style={styles.cardWrap}>
-        <Glass strong tint={theme.primary} style={{ gap: 12, paddingVertical: 28, paddingHorizontal: 24 }}>
-          <AppText variant="label" color={theme.primary}>Level {level} · {tier.name}</AppText>
-          <AppText variant="display">{def.title}</AppText>
-          <AppText variant="heading" color={palette.text}>{def.rule}</AppText>
-          <AppText variant="small" color={palette.textDim}>{def.hint}</AppText>
+        <Card style={{ gap: 14, padding: 22 }}>
+          <View style={{ gap: 2 }}>
+            <AppText variant="heading" color={theme.primary}>Level {level}, {tier.name}</AppText>
+            <AppText variant="display" style={{ fontSize: 28, lineHeight: 34 }}>{def.title}</AppText>
+          </View>
+          <InputChips def={def} />
+          <AppText variant="title" style={{ fontFamily: fonts.bodyBold, fontSize: 20 }}>{def.rule}</AppText>
+          <AppText variant="body" color={palette.textDim}>{def.hint}</AppText>
           {needsSoundWarning ? (
             <View style={styles.soundWarn}>
-              <Icon name="volume" size={18} color={palette.warn} />
-              <AppText variant="small" color={palette.warn} style={{ flex: 1 }}>
-                Played by ear. Turn sound on, or enable Visual sound cues in Settings.
-              </AppText>
+              <Icon name="volume" size={22} color={palette.gold} />
+              <AppText variant="small" style={{ flex: 1 }}>You play this one by ear. Turn the sound on, or switch on Visual sound cues in Settings.</AppText>
             </View>
           ) : null}
-          <Button label="I'm ready" icon="play" size="lg" onPress={onReady} style={{ marginTop: 8 }} sound="level_start" />
-        </Glass>
+          <Button label="I'm ready" icon="play" size="lg" variant="gold" onPress={onReady} sound="level_start" />
+        </Card>
       </Appear>
     </Scrim>
   );
 }
 
 /** 3-2-1 countdown (after the intro, after pause, and for revives). */
-export function Countdown({ onDone, theme, label }: { onDone: () => void; theme: TierTheme; label?: string }) {
+export function Countdown({ onDone, label }: { onDone: () => void; label?: string }) {
   const [n, setN] = useState(3);
   useEffect(() => {
     Audio.play('countdown_tick');
@@ -68,35 +69,38 @@ export function Countdown({ onDone, theme, label }: { onDone: () => void; theme:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
-      <Animated.View key={n} entering={FadeIn.duration(120)} exiting={FadeOut.duration(100)}>
-        <AppText style={{ fontFamily: fonts.display, fontSize: 88, lineHeight: 100 }} color={theme.primary} align="center">
-          {n}
-        </AppText>
+    <Zoom pointerEvents="none" style={styles.center}>
+      <Animated.View key={n} entering={FadeIn.duration(120)} exiting={FadeOut.duration(100)} style={styles.count}>
+        <AppText style={{ fontFamily: fonts.display, fontSize: 64, lineHeight: 76 }} align="center">{n}</AppText>
       </Animated.View>
-      {label ? <AppText variant="label" color={palette.textDim}>{label}</AppText> : null}
-    </View>
+      {label ? <AppText variant="heading" sign style={{ marginTop: 14 }}>{label}</AppText> : null}
+    </Zoom>
   );
 }
 
-/** Short beat after a level is cleared. */
-export function ClearBanner({ theme, avgMs, showComparison }: { theme: TierTheme; avgMs: number | null; showComparison: boolean }) {
+/** Short beat after a level is cleared: your time, and a best if you set one. */
+export function ClearBanner({ avgMs, bestMs, showComparison }: { avgMs: number | null; bestMs: number | null; showComparison: boolean }) {
   const cmp = avgMs !== null ? compareRt(avgMs) : null;
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: 'rgba(6,7,13,0.55)' }]}>
-      <Appear style={{ alignItems: 'center', gap: 4 }}>
-        <AppText variant="label" color={theme.primary}>Level clear</AppText>
+    <Scrim tone="soft">
+      <Appear style={{ alignItems: 'center', gap: 6 }}>
+        <View style={styles.tick}>
+          <Icon name="check" size={52} color="#0B5A38" strokeWidth={4} />
+        </View>
+        <AppText style={{ fontFamily: fonts.display, fontSize: 38, lineHeight: 48 }} sign>Clear!</AppText>
         {avgMs !== null ? (
-          <>
-            <AppText variant="monoBig">
-              {Math.round(avgMs)}
-              <AppText variant="mono" color={palette.textDim}> ms avg</AppText>
-            </AppText>
-            {showComparison && cmp ? <AppText variant="caption" color={palette.textDim}>{cmp.label} (approx.)</AppText> : null}
-          </>
+          <AppText variant="title" sign style={{ fontFamily: fonts.monoBold }}>{Math.round(avgMs)} ms average</AppText>
+        ) : null}
+        {bestMs !== null ? (
+          <View style={styles.best}>
+            <Icon name="star" size={20} color="#3B2500" />
+            <AppText variant="heading" color="#3B2500">New best, {Math.round(bestMs)} ms</AppText>
+          </View>
+        ) : showComparison && cmp ? (
+          <AppText variant="body" sign>{cmp.label}</AppText>
         ) : null}
       </Appear>
-    </View>
+    </Scrim>
   );
 }
 
@@ -108,14 +112,16 @@ export function NextFlash({ level, def, theme, reduceFlashing }: { level: number
   }, [flash]);
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.primary }, flashStyle]} />
-      <Appear style={{ alignItems: 'center', paddingHorizontal: 28, gap: 8 }}>
-        <AppText variant="label" color={theme.primary}>Level {level}</AppText>
-        <AppText variant="display" align="center">{def.title}</AppText>
-        <AppText variant="heading" align="center" color={palette.text}>{def.rule}</AppText>
+    <Scrim tone="soft">
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.primary }, flashStyle]} />
+      <Appear style={{ alignItems: 'center', paddingHorizontal: 28, gap: 10 }}>
+        <View style={[styles.levelTag, { backgroundColor: theme.primary }]}>
+          <AppText variant="heading" color={theme.onPrimary}>Level {level}</AppText>
+        </View>
+        <AppText variant="display" align="center" sign>{def.title}</AppText>
+        <AppText variant="title" align="center" sign style={{ fontFamily: fonts.bodyBold, fontSize: 20 }}>{def.rule}</AppText>
       </Appear>
-    </View>
+    </Scrim>
   );
 }
 
@@ -126,32 +132,59 @@ export interface ToastItem {
   color: string;
 }
 
-export function Toasts({ items, top }: { items: ToastItem[]; top: number }) {
+const TOAST_MS = 1900;
+
+/**
+ * One toast at a time, first come first served. `hold` keeps the queue waiting, so nothing
+ * ever appears while a game is being played.
+ */
+export function Toasts({ items, hold, onDone }: { items: ToastItem[]; hold: boolean; onDone: (id: number) => void }) {
+  const t = hold ? undefined : items[0];
+  const id = t?.id;
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    if (id === undefined) return;
+    const timer = setTimeout(() => done.current(id), TOAST_MS);
+    return () => {
+      clearTimeout(timer);
+      done.current(id); // a toast cut short by play has been seen: never repeat it
+    };
+  }, [id]);
+  if (!t) return null;
   return (
-    <View pointerEvents="none" style={[styles.toasts, { top }]}>
-      {items.map((t) => (
-        <Appear key={t.id} from="above">
-          <View style={styles.toast}>
-            <Icon name={t.icon} size={16} color={t.color} />
-            <AppText variant="small" style={{ fontFamily: fonts.bodyBold }}>{t.text}</AppText>
+    <Zoom pointerEvents="none">
+      <ToastPlace>
+      <Appear key={t.id} from="above">
+        <View style={styles.toast}>
+          <View style={[styles.toastIcon, { backgroundColor: t.color }]}>
+            <Icon name={t.icon} size={20} color={palette.ink} />
           </View>
-        </Appear>
-      ))}
-    </View>
+          <AppText variant="body" numberOfLines={1} style={{ fontFamily: fonts.bodyBold, flexShrink: 1 }}>{t.text}</AppText>
+        </View>
+      </Appear>
+      </ToastPlace>
+    </Zoom>
   );
 }
 
-export function PauseMenu({ theme, onResume, onQuit, level }: { theme: TierTheme; onResume: () => void; onQuit: () => void; level: number }) {
+function ToastPlace({ children }: { children: ReactNode }) {
+  const { insets } = useScreen();
+  return <View style={[styles.toasts, { top: insets.top + 8 }]} accessibilityLiveRegion="polite">{children}</View>;
+}
+
+export function PauseMenu({ theme, title, progress, target, onResume, onQuit, level }: { theme: TierTheme; title: string; progress: number; target: number; onResume: () => void; onQuit: () => void; level: number }) {
   return (
-    <Scrim strong>
-      <Appear style={[styles.cardWrap, { maxWidth: 380 }]}>
-        <Glass strong style={{ gap: 12 }}>
-          <AppText variant="label" color={theme.primary}>Level {level}</AppText>
-          <AppText variant="display">Paused</AppText>
-          <AppText variant="small" color={palette.textDim} style={{ marginBottom: 8 }}>The clock is stopped.</AppText>
-          <Button label="Resume" icon="play" size="lg" onPress={onResume} />
+    <Scrim tone="solid">
+      <Appear style={[styles.cardWrap, { maxWidth: 400 }]}>
+        <Card style={{ gap: 14, padding: 22 }}>
+          <AppText variant="display" align="center">Paused</AppText>
+          <AppText variant="body" align="center" color={palette.textDim} style={{ marginBottom: 6 }}>
+            Level {level}, {title}. <AppText variant="body" color={theme.primary} style={{ fontFamily: fonts.bodyBold }}>{progress} of {target} done.</AppText>
+          </AppText>
+          <Button label="Resume" icon="play" size="lg" variant="gold" onPress={onResume} />
           <Button label="Quit to menu" icon="home" variant="secondary" onPress={onQuit} sound="ui_back" />
-        </Glass>
+        </Card>
       </Appear>
     </Scrim>
   );
@@ -175,13 +208,17 @@ export function Celebrate({ children, delay = 0 }: { children: ReactNode; delay?
 }
 
 const styles = StyleSheet.create({
-  scrim: { backgroundColor: 'rgba(6,7,13,0.78)', alignItems: 'center', justifyContent: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
-  cardWrap: { width: '100%', maxWidth: 460, paddingHorizontal: 20 },
-  soundWarn: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 12, borderRadius: radius.md, backgroundColor: withAlpha(palette.warn, 0.1) },
-  toasts: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 8 },
+  cardWrap: { width: '100%', maxWidth: 480, paddingHorizontal: 16 },
+  count: { width: 124, height: 124, borderRadius: 62, backgroundColor: 'rgba(16,12,40,0.72)', alignItems: 'center', justifyContent: 'center' },
+  tick: { width: 92, height: 92, borderRadius: 46, backgroundColor: '#6BF0A8', borderBottomWidth: 7, borderColor: '#2A9E68', alignItems: 'center', justifyContent: 'center' },
+  best: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, paddingHorizontal: 16, height: 42, borderRadius: 16, backgroundColor: palette.gold },
+  levelTag: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: 13 },
+  soundWarn: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: palette.lip },
+  toasts: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   toast: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
-    backgroundColor: 'rgba(17,19,32,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 8, paddingRight: 18, height: 54, borderRadius: 18,
+    backgroundColor: palette.surface, borderBottomWidth: 5, borderColor: palette.lip,
   },
+  toastIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

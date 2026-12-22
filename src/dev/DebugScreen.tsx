@@ -6,11 +6,11 @@ import { CAST_ORDER, type Expression } from '@/characters/cast';
 import { Character } from '@/characters/Character';
 import type { CastId } from '@/engine/progress';
 import { TIERS } from '@/engine/tiers';
-import { gameForLevel, GAMES } from '@/games/registry';
+import { gameForLevel } from '@/games/registry';
 import { debugGrantKeys, debugReach } from '@/store/actions';
 import { palette, radius } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
-import { Glass } from '@/ui/Glass';
+import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 
@@ -19,8 +19,8 @@ const EXPR: Expression[] = ['idle', 'cheer', 'wow', 'hype', 'sad', 'determined']
 export default function DebugScreen() {
   const [cast, setCast] = useState<CastId>('milli');
   return (
-    <Screen title="Debug" subtitle={`Dev only · ${GAMES.length} games`} wide>
-      <Glass style={{ gap: 10 }}>
+    <Screen title="Debug">
+      <Card style={{ gap: 10 }}>
         <AppText variant="heading">Jump to level</AppText>
         <View style={styles.wrap}>
           {Array.from({ length: 50 }, (_, i) => i + 1).map((l) => (
@@ -37,8 +37,8 @@ export default function DebugScreen() {
           ))}
           <Button label="Reach 50" size="sm" variant="secondary" onPress={() => debugReach(50)} />
         </View>
-      </Glass>
-      <Glass style={{ gap: 10 }}>
+      </Card>
+      <Card style={{ gap: 10 }}>
         <AppText variant="heading">Characters</AppText>
         <View style={styles.wrap}>
           {CAST_ORDER.map((id) => (
@@ -53,7 +53,7 @@ export default function DebugScreen() {
             </View>
           ))}
         </View>
-      </Glass>
+      </Card>
       <Button label="Listen to every sound" icon="bolt" variant="secondary" onPress={() => router.push('/audition')} />
     </Screen>
   );
@@ -61,5 +61,5 @@ export default function DebugScreen() {
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  lvl: { width: 72, height: 52, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.stroke, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.glass },
+  lvl: { width: 72, height: 52, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.lip, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.surfaceHi },
 });

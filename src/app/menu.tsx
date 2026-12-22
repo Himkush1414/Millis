@@ -1,154 +1,125 @@
 /**
- * Main menu: keys and settings, the wordmark, Milli, one big Play, three ways to look
- * around. Nothing else. (Dev builds: long-press the wordmark for the debug menu.)
+ * Main menu: the wordmark, Milli standing in the tier you have reached, one big Play, and
+ * three ways to look around. (Dev builds: long-press the wordmark for the debug menu.)
  */
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Appear, MOTION } from '@/anim/motion';
 import { Audio } from '@/audio';
 import { Character } from '@/characters/Character';
+import { pickLine } from '@/characters/director';
+import { SpeechBubble } from '@/characters/SpeechBubble';
 import { plural } from '@/engine/plural';
 import { TITLES, unlockedCheckpoints } from '@/engine/progress';
 import { tierFor } from '@/engine/tiers';
 import { gameForLevel } from '@/games/registry';
 import { contentWidth } from '@/stage/layout';
-import { useSave } from '@/store/store';
-import { fonts, palette, radius, tierThemes, withAlpha } from '@/theme/tokens';
-import { Background } from '@/ui/Background';
+import { useScreen, Zoom } from '@/stage/zoom';
+import { getSave, useSave } from '@/store/store';
+import { fonts, tierThemes } from '@/theme/tokens';
+import { Background, GROUND_AT } from '@/ui/Background';
 import { Button, IconButton } from '@/ui/Button';
-import { Icon, type IconName } from '@/ui/Icon';
 import { Wordmark } from '@/ui/Logo';
+import { KeyCount } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 import { TierThemeContext } from '@/ui/ThemeContext';
 
 export default function Menu() {
-  const { width, height } = useWindowDimensions();
+  const highest = useSave((s) => s.progress.highestReached);
+  const theme = tierThemes[tierFor(highest).id];
+  return (
+    <TierThemeContext.Provider value={theme}>
+      <View style={{ flex: 1 }}>
+        <Background theme={theme} />
+        <Zoom>
+          <Front />
+        </Zoom>
+      </View>
+    </TierThemeContext.Provider>
+  );
+}
+
+function Front() {
+  const { width, height, insets } = useScreen();
   const progress = useSave((s) => s.progress);
   const bestRt = useSave((s) => s.stats.bestRt);
-  const tier = tierFor(progress.highestReached);
-  const theme = tierThemes[tier.id];
   const checkpoint = Math.max(...unlockedCheckpoints(progress.highestReached));
   const fresh = progress.highestReached <= 1 && progress.highestCleared === 0;
-  const title = progress.titles.includes('one-human-limit')
-    ? TITLES['one-human-limit'].name
-    : progress.titles.includes('millis-legend')
-      ? TITLES['millis-legend'].name
-      : null;
-  const cw = contentWidth(width);
-  const mascot = Math.min(cw * 0.66, height * 0.32, 280);
-  // Phones keep Play low, where the thumb is. Tablets keep the whole group together.
-  const wide = Math.min(width, height) >= 600;
+  const title = progress.titles.includes('one-human-limit') ? TITLES['one-human-limit'].name : progress.titles.includes('millis-legend') ? TITLES['millis-legend'].name : null;
+  const [hello] = useState(() => {
+    const p = getSave().progress;
+    return pickLine(fresh ? 'welcome' : 'greet', { level: p.highestReached, unlocked: p.unlockedCast, seed: Date.now() % 9973, prefer: 'milli', vars: { checkpoint } });
+  });
+
+  // Landscape: the stage on the left, the buttons on the right. Portrait: stacked.
+  const side = width > height && height < 600;
+  const cw = side ? Math.min(width * 0.42, 420) : contentWidth(width);
+  const ground = height * GROUND_AT;
+  const mascot = Math.min(side ? height * 0.5 : cw * 0.66, height * 0.31, 330);
+  const wordH = Math.min(cw * 0.2, height * 0.12, 104);
+  const centre = side ? width * 0.27 : width / 2;
 
   useEffect(() => {
     Audio.music('menu');
   }, []);
 
   return (
-    <TierThemeContext.Provider value={theme}>
-      <View style={{ flex: 1 }}>
-        <Background theme={theme} />
-        <SafeAreaView style={{ flex: 1 }}>
-          <ScrollView contentContainerStyle={[styles.scroll, { minHeight: height - 40 }]} showsVerticalScrollIndicator={false}>
-            <View style={[styles.col, { width: cw }]}>
-              <View style={styles.topBar}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${plural(progress.keys, 'key')}. Open shop`}
-                  onPress={() => router.push('/shop')}
-                  style={styles.keys}
-                  hitSlop={6}
-                >
-                  <Icon name="key" size={18} color={palette.gold} />
-                  <AppText style={{ fontFamily: fonts.monoBold, fontSize: 16 }} color={palette.gold}>
-                    {progress.keys}
-                  </AppText>
-                </Pressable>
-                <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
-              </View>
+      <>
+        {/* Milli's feet sit on the ground line of the scenery. */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: centre - mascot / 2, top: ground - mascot * 0.9 }}>
+          <Appear exit={false}>
+            <Character id="milli" expression={hello.line.expression} size={mascot} />
+          </Appear>
+        </View>
 
-              <View style={[styles.body, wide && { justifyContent: 'center', gap: 56 }]}>
-                <Appear style={wide ? styles.heroWide : styles.hero}>
-                  <Pressable
-                    accessibilityRole="header"
-                    accessibilityLabel="Millis"
-                    delayLongPress={800}
-                    onLongPress={__DEV__ ? () => router.push('/debug') : undefined}
-                    style={{ alignItems: 'center' }}
-                  >
-                    <Wordmark height={Math.min(36, cw * 0.085)} />
-                  </Pressable>
-                  <AppText variant="label" color={palette.textDim} style={{ marginTop: 10 }}>
-                    {title ?? '50 levels · one human limit'}
-                  </AppText>
-                  <View style={{ marginTop: 28 }}>
-                    <Character id="milli" expression={fresh ? 'cheer' : 'idle'} size={mascot} />
-                  </View>
-                  {bestRt !== null ? (
-                    <AppText variant="small" color={palette.textDim} style={{ marginTop: 12 }}>
-                      Best reaction{' '}
-                      <AppText style={{ fontFamily: fonts.monoBold }} color={theme.primary}>
-                        {Math.round(bestRt)} ms
-                      </AppText>
-                    </AppText>
-                  ) : null}
-                </Appear>
+        <View style={[styles.top, { paddingTop: insets.top + 10, paddingLeft: insets.left + 14, paddingRight: insets.right + 14 }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${plural(progress.keys, 'key')}. Open shop`} onPress={() => { Audio.play('ui_tap'); router.push('/shop'); }} hitSlop={8}>
+            <KeyCount keys={progress.keys} />
+          </Pressable>
+          <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
+        </View>
 
-                <Appear delay={MOTION.stagger * 2} style={{ gap: 12 }}>
-                  <Button
-                    testID="play"
-                    label={fresh ? 'Play' : 'Continue'}
-                    sublabel={fresh ? 'Level 1 · First Spark' : `Level ${checkpoint} · ${gameForLevel(checkpoint).title}`}
-                    icon="play"
-                    size="lg"
-                    onPress={() =>
-                      router.push({
-                        pathname: '/play',
-                        params: { start: String(checkpoint) },
-                      })
-                    }
-                  />
-                  <View style={styles.row}>
-                    <Tile icon="map" label="Levels" onPress={() => router.push('/map')} />
-                    <Tile icon="cast" label="Cast" onPress={() => router.push('/cast')} />
-                    <Tile icon="stats" label="Stats" onPress={() => router.push('/stats')} />
-                  </View>
-                </Appear>
-              </View>
+        <Appear exit={false} from="above" style={{ position: 'absolute', left: centre - cw / 2, width: cw, top: insets.top + (side ? 12 : Math.max(64, height * 0.09)), alignItems: 'center', gap: 4 }}>
+          <Pressable accessibilityRole="header" accessibilityLabel="Millis" delayLongPress={800} onLongPress={__DEV__ ? () => router.push('/debug') : undefined}>
+            <Wordmark height={wordH} />
+          </Pressable>
+          {title ? <AppText variant="heading" sign color="#FFE39A">{title}</AppText> : null}
+          {height >= 700 ? (
+            <View style={{ marginTop: height * 0.025 }}>
+              <SpeechBubble speaker="milli" text={hello.text} voice={false} align="center" />
             </View>
-          </ScrollView>
-        </SafeAreaView>
-      </View>
-    </TierThemeContext.Provider>
+          ) : null}
+        </Appear>
+
+        <View style={[styles.bottom, side ? { right: insets.right + 24, width: cw, top: 0, bottom: 0, justifyContent: 'center' } : { left: (width - cw) / 2, width: cw, bottom: Math.max(insets.bottom, 12) + (height > 1000 ? height * 0.06 : 10) }]}>
+          {bestRt !== null && (height >= 700 || side) ? (
+            <AppText align="center" variant="heading" sign>
+              Best reaction <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18 }} color="#FFE39A">{Math.round(bestRt)} ms</AppText>
+            </AppText>
+          ) : null}
+          <Appear exit={false} delay={MOTION.stagger}>
+            <Button
+              testID="play"
+              label={fresh ? 'Play' : `Play level ${checkpoint}`}
+              sublabel={fresh ? 'Level 1: First Spark' : gameForLevel(checkpoint).title}
+              icon="play"
+              variant="gold"
+              size="lg"
+              onPress={() => router.push({ pathname: '/play', params: { start: String(checkpoint) } })}
+            />
+          </Appear>
+          <Appear exit={false} delay={MOTION.stagger * 2} style={{ flexDirection: 'row', gap: 10 }}>
+            <Button stacked variant="secondary" icon="map" label="Levels" onPress={() => router.push('/map')} style={{ flex: 1 }} />
+            <Button stacked variant="secondary" icon="cast" label="Cast" onPress={() => router.push('/cast')} style={{ flex: 1 }} />
+            <Button stacked variant="secondary" icon="stats" label="Stats" onPress={() => router.push('/stats')} style={{ flex: 1 }} />
+          </Appear>
+        </View>
+      </>
   );
 }
 
-function Tile({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  return <Button variant="secondary" size="md" icon={icon} label={label} onPress={onPress} style={{ flex: 1 }} />;
-}
-
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, alignItems: 'center', paddingVertical: 12 },
-  col: { flex: 1, gap: 20, paddingBottom: 8 },
-  body: { flex: 1, justifyContent: 'space-between', gap: 20 },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  keys: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    height: 44,
-    borderRadius: radius.pill,
-    backgroundColor: withAlpha(palette.gold, 0.08),
-    borderWidth: 1,
-    borderColor: withAlpha(palette.gold, 0.25),
-  },
-  hero: { alignItems: 'center', flex: 1, justifyContent: 'center' },
-  heroWide: { alignItems: 'center' },
-  row: { flexDirection: 'row', gap: 10 },
+  top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bottom: { position: 'absolute', gap: 12 },
 });

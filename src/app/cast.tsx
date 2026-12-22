@@ -1,99 +1,119 @@
-/** The Cast: four characters. Tap the one on stage to hear another line. */
+/** The cast: one on stage, all four below. Tap whoever is on stage to hear another line. */
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Appear } from '@/anim/motion';
 import { Audio } from '@/audio';
-import { CAST, CAST_ORDER, type Expression } from '@/characters/cast';
+import { CAST, CAST_ORDER } from '@/characters/cast';
 import { Character } from '@/characters/Character';
 import { DIALOGUE } from '@/characters/dialogue';
 import { SpeechBubble } from '@/characters/SpeechBubble';
 import { CAST_UNLOCK_LEVEL, type CastId } from '@/engine/progress';
+import { useScreen } from '@/stage/zoom';
 import { markCastSeen } from '@/store/actions';
 import { useSave } from '@/store/store';
-import { fonts, palette, radius, withAlpha } from '@/theme/tokens';
-import { Glass } from '@/ui/Glass';
+import { fonts, mix, palette } from '@/theme/tokens';
+import { Card } from '@/ui/Card';
+import { Icon } from '@/ui/Icon';
 import { Screen } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 
 export default function CastScreen() {
+  return (
+    <Screen title="Cast">
+      <Company />
+    </Screen>
+  );
+}
+
+function Company() {
   const unlocked = useSave((s) => s.progress.unlockedCast);
   const seen = useSave((s) => s.seenCast);
+  const [fresh] = useState(() => unlocked.filter((id) => !seen.includes(id)));
   const [selected, setSelected] = useState<CastId>('milli');
-  const [lineIdx, setLineIdx] = useState(0);
+  const [n, setN] = useState(0);
+  const { height, width } = useScreen();
 
   useEffect(() => {
     markCastSeen(unlocked);
   }, [unlocked]);
 
   const member = CAST[selected];
+  const open = unlocked.includes(selected);
   const lines = Object.values(DIALOGUE[selected]).flatMap((l) => l ?? []).filter((l) => !/\{\w+\}/.test(l.text));
-  const line = lines[lineIdx % Math.max(1, lines.length)];
-  const expression: Expression = line?.expression ?? 'idle';
+  const line = lines[n % Math.max(1, lines.length)];
+  const size = Math.min(width * 0.62, height * 0.32, 290);
 
   return (
-    <Screen title="Cast" subtitle={`${unlocked.length} of ${CAST_ORDER.length} met`}>
-      <Appear key={selected}>
-        <Glass strong style={{ alignItems: 'center', gap: 14, paddingVertical: 28 }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${member.name}. Tap for another line`}
-            onPress={() => {
-              setLineIdx((i) => i + 1);
-              Audio.play(`voice_${selected}_${(lineIdx % 4) as 0 | 1 | 2 | 3}`, 0.8);
-            }}
-          >
-            <Character id={selected} expression={expression} size={210} />
-          </Pressable>
-          <View style={{ alignItems: 'center', gap: 2 }}>
-            <AppText variant="display">{member.name}</AppText>
-            <AppText variant="label" color={member.colors.glow}>{member.title}</AppText>
-          </View>
-          <AppText variant="body" color={palette.textDim} align="center" style={{ maxWidth: 360 }}>{member.bio}</AppText>
-          {line ? (
-            <View style={{ marginTop: 4 }}>
-              <SpeechBubble key={`${selected}${lineIdx}`} speaker={selected} text={line.text} voice={false} />
-            </View>
-          ) : null}
-        </Glass>
+    <>
+      <Appear key={selected} style={{ alignItems: 'center', gap: 10 }}>
+        <View style={{ minHeight: 88, justifyContent: 'flex-end' }}>
+          {open && line ? (
+            <SpeechBubble key={`${selected}${n}`} speaker={selected} text={line.text} voice={false} align="center" />
+          ) : (
+            <AppText variant="title" sign align="center">{member.unlockHint}</AppText>
+          )}
+        </View>
+        <Pressable
+          disabled={!open}
+          accessibilityRole="button"
+          accessibilityLabel={open ? `${member.name}. Tap for another line` : member.unlockHint}
+          onPress={() => {
+            setN((i) => i + 1);
+            Audio.play(`voice_${selected}_${(n % 4) as 0 | 1 | 2 | 3}`, 0.8);
+          }}
+        >
+          <Character id={selected} expression={line?.expression ?? 'idle'} size={size} silhouette={!open} />
+        </Pressable>
       </Appear>
 
-      <View style={styles.grid}>
+      <Card style={{ gap: 4, paddingVertical: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+          <AppText variant="title">{open ? member.name : 'Someone new'}</AppText>
+          <AppText variant="heading" color={mix(member.colors.glow, '#FFFFFF', 0.25)}>{open ? member.title : `Level ${CAST_UNLOCK_LEVEL[selected]}`}</AppText>
+        </View>
+        <AppText variant="body">{open ? member.bio : 'Keep climbing and you will meet.'}</AppText>
+      </Card>
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
         {CAST_ORDER.map((id) => {
-          const isUnlocked = unlocked.includes(id);
-          const isNew = isUnlocked && !seen.includes(id);
-          const c = CAST[id];
+          const isOpen = unlocked.includes(id);
           const active = id === selected;
           return (
             <Pressable
               key={id}
-              disabled={!isUnlocked}
               accessibilityRole="button"
-              accessibilityLabel={isUnlocked ? c.name : `Locked. ${c.unlockHint}`}
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={isOpen ? CAST[id].name : `Locked. ${CAST[id].unlockHint}`}
               onPress={() => {
                 setSelected(id);
-                setLineIdx(0);
+                setN(0);
                 Audio.play('ui_tap');
               }}
-              style={[styles.card, active && { borderColor: withAlpha(c.colors.glow, 0.7), backgroundColor: withAlpha(c.colors.glow, 0.08) }]}
+              style={[styles.pick, active && { backgroundColor: palette.surfaceHi, borderColor: CAST[id].colors.glow }]}
             >
-              <Character id={id} size={56} still silhouette={!isUnlocked} expression="idle" />
-              <AppText variant="small" align="center" style={{ fontFamily: fonts.bodyBold }} color={isUnlocked ? palette.text : palette.textMute} numberOfLines={1}>
-                {isUnlocked ? c.name : `Level ${CAST_UNLOCK_LEVEL[id]}`}
-              </AppText>
-              {isNew ? <View style={[styles.dot, { backgroundColor: c.colors.glow }]} accessibilityLabel="New" /> : null}
+              <Character id={id} size={62} still staged={false} silhouette={!isOpen} />
+              {isOpen ? (
+                <AppText variant="small" style={{ fontFamily: fonts.bodyBold }}>{CAST[id].name}</AppText>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Icon name="lock" size={13} color={palette.textDim} />
+                  <AppText variant="small" color={palette.textDim}>{CAST_UNLOCK_LEVEL[id]}</AppText>
+                </View>
+              )}
+              {fresh.includes(id) ? (
+                <View style={styles.isNew}>
+                  <AppText variant="caption" color="#3B2500">New</AppText>
+                </View>
+              ) : null}
             </Pressable>
           );
         })}
       </View>
-    </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', gap: 8 },
-  card: {
-    flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 4,
-    borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(17,19,32,0.7)',
-  },
-  dot: { width: 8, height: 8, borderRadius: 4, position: 'absolute', top: 10, right: 10 },
+  pick: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 10, paddingBottom: 8, borderRadius: 20, borderWidth: 3, borderColor: palette.lip, backgroundColor: palette.surface },
+  isNew: { position: 'absolute', top: -8, right: -4, paddingHorizontal: 8, borderRadius: 9, backgroundColor: palette.gold },
 });

@@ -13,10 +13,12 @@ const VARIANTS: Record<Variant, TextStyle> = {
   small: { fontFamily: fonts.body, ...T.small },
   caption: { fontFamily: fonts.bodySemi, ...T.caption },
   micro: { fontFamily: fonts.bodyBold, ...T.micro, letterSpacing: 1.2 },
-  label: { fontFamily: fonts.displaySemi, fontSize: 11, lineHeight: 14, letterSpacing: 2.4, textTransform: 'uppercase' },
+  label: { fontFamily: fonts.displaySemi, fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
   mono: { fontFamily: fonts.mono, fontSize: 15, lineHeight: 20 },
   monoBig: { fontFamily: fonts.monoBold, fontSize: 40, lineHeight: 46 },
 };
+
+const SIGN: TextStyle = { textShadowColor: 'rgba(18,16,58,0.75)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 };
 
 export interface AppTextProps {
   variant?: Variant;
@@ -25,10 +27,11 @@ export interface AppTextProps {
   style?: StyleProp<TextStyle>;
   children: ReactNode;
   numberOfLines?: number;
-  glow?: string;
+  /** Text standing directly on scenery: an ink shadow keeps it readable. */
+  sign?: boolean;
 }
 
-export function AppText({ variant = 'body', color = palette.text, align, style, children, numberOfLines, glow }: AppTextProps) {
+export function AppText({ variant = 'body', color = palette.text, align, style, children, numberOfLines, sign }: AppTextProps) {
   return (
     <Text
       numberOfLines={numberOfLines}
@@ -36,7 +39,7 @@ export function AppText({ variant = 'body', color = palette.text, align, style, 
       style={[
         VARIANTS[variant],
         { color, textAlign: align },
-        glow ? { textShadowColor: glow, textShadowRadius: 16, textShadowOffset: { width: 0, height: 0 } } : null,
+        sign ? SIGN : null,
         style,
       ]}
     >

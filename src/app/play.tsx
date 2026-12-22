@@ -27,10 +27,10 @@ import { currentStreak, GameHost, resetStreak } from '@/games/kit/GameHost';
 import { gameForLevel } from '@/games/registry';
 import { SceneView } from '@/games/scenes';
 import { Hud } from '@/play/Hud';
-import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic } from '@/play/Moments';
+import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic, type Talk } from '@/play/Moments';
 import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, type ToastItem } from '@/play/Overlays';
 import { playLayout } from '@/stage/layout';
-import { nextAttempt, onFail, onLevelClear, onLevelStart, onReaction, onRunEnd, onRunStart, spendKeyForRevive } from '@/store/actions';
+import { nextAttempt, onFail, onLevelClear, onLevelReached, onLevelStart, onReaction, onRunEnd, onRunStart, spendKeyForRevive, type LevelStartEvents } from '@/store/actions';
 import { getSave, useSave } from '@/store/store';
 import { palette, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
@@ -43,11 +43,8 @@ type Step =
 /** Full-screen moments: the game layer is hidden under these so its text never shows through. */
 const COVERING_STEPS: ReadonlySet<Step> = new Set<Step>(['breather', 'milestone', 'stinger', 'cinematic30', 'cinematic50', 'fail']);
 
-interface Talk {
-  speaker: keyof typeof CAST;
-  text: string;
-  expression: 'idle' | 'cheer' | 'wow' | 'hype' | 'sad' | 'determined';
-}
+/** Steps where a toast may show. Never during play or the moments just before it. */
+const TOAST_STEPS: ReadonlySet<Step> = new Set<Step>(['intro', 'clear', 'breather', 'milestone', 'fail']);
 
 const targetOf = (level: number) => targetFor(level, gameForLevel(level).targetScale ?? 1);
 
@@ -76,6 +73,7 @@ export default function Play() {
   const [talk, setTalk] = useState<Talk | null>(null);
   const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
+  const [newBest, setNewBest] = useState<number | null>(null);
   const stingerNext = useRef<() => void>(() => undefined);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const runStart = useRef(Date.now());
@@ -92,12 +90,21 @@ export default function Play() {
   const theme = tierThemes[tier.id];
   const layout = playLayout(width, height, insets);
 
-  const toast = useCallback((t: Omit<ToastItem, 'id'>) => {
-    const id = toastId.current++;
-    // at most two toasts at once so the stage stays readable
-    setToasts((l) => [...l.slice(-1), { ...t, id }]);
-    later(2300, () => setToasts((l) => l.filter((x) => x.id !== id)));
-  }, [later]);
+  const toast = useCallback((t: Omit<ToastItem, 'id'>) => setToasts((l) => [...l, { ...t, id: toastId.current++ }]), []);
+  const toastDone = useCallback((id: number) => setToasts((l) => l.filter((x) => x.id !== id)), []);
+
+  /** Tells the player what reaching a level gave them, in as few toasts as possible. */
+  const announce = useCallback((ev: LevelStartEvents, lvl: number) => {
+    if (ev.keyAwarded) {
+      later(400, () => Audio.play('key_earned'));
+      toast({ icon: 'key', text: `Level ${lvl} saved. You got a key!`, color: palette.gold });
+    } else if (ev.newCheckpoint && lvl > 1) {
+      later(400, () => Audio.play('checkpoint'));
+      toast({ icon: 'flag', text: `Checkpoint: level ${lvl}`, color: palette.gold });
+    }
+    if (ev.newCast.length) later(ev.keyAwarded || ev.newCheckpoint ? 1600 : 400, () => Audio.play('unlock_character'));
+    for (const id of ev.newCast) toast({ icon: 'cast', text: `${CAST[id].name} joined the cast`, color: CAST[id].colors.glow });
+  }, [later, toast]);
 
   const say = useCallback((situation: Situation, lvl: number, vars?: Record<string, string | number | undefined>, prefer?: keyof typeof CAST): Talk => {
     const unlocked = getSave().progress.unlockedCast;
@@ -114,25 +121,8 @@ export default function Play() {
     setJustRevived(false);
     const t = tierFor(lvl);
     Audio.music(tierThemes[t.id].music, t.id === 'legendary' || t.id === 'beyond');
-    if (ev.keyAwarded) {
-      later(500, () => {
-        Audio.play('key_earned');
-        toast({ icon: 'key', text: `Key earned for reaching level ${lvl}!`, color: palette.gold });
-      });
-    }
-    // A key is only ever earned at a checkpoint, and its own fanfare says enough.
-    if (ev.newCheckpoint && lvl > 1 && !ev.keyAwarded) later(900, () => {
-      Audio.play('checkpoint');
-      toast({ icon: 'flag', text: `Checkpoint unlocked · Level ${lvl}`, color: tierThemes[t.id].primary });
-    });
-    if (ev.newCast.length) {
-      const first = ev.newCast[0] as CastId;
-      later(1300, () => {
-        Audio.play('unlock_character');
-        const names = ev.newCast.map((id) => CAST[id].name).join(', ');
-        toast({ icon: 'cast', text: `New in the cast · ${names}`, color: CAST[first].colors.glow });
-      });
-    }
+    announce(ev, lvl);
+    setNewBest(null);
     setStep(mode);
     if (mode === 'flash') {
       Audio.play('beast_flash');
@@ -141,7 +131,7 @@ export default function Play() {
         setStep('play');
       });
     }
-  }, [dispatch, later, toast]);
+  }, [announce, dispatch, later]);
 
   // First level of the run.
   useEffect(() => {
@@ -175,9 +165,9 @@ export default function Play() {
     const r = runRef.current;
     const avg = average(r.levelRts);
     if (hasBreatherAfter(cleared)) {
-      const hits = currentStreak();
-      const situation: Situation = ms !== 'none' ? 'milestone' : hits >= 15 && cleared % 2 === 0 ? 'streak' : avg !== null && avg < 300 ? 'fast' : 'cheer';
-      const t = say(situation, cleared, { streak: hits, ms: avg !== null ? Math.round(avg) : undefined, game: gameForLevel(cleared + 1).title });
+      const run5 = currentStreak();
+      const situation: Situation = ms !== 'none' ? 'milestone' : run5 >= 15 && cleared % 2 === 0 ? 'streak' : avg !== null && avg < 300 ? 'fast' : 'cheer';
+      const t = say(situation, cleared, { streak: run5, ms: avg !== null ? Math.round(avg) : undefined, game: gameForLevel(cleared + 1).title });
       setTalk(t);
       setStep('breather');
     } else if (ms === 'minor' || ms === 'major') {
@@ -193,7 +183,9 @@ export default function Play() {
     if (run.phase === 'cleared' && step === 'play') {
       setStep('clear');
       onLevelClear(run.level, def.id);
+      if (run.level < 50) announce(onLevelReached(run.level + 1), run.level + 1);
       Audio.play('level_complete');
+      if (newBest !== null) later(700, () => Audio.play('new_best', 0.7));
       haptic('clear');
       const cleared = run.level;
       later(1500, () => {
@@ -202,31 +194,32 @@ export default function Play() {
         else proceedFromClear(cleared);
       });
     }
-  }, [run.phase, run.level, step, def.id, later, proceedFromClear]);
+  }, [run.phase, run.level, step, def.id, newBest, announce, later, proceedFromClear]);
 
   // ── game callbacks ──
   const handleSuccess = useCallback((rt: number | undefined) => {
     setStreak(currentStreak());
     dispatch({ type: 'success', rt });
-    const { newBest } = onReaction(def.id, rt);
-    if (newBest && rt !== undefined) {
-      Audio.play('new_best', 0.7);
-      toast({ icon: 'star', text: `New personal best · ${Math.round(rt)} ms`, color: palette.gold });
-    }
-  }, [def.id, dispatch, toast]);
+    // A new best waits for the clear banner: nothing may interrupt play.
+    if (onReaction(def.id, rt).newBest && rt !== undefined) setNewBest(rt);
+  }, [def.id, dispatch]);
 
   const handleFail = useCallback((reason: string, lateByMs?: number) => {
     dispatch({ type: 'fail', fail: { reason, lateByMs } });
     setStreak(0);
+    const first = getSave().stats.mistakes === 0;
     onFail(reason);
+    const r = runRef.current;
+    const close = r.target - r.progress <= 3 && r.progress > 0;
+    setTalk(say(first ? 'firstFail' : close ? 'nearly' : 'fail', r.level));
     later(850, () => {
       Audio.play('level_fail');
       setStep('fail');
     });
-  }, [dispatch, later]);
+  }, [dispatch, later, say]);
 
   useEffect(() => {
-    Audio.preload(['level_start', 'level_complete', 'level_fail', 'revive', 'key_earned', 'checkpoint']);
+    Audio.preload(['level_start', 'level_complete', 'level_fail', 'revive', 'key_earned', 'checkpoint', 'unlock_character']);
   }, []);
 
   // ── pause handling ──
@@ -289,16 +282,17 @@ export default function Play() {
 
   const running = step === 'play' && !paused && !resuming;
   const avgMs = useMemo(() => average(run.levelRts), [run.levelRts]);
-  const bestMs = run.levelRts.length ? Math.min(...run.levelRts) : null;
   const needsSoundWarning = !!def.needsSound && Audio.isMuted() && !settings.visualSoundCues;
   const nextDef = gameForLevel(Math.min(50, level + 1));
   const covered = COVERING_STEPS.has(step);
+  const tierVisible = covered || run.phase === 'cleared' || run.phase === 'failed';
   const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? 160 : 220 }) }));
 
   return (
     <TierThemeContext.Provider value={theme}>
       <View style={styles.root}>
-        <Background theme={theme} intensity={0.55} />
+        {/* Only drawn when it can be seen: two full-screen paintings would double the fill cost. */}
+        {tierVisible ? <Background theme={theme} dim={step === 'stinger' ? 0 : 0.3} /> : null}
 
         <Animated.View pointerEvents={covered ? 'none' : 'box-none'} style={[StyleSheet.absoluteFill, gameLayerStyle]}>
           <SceneView id={def.id} width={width} height={height} stageX={layout.stageX} stageY={layout.stageY} scale={layout.fit.scale} />
@@ -321,23 +315,21 @@ export default function Play() {
             />
           </View>
 
-          <View style={[styles.hudWrap, { left: insets.left, right: insets.right }]}>
-            <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} top={insets.top} />
-          </View>
+          <Hud level={level} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} />
         </Animated.View>
 
         {step === 'intro' ? (
           <IntroCard level={level} def={def} tier={tier} theme={theme} needsSoundWarning={needsSoundWarning} onReady={() => setStep('countdown')} />
         ) : null}
         {step === 'countdown' ? (
-          <Countdown theme={theme} label={def.title} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
+          <Countdown label={def.title} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
         ) : null}
         {step === 'flash' ? <NextFlash level={level} def={def} theme={theme} reduceFlashing={settings.reduceFlashing} /> : null}
-        {resuming ? <Countdown theme={theme} label="Resuming" onDone={() => setResuming(false)} /> : null}
+        {resuming ? <Countdown label="Get ready" onDone={() => setResuming(false)} /> : null}
         {step === 'reviveCount' ? (
-          <Countdown theme={theme} label="Revived — progress kept" onDone={() => { dispatch({ type: 'resume' }); setStep('play'); }} />
+          <Countdown label="You're back in" onDone={() => { dispatch({ type: 'resume' }); setStep('play'); }} />
         ) : null}
-        {step === 'clear' ? <ClearBanner theme={theme} avgMs={avgMs} showComparison={settings.showRtComparison} /> : null}
+        {step === 'clear' ? <ClearBanner avgMs={avgMs} bestMs={newBest} showComparison={settings.showRtComparison} /> : null}
 
         {step === 'breather' && talk ? (
           <Breather
@@ -347,11 +339,8 @@ export default function Play() {
             tier={tier}
             nextTier={tierFor(level + 1)}
             theme={theme}
-            speaker={talk.speaker}
-            line={talk.text}
-            expression={talk.expression}
+            talk={talk}
             avgMs={avgMs}
-            bestMs={bestMs}
             showComparison={settings.showRtComparison}
             milestone={milestoneAfter(level) !== 'none'}
             reduceMotion={settings.reduceMotion}
@@ -362,10 +351,7 @@ export default function Play() {
           <Milestone
             level={level}
             theme={theme}
-            tier={tier}
-            speaker={talk.speaker}
-            line={talk.text}
-            expression={talk.expression}
+            talk={talk}
             major={milestoneAfter(level) === 'major'}
             checkpoint={isCheckpoint(level)}
             reduceMotion={settings.reduceMotion}
@@ -373,7 +359,7 @@ export default function Play() {
           />
         ) : null}
         {step === 'stinger' && talk ? (
-          <TierStinger tier={tierFor(level)} speaker={talk.speaker} line={talk.text} expression={talk.expression} reduceFlashing={settings.reduceFlashing} onDone={() => stingerNext.current()} />
+          <TierStinger tier={tierFor(level)} talk={talk} reduceFlashing={settings.reduceFlashing} onDone={() => stingerNext.current()} />
         ) : null}
         {step === 'cinematic30' ? (
           <BeyondHumanCinematic reduceMotion={settings.reduceMotion} bestMs={getSave().stats.bestRt} onDone={() => goNext(30)} />
@@ -388,13 +374,16 @@ export default function Play() {
         {step === 'fail' ? (
           <FailPanel
             level={level}
+            def={def}
+            talk={talk}
+            progress={run.progress}
+            target={run.target}
             reason={run.fail?.reason ?? 'Missed'}
             lateByMs={run.fail?.lateByMs}
             avgMs={avgMs}
             keys={keys}
             canRevive={canRevive(run, keys)}
             retryLevel={retryLevelFor(level)}
-            theme={theme}
             onRevive={revive}
             onRetry={retry}
             onMenu={quit}
@@ -404,6 +393,9 @@ export default function Play() {
           <PauseMenu
             theme={theme}
             level={level}
+            title={def.title}
+            progress={run.progress}
+            target={run.target}
             onResume={() => {
               setPaused(false);
               setResuming(true);
@@ -412,7 +404,7 @@ export default function Play() {
           />
         ) : null}
 
-        <Toasts items={toasts} top={layout.hudTop + 6} />
+        <Toasts items={toasts} hold={paused || !TOAST_STEPS.has(step)} onDone={toastDone} />
       </View>
     </TierThemeContext.Provider>
   );
@@ -420,5 +412,4 @@ export default function Play() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.ink, overflow: 'hidden' },
-  hudWrap: { position: 'absolute', top: 0 },
 });

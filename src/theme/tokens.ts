@@ -4,17 +4,20 @@
  */
 import type { TierId } from '@/engine/tiers';
 
+/** The app icon's colours, shared with the splash (scripts/generate-assets.mjs, app.config.ts). */
+export const coral = { base: '#FF6B57', ray: '#FF8268', ground: '#E0415C', near: '#C42F55' } as const;
+
 export const palette = {
-  ink: '#07080F',
-  ink2: '#0C0E1A',
-  ink3: '#141729',
-  glass: 'rgba(255,255,255,0.06)',
-  glassStrong: 'rgba(255,255,255,0.10)',
-  stroke: 'rgba(255,255,255,0.10)',
-  strokeStrong: 'rgba(255,255,255,0.22)',
-  text: '#F4F6FF',
-  textDim: '#A9B0C9',
-  textMute: '#6B7290',
+  /** The deepest colour in the app: a warm indigo, never black. Also the outline ("lip") ink. */
+  ink: '#12103A',
+  /** Card face, raised card face (buttons, tiles), and the lip under both. */
+  surface: '#262B66',
+  surfaceHi: '#363D88',
+  lip: '#171A46',
+  well: 'rgba(12,10,40,0.45)',
+  text: '#FFFFFF',
+  textDim: '#C9D0F5',
+  textMute: '#A3ACE0',
   spark: '#5EF2FF',
   violet: '#8C6BFF',
   gold: '#FFC857',
@@ -34,10 +37,6 @@ export interface TierTheme {
   secondary: string;
   /** Third accent for holographic tiers. */
   tertiary: string;
-  /** Background gradient, top → bottom. */
-  bg: readonly [string, string, string];
-  /** Glow color (with alpha) for soft halos. */
-  glow: string;
   /** Text on primary. */
   onPrimary: string;
   /** Music track key. */
@@ -47,23 +46,23 @@ export interface TierTheme {
 export const tierThemes: Record<TierId, TierTheme> = {
   warmup: {
     id: 'warmup', primary: '#2EE6D0', secondary: '#3FA9FF', tertiary: '#9AF7EA',
-    bg: ['#05191C', '#071822', '#07080F'], glow: 'rgba(46,230,208,0.35)', onPrimary: '#04201C', music: 'calm',
+    onPrimary: '#04201C', music: 'calm',
   },
   rising: {
     id: 'rising', primary: '#FFB020', secondary: '#FF7A3D', tertiary: '#FFE08A',
-    bg: ['#1F1306', '#1A0F08', '#07080F'], glow: 'rgba(255,176,32,0.35)', onPrimary: '#2A1600', music: 'rising',
+    onPrimary: '#2A1600', music: 'rising',
   },
   beast: {
-    id: 'beast', primary: '#FF3B3B', secondary: '#FF8A00', tertiary: '#FFD0A0',
-    bg: ['#260509', '#1A0508', '#07080F'], glow: 'rgba(255,59,59,0.40)', onPrimary: '#2A0004', music: 'beast',
+    id: 'beast', primary: '#FF5A4D', secondary: '#FF9F1C', tertiary: '#FFD0A0',
+    onPrimary: '#3A0508', music: 'beast',
   },
   legendary: {
     id: 'legendary', primary: '#FFD45E', secondary: '#A66BFF', tertiary: '#FF8AD8',
-    bg: ['#1B1030', '#140B22', '#07080F'], glow: 'rgba(255,212,94,0.38)', onPrimary: '#2A1C00', music: 'legendary',
+    onPrimary: '#2A1C00', music: 'legendary',
   },
   beyond: {
     id: 'beyond', primary: '#EAF6FF', secondary: '#7CF7FF', tertiary: '#FF7CF2',
-    bg: ['#0E1030', '#160B2E', '#050509'], glow: 'rgba(160,240,255,0.38)', onPrimary: '#0B0E24', music: 'legendary',
+    onPrimary: '#0B0E24', music: 'legendary',
   },
 };
 
@@ -85,22 +84,16 @@ export const type = {
   title: { fontSize: 22, lineHeight: 28 },
   heading: { fontSize: 18, lineHeight: 24 },
   body: { fontSize: 16, lineHeight: 23 },
-  small: { fontSize: 14, lineHeight: 20 },
-  caption: { fontSize: 12, lineHeight: 16 },
-  micro: { fontSize: 10, lineHeight: 13 },
+  small: { fontSize: 15, lineHeight: 21 },
+  caption: { fontSize: 13, lineHeight: 18 },
+  micro: { fontSize: 12, lineHeight: 16 },
 } as const;
 
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, x3: 32, x4: 40, x5: 56 } as const;
 export const radius = { sm: 10, md: 16, lg: 24, xl: 32, pill: 999 } as const;
 
-/** Elevation: soft colored glow rather than hard drop shadows. */
-export const glow = (color: string, intensity = 1) => ({
-  shadowColor: color,
-  shadowOpacity: 0.55 * intensity,
-  shadowRadius: 18 * intensity,
-  shadowOffset: { width: 0, height: 0 },
-  elevation: Math.round(8 * intensity),
-});
+/** Depth: a solid lip under every raised thing, instead of shadows or glow. Pressing closes it. */
+export const LIP = { lg: 7, md: 6, sm: 4 } as const;
 
 /** Durations in ms. Curves and springs live in src/anim/motion.tsx. */
 export const motion = {

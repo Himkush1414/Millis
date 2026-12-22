@@ -1,32 +1,40 @@
 /**
- * The in-run moments: breather, tier stinger, milestone, fail, and the two endings.
- * One rule for all of them: the player's numbers first, one clear action, nothing that
- * moves without a reason. Only milestones and the endings celebrate (confetti, one gentle
- * overshoot); everything else uses the standard UI entrance.
+ * The in-run moments: breather, tier stinger, milestone, fail, and the two endings. They
+ * stand in the tier's own scenery. One rule for all of them: the player's result first, a
+ * character who reacts to it, then one clear action. Only milestones and the endings
+ * celebrate (confetti, one gentle overshoot).
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { Appear, easeOut, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
-import { CAST, CAST_ORDER, type Expression } from '@/characters/cast';
+import { CAST_ORDER, type Expression } from '@/characters/cast';
 import { Character } from '@/characters/Character';
 import { SpeechBubble } from '@/characters/SpeechBubble';
 import { plural } from '@/engine/plural';
-import { clearLabel, isCheckpoint, type CastId } from '@/engine/progress';
+import { isCheckpoint, type CastId } from '@/engine/progress';
 import { createRng } from '@/engine/rng';
 import { BREATHER_SECONDS, type TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
 import type { GameDef } from '@/games/kit/types';
-import { fonts, palette, radius, tierThemes, withAlpha, type TierTheme } from '@/theme/tokens';
+import { contentWidth } from '@/stage/layout';
+import { useScreen } from '@/stage/zoom';
+import { fonts, palette, tierThemes, type TierTheme } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
-import { Glass } from '@/ui/Glass';
+import { Card } from '@/ui/Card';
+import { GameCard, InputChips } from '@/ui/GameCard';
 import { Icon } from '@/ui/Icon';
-import { LogoMark } from '@/ui/Logo';
 import { AppText } from '@/ui/Text';
 import { Celebrate, Scrim } from './Overlays';
+
+export interface Talk {
+  speaker: CastId;
+  text: string;
+  expression: Expression;
+}
 
 // ───────────────────────────── confetti (celebrations only) ─────────────────────────────
 
@@ -44,7 +52,7 @@ function ConfettiPiece({ x, delay, color, w, h, drift, spin, dur }: { x: number;
 }
 
 export function Confetti({ colors, count = 28, reduceMotion }: { colors: string[]; count?: number; reduceMotion: boolean }) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreen();
   const pieces = useMemo(() => {
     const r = createRng(count * 31);
     return Array.from({ length: count }, (_, i) => ({ x: r.range(0, width), delay: r.range(0, 900), color: colors[i % colors.length] as string, w: r.range(5, 9), drift: r.range(0, 6), spin: r.range(180, 540) * r.sign(), dur: r.range(2200, 3400) }));
@@ -61,39 +69,40 @@ export function Confetti({ colors, count = 28, reduceMotion }: { colors: string[
 
 // ───────────────────────────── shared pieces ─────────────────────────────
 
-/** A big number with its unit and a small caps label: the player's result. */
-function Stat({ label, value, unit, color = palette.text, align = 'center' }: { label: string; value: string; unit?: string; color?: string; align?: 'center' | 'flex-start' }) {
+/** The character stands under their own line. */
+function Says({ talk, size }: { talk: Talk; size: number }) {
   return (
-    <View style={{ alignItems: align, gap: 2 }}>
-      <AppText variant="label" color={palette.textMute}>{label}</AppText>
-      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 40, lineHeight: 46 }} color={color}>
-        {value}
-        {unit ? <AppText variant="mono" color={palette.textDim}> {unit}</AppText> : null}
-      </AppText>
+    <View style={{ alignItems: 'center', gap: 8 }}>
+      <SpeechBubble speaker={talk.speaker} text={talk.text} align="center" />
+      <Character id={talk.speaker} expression={talk.expression} size={size} />
     </View>
   );
 }
 
-/** A character with their line beside them. */
-function Says({ speaker, line, expression, size }: { speaker: CastId; line: string; expression: Expression; size: number }) {
+/** A big sign on the scenery: a small line, then the words that matter. */
+function Sign({ over, title, size = 40 }: { over: string; title: string; size?: number }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-      <Character id={speaker} expression={expression} size={size} />
-      <View style={{ flex: 1 }}>
-        <SpeechBubble speaker={speaker} text={line} />
-      </View>
+    <View style={{ alignItems: 'center', gap: 2 }}>
+      <AppText variant="heading" sign align="center">{over}</AppText>
+      <AppText sign align="center" style={{ fontFamily: fonts.display, fontSize: size, lineHeight: size * 1.22 }}>{title}</AppText>
     </View>
   );
+}
+
+/** Character size that leaves room for the rest on short phones. */
+function useCastSize(big = 0.26) {
+  const { width, height } = useScreen();
+  return Math.min(width * 0.6, height * big, 300);
 }
 
 // ───────────────────────────── breather (levels 1–14) ─────────────────────────────
 
-export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speaker, line, expression, avgMs, bestMs, showComparison, milestone, onReady, reduceMotion }: {
-  cleared: number; next: number; nextDef: GameDef; tier: TierInfo; nextTier: TierInfo; theme: TierTheme; speaker: CastId; line: string; expression: Expression;
-  avgMs: number | null; bestMs: number | null; showComparison: boolean; milestone: boolean; onReady: () => void; reduceMotion: boolean;
+export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, avgMs, showComparison, milestone, onReady, reduceMotion }: {
+  cleared: number; next: number; nextDef: GameDef; tier: TierInfo; nextTier: TierInfo; theme: TierTheme; talk: Talk;
+  avgMs: number | null; showComparison: boolean; milestone: boolean; onReady: () => void; reduceMotion: boolean;
 }) {
   const [left, setLeft] = useState(BREATHER_SECONDS);
-  const { width } = useWindowDimensions();
+  const { width, height } = useScreen();
   useEffect(() => {
     const t = setInterval(() => {
       setLeft((s) => {
@@ -109,52 +118,31 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const cmp = avgMs !== null ? compareRt(avgMs) : null;
+  const cmp = avgMs !== null && showComparison ? compareRt(avgMs) : null;
   const beastNext = nextTier.id !== tier.id && nextTier.id === 'beast';
-  const charSize = Math.min(124, width * 0.29);
+  const cw = Math.min(contentWidth(width), 480);
+  const over = `Level ${cleared} clear`;
 
   return (
-    <Scrim strong>
+    <Scrim>
       {milestone ? <Confetti colors={[theme.primary, theme.secondary, '#FFFFFF']} reduceMotion={reduceMotion} /> : null}
-      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }}>
-        <View style={styles.col}>
-          <Appear style={{ alignItems: 'center', gap: 4 }}>
-            <AppText variant="title" color={theme.primary} align="center">{clearLabel(cleared)}</AppText>
-            {avgMs !== null ? (
-              <>
-                <AppText style={{ fontFamily: fonts.monoBold, fontSize: 48, lineHeight: 56, marginTop: 6 }}>
-                  {Math.round(avgMs)}
-                  <AppText variant="mono" color={palette.textDim}> ms</AppText>
-                </AppText>
-                <AppText variant="small" color={palette.textDim} align="center">
-                  Average reaction{showComparison && cmp ? ` · ${cmp.label.toLowerCase()}` : ''}
-                </AppText>
-              </>
-            ) : null}
+      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
+        <View style={[styles.col, { width: cw, gap: height < 700 ? 10 : 16 }]}>
+          <Appear>
+            <Sign over={over} title={avgMs !== null ? `${Math.round(avgMs)} ms` : 'Nicely done'} />
+            {cmp ? <AppText variant="body" sign align="center">{cmp.label}</AppText> : null}
           </Appear>
-
           <Appear delay={MOTION.stagger * 2}>
-            <Says speaker={speaker} line={line} expression={expression} size={charSize} />
+            <Says talk={talk} size={Math.min(height * 0.19, 190)} />
           </Appear>
-
           <Appear delay={MOTION.stagger * 4}>
-            <Glass tint={nextDef.accent} style={{ gap: 6 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <AppText variant="label" color={palette.textDim}>Next · Level {next}</AppText>
-                {isCheckpoint(next) ? <Icon name="flag" size={13} color={theme.primary} /> : null}
-              </View>
-              <AppText variant="title">{nextDef.title}</AppText>
-              <AppText variant="body" color={palette.textDim}>{nextDef.rule}</AppText>
-              {beastNext ? (
-                <AppText variant="small" color={tierThemes.beast.primary} style={{ fontFamily: fonts.bodyBold, marginTop: 4 }}>
-                  Beast Mode begins. No more breathers after this.
-                </AppText>
-              ) : null}
-            </Glass>
+            <GameCard def={nextDef} width={cw} kicker={`Next, level ${next}`} bannerHeight={84} right={isCheckpoint(next) ? <Icon name="flag" size={24} color={palette.gold} /> : null}>
+              <InputChips def={nextDef} />
+              {beastNext ? <AppText variant="body" color="#FF9C8A" style={{ fontFamily: fonts.bodyBold }}>Beast Mode starts here. No more breaks.</AppText> : null}
+            </GameCard>
           </Appear>
-
           <Appear delay={MOTION.stagger * 5}>
-            <Button label="Ready" sublabel={`Starts in ${left}s`} icon="play" size="lg" onPress={onReady} />
+            <Button label="Ready" sublabel={`Starts in ${left}s`} icon="play" size="lg" variant="gold" onPress={onReady} />
           </Appear>
         </View>
       </ScrollView>
@@ -164,19 +152,15 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
 
 // ───────────────────────────── tier stinger ─────────────────────────────
 
-const STINGER: Record<string, { title: string; sound: 'stinger_rising' | 'stinger_beast' | 'stinger_legendary' | 'stinger_beyond' }> = {
-  rising: { title: 'Rising', sound: 'stinger_rising' },
-  beast: { title: 'Beast Mode', sound: 'stinger_beast' },
-  legendary: { title: 'Legendary', sound: 'stinger_legendary' },
-  beyond: { title: 'Beyond Human', sound: 'stinger_beyond' },
-};
+const STINGER: Record<string, 'stinger_rising' | 'stinger_beast' | 'stinger_beyond'> = { rising: 'stinger_rising', beast: 'stinger_beast', beyond: 'stinger_beyond' };
 
-export function TierStinger({ tier, speaker, line, expression, onDone, reduceFlashing }: { tier: TierInfo; speaker: CastId; line: string; expression: Expression; onDone: () => void; reduceFlashing: boolean }) {
+/** A new tier: its place appears, its keeper is standing there. */
+export function TierStinger({ tier, talk, onDone, reduceFlashing }: { tier: TierInfo; talk: Talk; onDone: () => void; reduceFlashing: boolean }) {
   const theme = tierThemes[tier.id];
-  const s = STINGER[tier.id] ?? { title: tier.name, sound: 'stinger_legendary' as const };
-  const flash = useSharedValue(reduceFlashing ? 0 : 0.35);
+  const size = useCastSize(0.34);
+  const flash = useSharedValue(reduceFlashing ? 0 : 0.4);
   useEffect(() => {
-    Audio.play(s.sound);
+    Audio.play(STINGER[tier.id] ?? 'stinger_legendary');
     haptic('streak');
     Audio.duck(0.4);
     flash.value = withTiming(0, { duration: 450, easing: easeOut });
@@ -189,17 +173,14 @@ export function TierStinger({ tier, speaker, line, expression, onDone, reduceFla
   }, []);
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
-    <Scrim strong>
+    <Scrim>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.primary }, flashStyle]} />
-      <View style={[styles.col, { alignItems: 'center' }]}>
-        <Appear style={{ alignItems: 'center', gap: 8 }}>
-          <AppText variant="label" color={palette.textDim}>Levels {tier.firstLevel}–{tier.lastLevel}</AppText>
-          <AppText style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 48, textAlign: 'center' }} color={theme.primary}>
-            {s.title}
-          </AppText>
+      <View style={[styles.col, styles.inset, { gap: 26 }]}>
+        <Appear>
+          <Sign over={`Levels ${tier.firstLevel} to ${tier.lastLevel}`} title={tier.name} size={44} />
         </Appear>
-        <Appear delay={MOTION.stagger * 6} style={{ alignSelf: 'stretch' }}>
-          <Says speaker={speaker} line={line} expression={expression} size={128} />
+        <Appear delay={MOTION.stagger * 6}>
+          <Says talk={talk} size={size} />
         </Appear>
       </View>
     </Scrim>
@@ -208,9 +189,8 @@ export function TierStinger({ tier, speaker, line, expression, onDone, reduceFla
 
 // ───────────────────────────── milestone (Beast and above) ─────────────────────────────
 
-export function Milestone({ level, theme, speaker, line, expression, major, checkpoint, onDone, reduceMotion }: {
-  level: number; theme: TierTheme; tier: TierInfo; speaker: CastId; line: string; expression: Expression; major: boolean; checkpoint: boolean; onDone: () => void; reduceMotion: boolean;
-}) {
+export function Milestone({ level, theme, talk, major, checkpoint, onDone, reduceMotion }: { level: number; theme: TierTheme; talk: Talk; major: boolean; checkpoint: boolean; onDone: () => void; reduceMotion: boolean }) {
+  const size = useCastSize(0.28);
   useEffect(() => {
     Audio.play(major ? 'milestone_major' : 'milestone_minor');
     haptic('clear');
@@ -219,19 +199,16 @@ export function Milestone({ level, theme, speaker, line, expression, major, chec
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <Scrim strong>
+    <Scrim>
       <Confetti colors={[theme.primary, theme.secondary, '#FFFFFF']} count={major ? 36 : 22} reduceMotion={reduceMotion} />
-      <View style={[styles.col, { alignItems: 'center' }]}>
+      <View style={[styles.col, styles.inset, { gap: 22 }]}>
         <Celebrate>
-          <View style={{ alignItems: 'center' }}>
-            <AppText variant="label" color={theme.primary}>{checkpoint ? 'Checkpoint cleared' : 'Milestone'}</AppText>
-            <AppText style={{ fontFamily: fonts.display, fontSize: major ? 72 : 60, lineHeight: major ? 80 : 68 }}>{level}</AppText>
-          </View>
+          <Sign over={checkpoint ? 'Checkpoint cleared' : 'Milestone'} title={`Level ${level}`} size={major ? 50 : 44} />
         </Celebrate>
-        <Appear delay={MOTION.stagger * 6} style={{ alignSelf: 'stretch' }}>
-          <Says speaker={speaker} line={line} expression={expression} size={128} />
+        <Appear delay={MOTION.stagger * 6}>
+          <Says talk={talk} size={size} />
         </Appear>
-        <Button label="Continue" variant="ghost" size="sm" onPress={onDone} color={theme.primary} />
+        <Button label="Continue" icon="play" variant="secondary" onPress={onDone} />
       </View>
     </Scrim>
   );
@@ -239,43 +216,49 @@ export function Milestone({ level, theme, speaker, line, expression, major, chec
 
 // ───────────────────────────── fail ─────────────────────────────
 
-export function FailPanel({ level, reason, lateByMs, avgMs, keys, canRevive, retryLevel, theme, onRevive, onRetry, onMenu }: {
-  level: number; reason: string; lateByMs?: number; avgMs: number | null; keys: number; canRevive: boolean; retryLevel: number; theme: TierTheme;
+export function FailPanel({ level, def, reason, lateByMs, avgMs, progress, target, keys, canRevive, retryLevel, talk, onRevive, onRetry, onMenu }: {
+  level: number; def: GameDef; reason: string; lateByMs?: number; avgMs: number | null; progress: number; target: number; keys: number; canRevive: boolean; retryLevel: number; talk: Talk | null;
   onRevive: () => void; onRetry: () => void; onMenu: () => void;
 }) {
-  const late = lateByMs !== undefined && lateByMs > 0 ? ` · ${Math.max(1, Math.round(lateByMs))} ms late` : '';
-  const retryLabel = retryLevel === level ? `Retry level ${level}` : `Retry from level ${retryLevel}`;
+  const { width, height } = useScreen();
+  const late = lateByMs !== undefined && lateByMs > 0 ? Math.max(1, Math.round(lateByMs)) : null;
+  const left = Math.max(1, target - progress);
+  const close = left <= 3 && progress > 0;
+  const retryLabel = retryLevel === level ? `Try level ${level} again` : `Restart from level ${retryLevel}`;
+  const cw = Math.min(contentWidth(width), 440);
+  const facts = [avgMs !== null ? `${Math.round(avgMs)} ms average` : null, late ? `${late} ms late` : null].filter(Boolean).join(', ');
   return (
-    <Scrim strong>
-      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }}>
-        <Appear style={[styles.col, { maxWidth: 420 }]}>
-          <View style={styles.statRow}>
-            <Stat label="Level" value={String(level)} color={theme.primary} />
-            {avgMs !== null ? (
-              <>
-                <View style={styles.divider} />
-                <Stat label="Avg reaction" value={String(Math.round(avgMs))} unit="ms" />
-              </>
-            ) : null}
-          </View>
-
-          <AppText variant="heading" align="center" style={{ fontFamily: fonts.bodySemi }}>
-            {reason}
-            <AppText variant="heading" color={palette.textMute} style={{ fontFamily: fonts.bodySemi }}>{late}</AppText>
-          </AppText>
-
-          <View style={{ gap: 12, marginTop: 8 }}>
-            {canRevive ? (
-              <>
-                <Button label="Revive" sublabel={`Keep your progress · 1 of ${plural(keys, 'key')}`} icon="key" variant="gold" size="lg" onPress={onRevive} sound={null} />
-                <Button label={retryLabel} icon="refresh" variant="secondary" onPress={onRetry} />
-              </>
-            ) : (
-              <Button label={retryLabel} icon="refresh" size="lg" onPress={onRetry} />
-            )}
-            <Button label="Menu" icon="home" variant={canRevive ? 'ghost' : 'secondary'} color={canRevive ? palette.textDim : undefined} onPress={onMenu} sound="ui_back" />
-          </View>
-        </Appear>
+    <Scrim>
+      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
+        <View style={[styles.col, { width: cw, gap: height < 700 ? 10 : 18 }]}>
+          {talk ? (
+            <Appear>
+              <Says talk={talk} size={Math.min(height * 0.24, 230)} />
+            </Appear>
+          ) : null}
+          <Appear delay={MOTION.stagger}>
+            <Card style={{ gap: 12, padding: 18 }}>
+              <AppText variant="title" align="center">{reason}</AppText>
+              <View style={{ gap: 7 }}>
+                <View style={styles.track} accessible accessibilityLabel={`${progress} of ${target} done`}>
+                  <View style={[styles.fill, { width: `${Math.max(3, (progress / Math.max(1, target)) * 100)}%` }]} />
+                </View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                  <AppText variant="small" style={{ fontFamily: fonts.bodyBold }} numberOfLines={1}>Level {level}, {def.title}</AppText>
+                  <AppText variant="small" style={{ fontFamily: fonts.bodyBold }} color={close ? palette.gold : palette.text}>{close ? `Only ${left} to go!` : `${progress} of ${target}`}</AppText>
+                </View>
+              </View>
+              {facts ? <AppText variant="small" align="center" color={palette.textDim}>{facts}</AppText> : null}
+            </Card>
+          </Appear>
+          <Appear delay={MOTION.stagger * 3} style={{ gap: 10 }}>
+            {canRevive ? <Button label="Revive" sublabel={`Carry on from here. Uses 1 of ${plural(keys, 'key')}`} icon="key" variant="gold" size="lg" onPress={onRevive} sound={null} /> : null}
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button label="Menu" icon="home" variant="secondary" onPress={onMenu} sound="ui_back" size={canRevive ? 'md' : 'lg'} />
+              <Button label={retryLabel} icon={canRevive ? undefined : 'refresh'} variant={canRevive ? 'secondary' : 'gold'} size={canRevive ? 'md' : 'lg'} onPress={onRetry} style={{ flex: 1 }} />
+            </View>
+          </Appear>
+        </View>
       </ScrollView>
     </Scrim>
   );
@@ -283,43 +266,52 @@ export function FailPanel({ level, reason, lateByMs, avgMs, keys, canRevive, ret
 
 // ───────────────────────────── level 30: Beyond Human ─────────────────────────────
 
-export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone: () => void; reduceMotion: boolean; bestMs: number | null }) {
+/** Reveals its parts one after another, in time with the music. */
+function useSteps(times: number[], sound: 'beyond_human' | 'ultimate', duck: number) {
   const [step, setStep] = useState(0);
   useEffect(() => {
-    Audio.duck(0.15);
-    Audio.play('beyond_human');
+    Audio.duck(duck);
+    Audio.play(sound);
     haptic('clear');
-    const ts = [setTimeout(() => setStep(1), 1100), setTimeout(() => setStep(2), 2600), setTimeout(() => setStep(3), 4000)];
+    const ts = times.map((ms, i) => setTimeout(() => setStep(i + 1), ms));
     return () => {
       ts.forEach(clearTimeout);
       Audio.duck(1);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  return step;
+}
+
+export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone: () => void; reduceMotion: boolean; bestMs: number | null }) {
+  const step = useSteps([1100, 2600, 4000], 'beyond_human', 0.15);
   const t = tierThemes.legendary;
+  const size = useCastSize(0.26);
   return (
-    <Scrim strong>
+    <Scrim>
       <Confetti colors={[t.primary, t.secondary, '#FFFFFF']} count={40} reduceMotion={reduceMotion} />
-      <View style={[styles.col, { alignItems: 'center' }]}>
+      <View style={[styles.col, styles.inset, { gap: 20 }]}>
         <Celebrate>
-          <LogoMark size={96} />
+          <Sign over="Level 30 cleared" title="Beyond Human" size={36} />
         </Celebrate>
-        {step >= 1 ? (
-          <Appear style={{ alignItems: 'center', gap: 6 }}>
-            <AppText variant="label" color={t.primary}>Level 30 cleared</AppText>
-            <AppText style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 48, textAlign: 'center' }}>Beyond Human</AppText>
-          </Appear>
-        ) : null}
+        <View style={{ height: size, alignItems: 'center' }}>
+          {step >= 1 ? (
+            <Celebrate>
+              <Character id="zenith" expression="wow" size={size} />
+            </Celebrate>
+          ) : null}
+        </View>
         {step >= 2 ? (
           <Appear>
-            <TitleCard label="Title unlocked" title="Millis Legend" color={t.primary} />
+            <TitleCard label="You earned a title" title="Millis Legend" />
           </Appear>
         ) : null}
         {step >= 3 ? (
-          <Appear style={{ alignItems: 'center', gap: 16, alignSelf: 'stretch' }}>
-            <AppText variant="body" color={palette.textDim} align="center">
-              Most people never get here.{bestMs !== null ? ` Your fastest reaction: ${Math.round(bestMs)} ms.` : ''}
+          <Appear style={{ gap: 14 }}>
+            <AppText variant="body" sign align="center">
+              Most people never get here.{bestMs !== null ? ` Your fastest reaction is ${Math.round(bestMs)} ms.` : ''}
             </AppText>
-            <Button label="Go beyond" icon="bolt" variant="gold" size="lg" onPress={onDone} style={{ alignSelf: 'stretch' }} />
+            <Button label="Go beyond" icon="bolt" variant="gold" size="lg" onPress={onDone} />
           </Appear>
         ) : null}
       </View>
@@ -330,48 +322,39 @@ export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone:
 // ───────────────────────────── level 50: the ending ─────────────────────────────
 
 export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () => void; reduceMotion: boolean; stats: { bestMs: number | null; reactions: number; runs: number } }) {
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    Audio.duck(0.1);
-    Audio.play('ultimate');
-    haptic('clear');
-    const ts = [1400, 3000, 4600].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
-    return () => {
-      ts.forEach(clearTimeout);
-      Audio.duck(1);
-    };
-  }, []);
+  const step = useSteps([1400, 3000, 4600], 'ultimate', 0.1);
+  const { width } = useScreen();
+  const each = Math.min((Math.min(width, 520) - 32) / 4, 124);
   const t = tierThemes.beyond;
   return (
-    <Scrim strong>
+    <Scrim>
       <Confetti colors={[t.primary, t.secondary, palette.gold]} count={48} reduceMotion={reduceMotion} />
-      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }}>
-        <View style={[styles.col, { alignItems: 'center' }]}>
-          <Appear style={{ alignItems: 'center', gap: 6 }}>
-            <AppText variant="label" color={t.secondary}>All 50 levels cleared</AppText>
-            <AppText style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 44, textAlign: 'center' }}>You reached the limit</AppText>
-          </Appear>
-          {step >= 1 ? (
-            <View style={{ flexDirection: 'row', gap: 4 }}>
-              {CAST_ORDER.map((id, i) => (
-                <Celebrate key={id} delay={i * 120}>
-                  <Character id={id} expression="cheer" size={72} still />
-                </Celebrate>
-              ))}
-            </View>
-          ) : null}
+      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
+        <View style={[styles.col, { gap: 22 }]}>
+          <Celebrate>
+            <Sign over="All 50 levels cleared" title="You reached the limit" size={34} />
+          </Celebrate>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', height: each }}>
+            {step >= 1
+              ? CAST_ORDER.map((id, i) => (
+                  <Celebrate key={id} delay={i * 120}>
+                    <Character id={id} expression={i % 2 ? 'hype' : 'cheer'} size={each} />
+                  </Celebrate>
+                ))
+              : null}
+          </View>
           {step >= 2 ? (
-            <Appear style={{ alignSelf: 'stretch' }}>
-              <SpeechBubble speaker="zenith" text="Fifty trials. One human. You." />
+            <Appear>
+              <SpeechBubble speaker="zenith" text="Fifty trials. One human. You." align="center" />
             </Appear>
           ) : null}
           {step >= 3 ? (
-            <Appear style={{ alignItems: 'center', gap: 16, alignSelf: 'stretch' }}>
-              <TitleCard label="Ultimate title" title="One Human Limit" color={palette.gold} />
-              <AppText variant="body" color={palette.textDim} align="center">
-                {plural(stats.reactions, 'reaction')} · {plural(stats.runs, 'run')}{stats.bestMs !== null ? ` · best ${Math.round(stats.bestMs)} ms` : ''}
+            <Appear style={{ gap: 16 }}>
+              <TitleCard label="The last title" title="One Human Limit" />
+              <AppText variant="body" sign align="center">
+                {plural(stats.reactions, 'reaction')} in {plural(stats.runs, 'run')}{stats.bestMs !== null ? `, best ${Math.round(stats.bestMs)} ms` : ''}
               </AppText>
-              <Button label="Take a bow" icon="star" variant="gold" size="lg" onPress={onDone} style={{ alignSelf: 'stretch' }} />
+              <Button label="Take a bow" icon="star" variant="gold" size="lg" onPress={onDone} />
             </Appear>
           ) : null}
         </View>
@@ -380,24 +363,23 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
   );
 }
 
-function TitleCard({ label, title, color }: { label: string; title: string; color: string }) {
+function TitleCard({ label, title }: { label: string; title: string }) {
   return (
-    <View style={[styles.titleCard, { borderColor: withAlpha(color, 0.5) }]}>
-      <Icon name="trophy" size={22} color={color} />
+    <Card tint={palette.gold} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 20 }}>
+      <Icon name="trophy" size={32} color={palette.gold} />
       <View>
-        <AppText variant="label" color={palette.textDim}>{label}</AppText>
-        <AppText variant="title" color={color}>{title}</AppText>
+        <AppText variant="small" color={palette.textDim}>{label}</AppText>
+        <AppText variant="title" color={palette.gold}>{title}</AppText>
       </View>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  col: { width: '100%', maxWidth: 480, gap: 20, paddingHorizontal: 4 },
-  statRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 28 },
-  divider: { width: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.1)' },
-  titleCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12, borderRadius: radius.md, borderWidth: 1, backgroundColor: 'rgba(17,19,32,0.9)' },
+  scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
+  col: { width: '100%', maxWidth: 480 },
+  /** For moments that do not scroll, so nothing touches the screen's edges. */
+  inset: { paddingHorizontal: 16, maxWidth: 512 },
+  track: { height: 14, borderRadius: 7, backgroundColor: palette.lip, overflow: 'hidden' },
+  fill: { height: 14, borderRadius: 7, backgroundColor: '#FFE066' },
 });
-
-export const CAST_NAME = (id: CastId) => CAST[id].name;

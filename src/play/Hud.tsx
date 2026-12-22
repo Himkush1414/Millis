@@ -1,76 +1,92 @@
 /**
- * In-game HUD, all at the top so the bottom of the screen is free for play:
- * pause · level and game title with its rule · reactions so far, then a progress line.
+ * In-game HUD: one dark plate at the top, so it reads the same on every world and the
+ * bottom of the screen stays free for play. Pause · level, title and rule · count, then a
+ * thick progress bar with the streak at its end.
  */
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
 import { easeOut } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
-import type { TierInfo } from '@/engine/tiers';
 import type { GameDef } from '@/games/kit/types';
-import { fonts, palette, withAlpha, type TierTheme } from '@/theme/tokens';
+import { useScreen, Zoom } from '@/stage/zoom';
+import { fonts, palette, type TierTheme } from '@/theme/tokens';
 import { IconButton } from '@/ui/Button';
+import { Icon } from '@/ui/Icon';
 import { AppText } from '@/ui/Text';
 
-export function Hud({ level, theme, def, progress, target, streak = 0, onPause, height, top }: {
-  level: number; tier: TierInfo; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number; top: number;
+export const PROGRESS = '#FFE066';
+
+export function Hud({ level, theme, def, progress, target, streak = 0, onPause, height }: {
+  level: number; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number;
 }) {
   const k = Math.min(1, progress / Math.max(1, target));
-  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: 200, easing: easeOut }) }] }));
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: 180, easing: easeOut }) }] }));
   return (
-    <View style={[styles.hud, { height, paddingTop: top }]}>
-      <View style={styles.row}>
-        <IconButton icon="pause" label="Pause" onPress={onPause} size={44} />
-        <View style={{ flex: 1, marginHorizontal: 12 }}>
-          <AppText numberOfLines={1} style={{ fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20 }}>
-            <AppText style={{ fontFamily: fonts.monoBold, fontSize: 14 }} color={theme.primary}>{level} </AppText>
-            {def.title}
-          </AppText>
-          <AppText variant="caption" color={palette.textDim} numberOfLines={1} style={{ fontFamily: fonts.body }}>
-            {def.rule}
-          </AppText>
+    <Zoom height={height}>
+      <Plate>
+        <View style={styles.row}>
+          <IconButton icon="pause" label="Pause" onPress={onPause} size={44} />
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+              <View style={[styles.level, { backgroundColor: theme.primary }]}>
+                <AppText style={styles.levelText} color={theme.onPrimary}>{level}</AppText>
+              </View>
+              <AppText numberOfLines={1} style={styles.title}>{def.title}</AppText>
+            </View>
+            <AppText numberOfLines={2} style={styles.rule}>{def.rule}</AppText>
+          </View>
+          <View accessible accessibilityLabel={`Progress ${progress} of ${target}`}>
+            <AppText style={styles.count}>
+              {progress}
+              <AppText style={styles.of} color={palette.textDim}>/{target}</AppText>
+            </AppText>
+          </View>
         </View>
-        <StreakChip n={streak} color={theme.primary} />
-        <View accessible accessibilityLabel={`Progress ${progress} of ${target}`}>
-          <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18 }}>
-            {progress}
-            <AppText variant="mono" color={palette.textMute}>/{target}</AppText>
-          </AppText>
+        <View style={styles.barRow}>
+          <View style={styles.track}>
+            <Animated.View style={[styles.fill, fill]} />
+          </View>
+          <Streak n={streak} />
         </View>
-      </View>
-      <View style={styles.track}>
-        <Animated.View style={[styles.fill, { backgroundColor: theme.primary }, fill]} />
-      </View>
+      </Plate>
+    </Zoom>
+  );
+}
+
+function Plate({ children }: { children: ReactNode }) {
+  const { insets } = useScreen();
+  return (
+    <View style={{ paddingTop: insets.top + 4, paddingLeft: insets.left + 8, paddingRight: insets.right + 8 }}>
+      <View style={styles.plate}>{children}</View>
     </View>
   );
 }
 
-/**
- * The run streak. It appears at 3, fills toward each next 5, and warms from the tier colour
- * to white-hot as it grows. It counts across levels and resets on a mistake.
- */
-function StreakChip({ n, color }: { n: number; color: string }) {
-  const k = n > 0 && n % 5 === 0 ? 1 : (n % 5) / 5;
+/** The run streak. Appears at 3 and heats up. It counts across levels and resets on a mistake. */
+function Streak({ n }: { n: number }) {
   const show = n >= 3;
-  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: 160, easing: easeOut }) }] }));
-  const vis = useAnimatedStyle(() => ({ opacity: withTiming(show ? 1 : 0, { duration: 180, easing: easeOut }) }));
-  const hot = n >= 20 ? palette.white : n >= 10 ? '#FFE37A' : color;
+  const vis = useAnimatedStyle(() => ({ opacity: withTiming(show ? 1 : 0, { duration: 160, easing: easeOut }) }));
+  const hot = n >= 20 ? '#FFFFFF' : n >= 10 ? '#FFB84D' : '#FF8A5C';
   return (
-    <Animated.View style={[styles.streak, { borderColor: withAlpha(hot, 0.45) }, vis]} accessible={show} accessibilityLabel={`Streak ${n}`}>
-      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 14, lineHeight: 16 }} color={hot}>×{n}</AppText>
-      <View style={styles.streakTrack}>
-        <Animated.View style={[styles.streakFill, { backgroundColor: hot }, fill]} />
-      </View>
+    <Animated.View style={[styles.streak, vis]} accessible={show} accessibilityLabel={`Streak ${n}`}>
+      <Icon name="bolt" size={13} color={hot} />
+      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 14, lineHeight: 16 }} color={hot}>{n}</AppText>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  streak: { marginRight: 12, paddingHorizontal: 8, paddingTop: 4, paddingBottom: 5, borderRadius: 8, borderWidth: 1, alignItems: 'center', gap: 3, minWidth: 44 },
-  streakTrack: { width: 30, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
-  streakFill: { width: 30, height: 3, transformOrigin: 'left' },
-  hud: { paddingHorizontal: 16, justifyContent: 'center', gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  track: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
-  fill: { height: 3, width: '100%', transformOrigin: 'left' },
+  plate: { borderRadius: 20, backgroundColor: 'rgba(16,12,40,0.66)', paddingHorizontal: 8, paddingTop: 7, paddingBottom: 8, gap: 5 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 50 },
+  level: { minWidth: 24, height: 20, borderRadius: 7, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
+  levelText: { fontFamily: fonts.monoBold, fontSize: 13, lineHeight: 16 },
+  title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, flexShrink: 1 },
+  rule: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, marginTop: 1 },
+  count: { fontFamily: fonts.monoBold, fontSize: 22, lineHeight: 26 },
+  of: { fontFamily: fonts.monoBold, fontSize: 14 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
+  fill: { height: 10, width: '100%', borderRadius: 5, backgroundColor: PROGRESS, transformOrigin: 'left' },
+  streak: { width: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 },
 });
