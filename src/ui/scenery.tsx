@@ -64,8 +64,9 @@ export const SCENERY: Record<TierId, Scenery> = {
         <Cloud x={480} y={180} s={2.3} fill="#5D1433" />
         <Cloud x={-700} y={240} s={2.4} fill="#5D1433" />
         <Cloud x={1180} y={260} s={2.4} fill="#6E1838" />
-        <Path d="M250 270L150 520H230L170 740L370 440H280L350 270Z" fill="#FFD25E" />
-        <Path d="M760 260L700 420H748L712 560L836 370H780L824 260Z" fill="#FF9F4A" />
+        {/* bolts keep to the sides, clear of titles */}
+        <Path d="M90 480L10 680H74L26 850L186 612H114L170 480Z" fill="#FFD25E" />
+        <Path d="M806 520L752 664H796L764 790L874 618H824L862 520Z" fill="#FF9F4A" />
         <Peaks y={900} h={260} step={340} fill="#A02235" shift={2} />
         <Peaks y={1010} h={190} step={260} fill="#7A172F" shift={5} />
         <Path d={`M${L} 1080H${R}V${B}H${L}Z`} fill="#521028" />
@@ -81,7 +82,8 @@ export const SCENERY: Record<TierId, Scenery> = {
     Art: () => (
       <G>
         <Specks n={110} y0={T} y1={640} fill="#F3E6FF" r={2.5} vary={4} seed={2} />
-        <Sun x={760} y={90} r={92} fill="#FFE08A" halo="#FFE9B0" />
+        {/* the moon rises between two peaks, clear of titles and buttons */}
+        <Sun x={742} y={700} r={84} fill="#FFE08A" halo="#FFE9B0" />
         <Path d={`M${L} 560C-600 420 0 700 500 540S1700 420 ${R} 560V470C1700 330 1000 560 500 440S-600 330 ${L} 470Z`} fill="#8D6BFF" opacity={0.35} />
         <Path d="M-500 1050L-60 560L200 860L450 470L760 880L1000 600L1500 1050Z" fill="#7A3FB0" />
         <Path d="M450 470L352 624L418 596L456 660L504 590L566 624Z" fill="#C9A0E0" />
