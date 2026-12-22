@@ -19,7 +19,7 @@ run bots $JEST bots.test & g=$!
 wait_all $a $b $c $g
 if [[ "${1:-}" == "--full" ]]; then
   # Second group, so the machine never holds all five in memory at once.
-  run export node node_modules/expo/bin/cli export -p web --output-dir "${EXPORT_DIR:-dist}" & d=$!
+  run export node node_modules/expo/bin/cli export -p web --max-workers 4 --output-dir "${EXPORT_DIR:-dist}" & d=$!
   run doctor npx --yes expo-doctor & e=$!
   wait_all $d $e
 fi
