@@ -5,8 +5,8 @@ import { CAST_ORDER } from '../cast';
 describe('dialogue director', () => {
   it('only picks unlocked speakers', () => {
     for (let level = 1; level <= 50; level++) {
-      const p = pickLine('cheer', { level, unlocked: ['milli', 'tock'], seed: level });
-      expect(['milli', 'tock']).toContain(p.speaker);
+      const p = pickLine('cheer', { level, unlocked: ['milli', 'ohm'], seed: level });
+      expect(['milli', 'ohm']).toContain(p.speaker);
     }
   });
 
@@ -16,9 +16,16 @@ describe('dialogue director', () => {
     expect(a).toEqual(b);
   });
 
-  it('uses beast characters in Beast Mode', () => {
-    const p = pickLine('cameo', { level: 16, unlocked: CAST_ORDER, seed: 1 });
-    expect(['kaboom', 'volta', 'milli']).toContain(p.speaker);
+  it('uses the right character for each tier', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      expect(['ohm', 'milli']).toContain(pickLine('cheer', { level: 3, unlocked: CAST_ORDER, seed }).speaker);
+      expect(['surge', 'milli']).toContain(pickLine('cheer', { level: 16, unlocked: CAST_ORDER, seed }).speaker);
+      expect(['zenith', 'milli']).toContain(pickLine('cheer', { level: 24, unlocked: CAST_ORDER, seed }).speaker);
+    }
+  });
+
+  it('keeps every line short', () => {
+    for (const id of CAST_ORDER) for (const lines of Object.values(DIALOGUE[id])) for (const l of lines ?? []) expect(l.text.length).toBeLessThanOrEqual(60);
   });
 
   it('fills templates and leaves no braces', () => {

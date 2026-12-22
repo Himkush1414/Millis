@@ -25,9 +25,9 @@ import { hasBreatherAfter, isTierEntry, milestoneAfter, tierFor } from '@/engine
 import { average } from '@/engine/timing';
 import { GameHost } from '@/games/kit/GameHost';
 import { gameForLevel } from '@/games/registry';
-import { Hud, RuleChip } from '@/play/Hud';
+import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic } from '@/play/Moments';
-import { Cameo, ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, type ToastItem } from '@/play/Overlays';
+import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, type ToastItem } from '@/play/Overlays';
 import { playLayout } from '@/stage/layout';
 import { nextAttempt, onFail, onLevelClear, onLevelStart, onReaction, onRunEnd, onRunStart, spendKeyForRevive } from '@/store/actions';
 import { getSave, useSave } from '@/store/store';
@@ -72,7 +72,6 @@ export default function Play() {
   const [resuming, setResuming] = useState(false);
   const [seed, setSeed] = useState(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [cameo, setCameo] = useState<Talk | null>(null);
   const [talk, setTalk] = useState<Talk | null>(null);
   const [justRevived, setJustRevived] = useState(false);
   const stingerNext = useRef<() => void>(() => undefined);
@@ -125,21 +124,18 @@ export default function Play() {
       later(1300, () => {
         Audio.play('unlock_character');
         const names = ev.newCast.map((id) => CAST[id].name).join(', ');
-        toast({ icon: 'sparkle', text: ev.newCast.length > 1 ? `New friends · ${names}` : `New friend · ${names}`, color: CAST[first].colors.glow });
+        toast({ icon: 'cast', text: `New in the cast · ${names}`, color: CAST[first].colors.glow });
       });
     }
     setStep(mode);
     if (mode === 'flash') {
       Audio.play('beast_flash');
-      const c = say('cameo', lvl);
-      setCameo(c);
-      later(3400, () => setCameo(null));
       later(1600, () => {
         dispatch({ type: 'begin' });
         setStep('play');
       });
     }
-  }, [dispatch, later, say, toast]);
+  }, [dispatch, later, toast]);
 
   // First level of the run.
   useEffect(() => {
@@ -156,7 +152,7 @@ export default function Play() {
     const mode = tierFor(next).breather ? 'countdown' : 'flash';
     if (isTierEntry(next)) {
       const situation: Situation = tierFor(next).id === 'beast' ? 'beast' : tierFor(next).id === 'legendary' ? 'legendary' : tierFor(next).id === 'beyond' ? 'beyond' : 'cheer';
-      const prefer: CastId = situation === 'beast' ? 'kaboom' : situation === 'legendary' ? 'nyx' : situation === 'beyond' ? 'prism' : 'volta';
+      const prefer: CastId = situation === 'beast' ? 'surge' : situation === 'legendary' || situation === 'beyond' ? 'zenith' : 'milli';
       const unlockedNow = [...getSave().progress.unlockedCast, prefer];
       const p = pickLine(situation, { level: next, unlocked: unlockedNow, prefer, seed: next });
       setTalk({ speaker: p.speaker, text: p.text, expression: p.line.expression });
@@ -212,14 +208,12 @@ export default function Play() {
 
   const handleFail = useCallback((reason: string, lateByMs?: number) => {
     dispatch({ type: 'fail', fail: { reason, lateByMs } });
-    const { newCast } = onFail(reason);
+    onFail(reason);
     later(850, () => {
       Audio.play('level_fail');
-      const first = newCast.includes('glitch');
-      setTalk(first ? say('firstFail', runRef.current.level, undefined, 'glitch') : say('fail', runRef.current.level));
       setStep('fail');
     });
-  }, [dispatch, later, say]);
+  }, [dispatch, later]);
 
   // ── pause handling ──
   const pause = useCallback(() => {
@@ -264,11 +258,8 @@ export default function Play() {
     setResuming(false);
     onRunStart();
     runStart.current = Date.now();
-    const t = say('retry', lvl);
-    setCameo(t);
-    later(3000, () => setCameo(null));
     enterLevel(lvl, 'intro');
-  }, [endRun, enterLevel, later, say]);
+  }, [endRun, enterLevel]);
 
   const revive = useCallback(() => {
     if (!canRevive(runRef.current, getSave().progress.keys)) return;
@@ -277,11 +268,8 @@ export default function Play() {
     haptic('heavy');
     dispatch({ type: 'revive' });
     setJustRevived(true);
-    const t = say('revive', runRef.current.level);
-    setCameo(t);
-    later(3200, () => setCameo(null));
     setStep('reviveCount');
-  }, [dispatch, later, say]);
+  }, [dispatch]);
 
   const running = step === 'play' && !paused && !resuming;
   const avgMs = useMemo(() => average(run.levelRts), [run.levelRts]);
@@ -320,7 +308,6 @@ export default function Play() {
           <View style={[styles.hudWrap, { left: insets.left, right: insets.right }]}>
             <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} onPause={pause} height={layout.hudTop} top={insets.top} />
           </View>
-          <RuleChip text={def.rule} theme={theme} bottom={insets.bottom + 6} />
         </Animated.View>
 
         {step === 'intro' ? (
@@ -382,25 +369,18 @@ export default function Play() {
             onDone={quit}
           />
         ) : null}
-        {step === 'fail' && talk ? (
+        {step === 'fail' ? (
           <FailPanel
             level={level}
-            reason={run.fail?.reason ?? 'Mistake'}
+            reason={run.fail?.reason ?? 'Missed'}
             lateByMs={run.fail?.lateByMs}
-            progress={run.progress}
-            target={run.target}
-            speaker={talk.speaker}
-            line={talk.text}
-            expression={talk.expression}
+            avgMs={avgMs}
             keys={keys}
             canRevive={canRevive(run, keys)}
-            revived={run.revived}
             retryLevel={retryLevelFor(level)}
             theme={theme}
-            tier={tier}
             onRevive={revive}
             onRetry={retry}
-            onShop={() => router.push('/shop')}
             onMenu={quit}
           />
         ) : null}
@@ -416,7 +396,6 @@ export default function Play() {
           />
         ) : null}
 
-        {cameo ? <Cameo speaker={cameo.speaker} text={cameo.text} expression={cameo.expression} tier={tier.id} bottom={layout.hudBottom + 8} /> : null}
         <Toasts items={toasts} top={layout.hudTop + 6} />
       </View>
     </TierThemeContext.Provider>

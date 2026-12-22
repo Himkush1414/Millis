@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Appear } from '@/anim/motion';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { tierFor } from '@/engine/tiers';
 import { contentWidth } from '@/stage/layout';
@@ -25,14 +25,14 @@ export function Screen({ title, subtitle, children, right, scroll = true, wide }
       <View style={{ flex: 1, backgroundColor: palette.ink }}>
         <Background theme={theme} intensity={0.5} />
         <SafeAreaView style={{ flex: 1 }}>
-          <Animated.View entering={FadeInDown.duration(350)} style={[styles.header, { width: cw }]}>
+          <Appear exit={false} style={[styles.header, { width: cw }]}>
             <IconButton icon="back" label="Back" onPress={back} sound="ui_back" />
             <View style={{ flex: 1 }}>
               <AppText variant="title">{title}</AppText>
               {subtitle ? <AppText variant="caption" color={palette.textDim}>{subtitle}</AppText> : null}
             </View>
             {right}
-          </Animated.View>
+          </Appear>
           {scroll ? <ScrollView contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false}>{body}</ScrollView> : body}
         </SafeAreaView>
       </View>

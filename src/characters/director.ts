@@ -9,11 +9,11 @@ import { DIALOGUE, fillLine, type Line, type Situation } from './dialogue';
 
 /** Who is "on stage" for each tier and situation, in order of preference. */
 const SPEAKERS: Record<TierId, CastId[]> = {
-  warmup: ['tock', 'milli', 'bloop'],
-  rising: ['milli', 'volta', 'tock', 'bloop'],
-  beast: ['kaboom', 'volta', 'milli'],
-  legendary: ['nyx', 'aurum', 'milli'],
-  beyond: ['prism', 'aurum', 'nyx', 'milli'],
+  warmup: ['ohm', 'milli'],
+  rising: ['milli', 'ohm'],
+  beast: ['surge', 'milli'],
+  legendary: ['zenith', 'milli'],
+  beyond: ['zenith', 'milli'],
 };
 
 export interface Pick {
@@ -42,9 +42,8 @@ export function pickLine(situation: Situation, ctx: PickContext): Pick {
 
   let pool: CastId[] = [];
   if (ctx.prefer && has(ctx.prefer)) pool = [ctx.prefer];
-  else if (situation === 'fail' && has('glitch') && rng.chance(0.45)) pool = ['glitch'];
   else pool = SPEAKERS[tier].filter(has);
-  if (pool.length === 0) pool = (['milli', 'tock'] as CastId[]).filter(has);
+  if (pool.length === 0) pool = (['milli', 'ohm'] as CastId[]).filter(has);
   if (pool.length === 0) pool = ['milli'];
 
   const speaker = rng.pick(pool);

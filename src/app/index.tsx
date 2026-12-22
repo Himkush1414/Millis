@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { getSave } from '@/store/store';
@@ -19,7 +19,7 @@ const NEEDS_GESTURE = Platform.OS === 'web';
 function Letter({ index, height, delay }: { index: number; height: number; delay: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withDelay(delay, withTiming(1, { duration: 380, easing: Easing.out(Easing.back(1.6)) }));
+    p.value = withDelay(delay, withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) }));
   }, [p, delay]);
   const style = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 1.4), transform: [{ translateY: (1 - p.value) * 14 }] }));
   return (
@@ -54,13 +54,13 @@ export default function Splash() {
   useEffect(() => {
     if (!NEEDS_GESTURE) Audio.play('splash_logo');
     ring.value = withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
-    spark.value = withDelay(560, withSequence(withTiming(1.35, { duration: 180, easing: Easing.out(Easing.quad) }), withTiming(1, { duration: 240 })));
+    spark.value = withDelay(560, withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) }));
     wipe.value = withDelay(640, withTiming(1, { duration: 560, easing: Easing.inOut(Easing.cubic) }));
     tag.value = withDelay(1750, withTiming(1, { duration: 600 }));
     const t = setTimeout(() => {
       if (NEEDS_GESTURE) {
         setAwaitingTap(true);
-        hint.value = withRepeat(withTiming(1, { duration: 900 }), -1, true);
+        hint.value = withTiming(1, { duration: 300 });
       } else leave();
     }, 2900);
     return () => clearTimeout(t);

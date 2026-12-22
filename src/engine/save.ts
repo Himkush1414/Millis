@@ -131,6 +131,9 @@ export function sanitizeSave(raw: unknown, nowMs = Date.now()): SaveData {
     titles: Array.isArray(p.titles) ? [...new Set(p.titles.filter((t): t is TitleId => TITLE_IDS.includes(t as TitleId)))] : [],
   };
   for (const id of base.progress.unlockedCast) if (!progress.unlockedCast.includes(id)) progress.unlockedCast.push(id);
+  // Everyone the player has already reached. Also migrates saves from the old ten-character
+  // cast: unknown ids are dropped above, and their replacements are granted here.
+  for (const id of CAST_IDS) if (CAST_UNLOCK_LEVEL[id] <= highestReached && !progress.unlockedCast.includes(id)) progress.unlockedCast.push(id);
 
   const s = isObj(raw.settings) ? raw.settings : {};
   const d = base.settings;

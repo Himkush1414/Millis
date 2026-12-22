@@ -4,14 +4,13 @@
  */
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
+import { Appear, MOTION } from '@/anim/motion';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
-import { Character } from '@/characters/Character';
 import { purchaseService, type KeyProduct } from '@/engine/purchase';
 import { grantPurchasedKeys } from '@/store/actions';
 import { useSave } from '@/store/store';
-import { palette, radius, withAlpha } from '@/theme/tokens';
+import { fonts, palette, radius, withAlpha } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Glass } from '@/ui/Glass';
 import { Icon } from '@/ui/Icon';
@@ -44,58 +43,53 @@ export default function Shop() {
   };
 
   return (
-    <Screen title="Shop" subtitle="Keys let you revive once per run">
-      {purchaseService.isMock ? (
-        <View style={styles.demo}>
-          <Icon name="info" size={18} color={palette.warn} />
-          <AppText variant="small" color={palette.warn} style={{ flex: 1 }}>
-            Demo store. Purchases are simulated and free — no payment is taken. Real billing is not connected yet.
-          </AppText>
-        </View>
-      ) : null}
-      <Glass strong tint={palette.gold} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Character id={thanks ? 'aurum' : 'milli'} expression={thanks ? 'hype' : 'idle'} size={84} tier="legendary" />
-        <View style={{ flex: 1 }}>
-          <AppText variant="label" color={palette.textDim}>Your keys</AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon name="key" size={26} color={palette.gold} />
+    <Screen title="Shop" subtitle="A key revives you once per run">
+      <Glass strong style={styles.balance}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText variant="label" color={palette.textMute}>Your keys</AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon name="key" size={24} color={palette.gold} />
             <AppText variant="monoBig" color={palette.gold}>{keys}</AppText>
           </View>
-          <AppText variant="caption" color={palette.textDim}>
-            {thanks ? `+${plural(thanks, 'key')}! Thank you!` : 'Earn one free key the first time you reach each fifth level.'}
-          </AppText>
         </View>
+        <AppText variant="caption" color={palette.textDim} style={{ flex: 1.3 }}>
+          {thanks ? `+${plural(thanks, 'key')} added.` : 'You also earn a free key the first time you reach levels 5, 10, 15 and so on.'}
+        </AppText>
       </Glass>
+
       {products.map((p, i) => (
-        <Animated.View key={p.id} entering={FadeInUp.delay(i * 80)}>
-          <Glass style={styles.product} tint={p.badge ? palette.gold : undefined}>
+        <Appear key={p.id} delay={i * MOTION.stagger}>
+          <View style={styles.product}>
             <View style={styles.keyIcon}>
-              <Icon name="key" size={28} color={palette.gold} />
-              <AppText variant="mono" color={palette.gold}>×{p.keys}</AppText>
+              <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18 }} color={palette.gold}>×{p.keys}</AppText>
             </View>
             <View style={{ flex: 1 }}>
               <AppText variant="heading">{p.label}</AppText>
-              {p.badge ? <AppText variant="micro" color={palette.gold}>{p.badge.toUpperCase()}</AppText> : null}
+              {p.badge ? <AppText variant="caption" color={palette.gold}>{p.badge}</AppText> : null}
             </View>
             {busy === p.id ? (
-              <ActivityIndicator color={palette.gold} />
+              <ActivityIndicator color={palette.gold} style={{ width: 88 }} />
             ) : (
-              <Button label={p.price} variant="gold" size="sm" disabled={!!busy} onPress={() => void buy(p)} accessibilityLabel={`Buy ${p.label} for ${p.price} (demo)`} />
+              <Button label={p.price} variant="gold" size="sm" disabled={!!busy} onPress={() => void buy(p)} accessibilityLabel={`Buy ${p.label} for ${p.price}. Demo, no charge`} style={{ minWidth: 88 }} />
             )}
-          </Glass>
-        </Animated.View>
+          </View>
+        </Appear>
       ))}
-      {thanks ? (
-        <Animated.View entering={ZoomIn} style={{ alignItems: 'center' }}>
-          <AppText variant="caption" color={palette.textMute}>Simulated transaction · no charge</AppText>
-        </Animated.View>
+
+      {purchaseService.isMock ? (
+        <AppText variant="caption" color={palette.textMute} align="center" style={{ marginTop: 4 }}>
+          Purchases are simulated in this build. Nothing is charged.
+        </AppText>
       ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  demo: { flexDirection: 'row', gap: 10, alignItems: 'center', padding: 12, borderRadius: radius.md, backgroundColor: withAlpha(palette.warn, 0.1), borderWidth: 1, borderColor: withAlpha(palette.warn, 0.35) },
-  product: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  keyIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(palette.gold, 0.1) },
+  balance: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  product: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: radius.md,
+    backgroundColor: 'rgba(17,19,32,0.7)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+  },
+  keyIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(palette.gold, 0.1) },
 });

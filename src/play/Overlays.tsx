@@ -1,12 +1,14 @@
-/** Play-screen overlays: intro card, countdown, clear banner, flash, toasts, cameo, pause. */
+/**
+ * Play-screen overlays: intro card, countdown, clear beat, Beast flash, toasts, pause.
+ * Every panel uses the one UI entrance (src/anim/motion.tsx): fade, a short slide, no
+ * overshoot. Only `Celebrate` may overshoot, once, and only for real celebrations.
+ */
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutUp, useSharedValue, withDelay, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { Appear, celebrateSpring, easeOut, exitFade, MOTION, useReduceMotion } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
-import { Character } from '@/characters/Character';
-import { SpeechBubble } from '@/characters/SpeechBubble';
-import type { CastId } from '@/engine/progress';
 import type { TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
 import type { GameDef } from '@/games/kit/types';
@@ -15,16 +17,15 @@ import { Button } from '@/ui/Button';
 import { Glass } from '@/ui/Glass';
 import { Icon, type IconName } from '@/ui/Icon';
 import { AppText } from '@/ui/Text';
-import type { Expression } from '@/characters/cast';
 
 export const CATEGORY_ICON: Record<string, IconName> = {
-  tap: 'target', track: 'eye', timing: 'timer', memory: 'sparkle', 'go-no-go': 'flag', choice: 'chevron', rhythm: 'music',
-  audio: 'volume', 'multi-touch': 'heart', dodge: 'bolt', estimate: 'stats', peripheral: 'eye', 'fake-out': 'bug', search: 'target', finale: 'trophy',
+  tap: 'target', track: 'eye', timing: 'timer', memory: 'grid', 'go-no-go': 'flag', choice: 'chevron', rhythm: 'music',
+  audio: 'volume', 'multi-touch': 'heart', dodge: 'bolt', estimate: 'stats', peripheral: 'eye', 'fake-out': 'flag', search: 'target', finale: 'trophy',
 };
 
 export function Scrim({ children, strong }: { children: ReactNode; strong?: boolean }) {
   return (
-    <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, styles.scrim, strong && { backgroundColor: 'rgba(5,6,12,0.93)' }]}>
+    <Animated.View entering={FadeIn.duration(MOTION.enterMs)} exiting={exitFade} style={[StyleSheet.absoluteFill, styles.scrim, strong && { backgroundColor: 'rgba(6,7,13,0.94)' }]}>
       {children}
     </Animated.View>
   );
@@ -34,31 +35,28 @@ export function Scrim({ children, strong }: { children: ReactNode; strong?: bool
 export function IntroCard({ level, def, tier, theme, onReady, needsSoundWarning }: { level: number; def: GameDef; tier: TierInfo; theme: TierTheme; onReady: () => void; needsSoundWarning: boolean }) {
   return (
     <Scrim>
-      <Animated.View entering={ZoomIn.springify().damping(14)} style={{ width: '100%', maxWidth: 460, paddingHorizontal: 20 }}>
-        <Glass strong tint={theme.primary} style={{ alignItems: 'center', gap: 10, paddingVertical: 26 }}>
+      <Appear style={styles.cardWrap}>
+        <Glass strong tint={theme.primary} style={{ gap: 12, paddingVertical: 28, paddingHorizontal: 24 }}>
           <AppText variant="label" color={theme.primary}>Level {level} · {tier.name}</AppText>
-          <View style={[styles.catIcon, { backgroundColor: withAlpha(def.accent, 0.16), borderColor: withAlpha(def.accent, 0.5) }]}>
-            <Icon name={CATEGORY_ICON[def.category] ?? 'target'} size={30} color={def.accent} />
-          </View>
-          <AppText variant="display" align="center" glow={def.accent}>{def.title}</AppText>
-          <AppText variant="heading" align="center" style={{ color: palette.text }}>{def.rule}</AppText>
-          <AppText variant="small" align="center" color={palette.textDim}>{def.hint}</AppText>
+          <AppText variant="display">{def.title}</AppText>
+          <AppText variant="heading" color={palette.text}>{def.rule}</AppText>
+          <AppText variant="small" color={palette.textDim}>{def.hint}</AppText>
           {needsSoundWarning ? (
             <View style={styles.soundWarn}>
               <Icon name="volume" size={18} color={palette.warn} />
               <AppText variant="small" color={palette.warn} style={{ flex: 1 }}>
-                This level is played by ear. Turn your sound on, or enable Visual sound cues in Settings.
+                Played by ear. Turn sound on, or enable Visual sound cues in Settings.
               </AppText>
             </View>
           ) : null}
-          <Button label="I'm ready" icon="play" onPress={onReady} style={{ alignSelf: 'stretch', marginTop: 8 }} sound="level_start" />
+          <Button label="I'm ready" icon="play" size="lg" onPress={onReady} style={{ marginTop: 8 }} sound="level_start" />
         </Glass>
-      </Animated.View>
+      </Appear>
     </Scrim>
   );
 }
 
-/** 3-2-1 countdown (used after the breather, after pause, and for revives). */
+/** 3-2-1 countdown (after the intro, after pause, and for revives). */
 export function Countdown({ onDone, theme, label }: { onDone: () => void; theme: TierTheme; label?: string }) {
   const [n, setN] = useState(3);
   useEffect(() => {
@@ -71,8 +69,8 @@ export function Countdown({ onDone, theme, label }: { onDone: () => void; theme:
   }, []);
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
-      <Animated.View key={n} entering={ZoomIn.duration(220)} exiting={FadeOut.duration(120)}>
-        <AppText style={{ fontFamily: fonts.display, fontSize: 96, lineHeight: 110 }} color={theme.primary} glow={theme.primary} align="center">
+      <Animated.View key={n} entering={FadeIn.duration(120)} exiting={FadeOut.duration(100)}>
+        <AppText style={{ fontFamily: fonts.display, fontSize: 88, lineHeight: 100 }} color={theme.primary} align="center">
           {n}
         </AppText>
       </Animated.View>
@@ -85,40 +83,38 @@ export function Countdown({ onDone, theme, label }: { onDone: () => void; theme:
 export function ClearBanner({ theme, avgMs, showComparison }: { theme: TierTheme; avgMs: number | null; showComparison: boolean }) {
   const cmp = avgMs !== null ? compareRt(avgMs) : null;
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: 'rgba(5,6,12,0.45)' }]}>
-      <Animated.View entering={ZoomIn.springify().damping(10)} style={{ alignItems: 'center' }}>
-        <AppText style={{ fontFamily: fonts.display, fontSize: 64, lineHeight: 72, letterSpacing: 6 }} color={theme.primary} glow={theme.primary}>
-          CLEAR
-        </AppText>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: 'rgba(6,7,13,0.55)' }]}>
+      <Appear style={{ alignItems: 'center', gap: 4 }}>
+        <AppText variant="label" color={theme.primary}>Level clear</AppText>
         {avgMs !== null ? (
-          <Animated.View entering={FadeInDown.delay(150)} style={{ alignItems: 'center' }}>
-            <AppText variant="mono" color={palette.textDim}>average reaction</AppText>
-            <AppText variant="monoBig">{Math.round(avgMs)}<AppText variant="mono" color={palette.textDim}> ms</AppText></AppText>
-            {showComparison && cmp ? <AppText variant="caption" color={theme.primary}>{cmp.label} · approx.</AppText> : null}
-          </Animated.View>
+          <>
+            <AppText variant="monoBig">
+              {Math.round(avgMs)}
+              <AppText variant="mono" color={palette.textDim}> ms avg</AppText>
+            </AppText>
+            {showComparison && cmp ? <AppText variant="caption" color={palette.textDim}>{cmp.label} (approx.)</AppText> : null}
+          </>
         ) : null}
-      </Animated.View>
+      </Appear>
     </View>
   );
 }
 
 /** Beast Mode and above: the next game flashes in almost instantly. */
 export function NextFlash({ level, def, theme, reduceFlashing }: { level: number; def: GameDef; theme: TierTheme; reduceFlashing: boolean }) {
-  const flash = useSharedValue(reduceFlashing ? 0 : 0.55);
+  const flash = useSharedValue(reduceFlashing ? 0 : 0.35);
   useEffect(() => {
-    flash.value = withTiming(0, { duration: 380 });
+    flash.value = withTiming(0, { duration: 320, easing: easeOut });
   }, [flash]);
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.secondary }, flashStyle]} />
-      <Animated.View entering={ZoomIn.springify().damping(12)} exiting={FadeOutUp.duration(200)} style={{ alignItems: 'center', paddingHorizontal: 24 }}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.primary }, flashStyle]} />
+      <Appear style={{ alignItems: 'center', paddingHorizontal: 28, gap: 8 }}>
         <AppText variant="label" color={theme.primary}>Level {level}</AppText>
-        <AppText style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 52, textAlign: 'center' }} glow={def.accent}>{def.title}</AppText>
-        <View style={[styles.rulePill, { borderColor: withAlpha(def.accent, 0.6) }]}>
-          <AppText variant="heading" align="center">{def.rule}</AppText>
-        </View>
-      </Animated.View>
+        <AppText variant="display" align="center">{def.title}</AppText>
+        <AppText variant="heading" align="center" color={palette.text}>{def.rule}</AppText>
+      </Appear>
     </View>
   );
 }
@@ -134,71 +130,58 @@ export function Toasts({ items, top }: { items: ToastItem[]; top: number }) {
   return (
     <View pointerEvents="none" style={[styles.toasts, { top }]}>
       {items.map((t) => (
-        <Animated.View key={t.id} entering={FadeInDown.springify().damping(14)} exiting={FadeOutUp.duration(250)} style={[styles.toast, { borderColor: withAlpha(t.color, 0.55), shadowColor: t.color }]}>
-          <Icon name={t.icon} size={18} color={t.color} />
-          <AppText variant="small" style={{ fontFamily: fonts.bodyBold }}>{t.text}</AppText>
-        </Animated.View>
+        <Appear key={t.id} from="above">
+          <View style={styles.toast}>
+            <Icon name={t.icon} size={16} color={t.color} />
+            <AppText variant="small" style={{ fontFamily: fonts.bodyBold }}>{t.text}</AppText>
+          </View>
+        </Appear>
       ))}
     </View>
-  );
-}
-
-/** Non-blocking character cameo for Beast Mode and above. */
-export function Cameo({ speaker, text, expression, tier, bottom }: { speaker: CastId; text: string; expression: Expression; tier: TierInfo['id']; bottom: number }) {
-  return (
-    <Animated.View pointerEvents="none" entering={FadeInDown.springify().damping(13)} exiting={FadeOut.duration(250)} style={[styles.cameo, { bottom }]}>
-      <Character id={speaker} expression={expression} size={74} tier={tier} />
-      <View style={{ flexShrink: 1 }}>
-        <SpeechBubble speaker={speaker} text={text} compact />
-      </View>
-    </Animated.View>
   );
 }
 
 export function PauseMenu({ theme, onResume, onQuit, level }: { theme: TierTheme; onResume: () => void; onQuit: () => void; level: number }) {
   return (
     <Scrim strong>
-      <Animated.View entering={ZoomIn.duration(220)} style={{ width: '100%', maxWidth: 380, paddingHorizontal: 20 }}>
-        <Glass strong tint={theme.primary} style={{ gap: 14, alignItems: 'stretch' }}>
-          <AppText variant="display" align="center">Paused</AppText>
-          <AppText variant="small" align="center" color={palette.textDim}>Level {level}. The clock is frozen — take a breath.</AppText>
-          <Button label="Resume" icon="play" onPress={onResume} />
+      <Appear style={[styles.cardWrap, { maxWidth: 380 }]}>
+        <Glass strong style={{ gap: 12 }}>
+          <AppText variant="label" color={theme.primary}>Level {level}</AppText>
+          <AppText variant="display">Paused</AppText>
+          <AppText variant="small" color={palette.textDim} style={{ marginBottom: 8 }}>The clock is stopped.</AppText>
+          <Button label="Resume" icon="play" size="lg" onPress={onResume} />
           <Button label="Quit to menu" icon="home" variant="secondary" onPress={onQuit} sound="ui_back" />
         </Glass>
-      </Animated.View>
+      </Appear>
     </Scrim>
   );
 }
 
-/** Slow golden sweep used by stingers and cinematics. */
-export function LightSweep({ color, delay = 0, duration = 1400 }: { color: string; delay?: number; duration?: number }) {
-  const p = useSharedValue(0);
-  useEffect(() => {
-    p.value = withDelay(delay, withTiming(1, { duration, easing: Easing.inOut(Easing.cubic) }));
-  }, [p, delay, duration]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.sin(p.value * Math.PI) * 0.5, transform: [{ translateX: -400 + p.value * 900 }, { rotate: '18deg' }] }));
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -200, bottom: -200, width: 160, backgroundColor: color }, style]} />;
-}
-
-export function Pop({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+/**
+ * Celebration entrance (milestones, level 30 and 50 endings only): grows from 90% with
+ * one gentle overshoot and settles. Never repeats. Reduce motion: a plain fade.
+ */
+export function Celebrate({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  const reduce = useReduceMotion();
   const s = useSharedValue(0);
   useEffect(() => {
-    s.value = withDelay(delay, withSequence(withTiming(1.15, { duration: 260, easing: Easing.out(Easing.back(2)) }), withTiming(1, { duration: 180 })));
-  }, [s, delay]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, s.value), transform: [{ scale: s.value }] }));
+    const t = setTimeout(() => {
+      s.value = reduce ? withTiming(1, { duration: MOTION.enterMs }) : withSpring(1, celebrateSpring);
+    }, delay);
+    return () => clearTimeout(t);
+  }, [s, delay, reduce]);
+  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, s.value * 1.6), transform: [{ scale: reduce ? 1 : 0.9 + 0.1 * s.value }] }));
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
-  scrim: { backgroundColor: 'rgba(5,6,12,0.72)', alignItems: 'center', justifyContent: 'center' },
+  scrim: { backgroundColor: 'rgba(6,7,13,0.78)', alignItems: 'center', justifyContent: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
-  catIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, marginVertical: 4 },
-  soundWarn: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, borderRadius: radius.md, backgroundColor: 'rgba(255,179,71,0.1)' },
-  rulePill: { marginTop: 10, paddingHorizontal: 18, paddingVertical: 10, borderRadius: radius.lg, borderWidth: 1.5, backgroundColor: 'rgba(8,9,18,0.75)' },
+  cardWrap: { width: '100%', maxWidth: 460, paddingHorizontal: 20 },
+  soundWarn: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 12, borderRadius: radius.md, backgroundColor: withAlpha(palette.warn, 0.1) },
   toasts: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 8 },
   toast: {
     flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
-    backgroundColor: 'rgba(12,14,28,0.92)', borderWidth: 1, shadowOpacity: 0.6, shadowRadius: 12, shadowOffset: { width: 0, height: 0 },
+    backgroundColor: 'rgba(17,19,32,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
-  cameo: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

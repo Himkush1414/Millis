@@ -105,9 +105,9 @@ function Burst({ at, c1, c2, rt, reduceMotion }: { at: Point; c1: string; c2: st
 function Miss({ at }: { at: Point }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.back(2)) });
+    p.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
   }, [p]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2), transform: [{ scale: 0.3 + 0.7 * p.value }] }));
+  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2), transform: [{ scale: 0.7 + 0.3 * p.value }] }));
   return (
     <Animated.View style={[styles.miss, { left: at.x - 56, top: at.y - 56 }, style]}>
       <View style={[styles.missBar, { transform: [{ rotate: '45deg' }] }]} />

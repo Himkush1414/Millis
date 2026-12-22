@@ -102,15 +102,13 @@ export const glow = (color: string, intensity = 1) => ({
   elevation: Math.round(8 * intensity),
 });
 
+/** Durations in ms. Curves and springs live in src/anim/motion.tsx. */
 export const motion = {
   instant: 90,
-  fast: 160,
-  base: 260,
-  slow: 450,
+  fast: 150,
+  base: 220,
+  slow: 400,
   cinematic: 900,
-  spring: { damping: 14, stiffness: 180, mass: 0.8 },
-  springSoft: { damping: 18, stiffness: 120, mass: 1 },
-  springPop: { damping: 9, stiffness: 260, mass: 0.6 },
 } as const;
 
 /** Minimum touch target (dp). */

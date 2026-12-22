@@ -4,7 +4,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'play' | 'pause' | 'back' | 'settings' | 'stats' | 'cast' | 'map' | 'key' | 'lock' | 'check' | 'close'
-  | 'volume' | 'mute' | 'star' | 'trophy' | 'bolt' | 'cart' | 'refresh' | 'info' | 'eye' | 'sparkle'
+  | 'volume' | 'mute' | 'star' | 'trophy' | 'bolt' | 'cart' | 'refresh' | 'info' | 'eye' | 'grid'
   | 'heart' | 'chevron' | 'flag' | 'home' | 'bug' | 'music' | 'vibrate' | 'timer' | 'target';
 
 const D: Record<IconName, string> = {
@@ -28,7 +28,7 @@ const D: Record<IconName, string> = {
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
   info: 'M12 11v6M12 7.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
   eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z',
-  sparkle: 'M12 3l1.8 5.4L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.6zM19 16l.8 2.2 2.2.8-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+  grid: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
   heart: 'M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z',
   chevron: 'M9 5l7 7-7 7',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
@@ -40,7 +40,7 @@ const D: Record<IconName, string> = {
   target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12.5a.5.5 0 1 0 0-1',
 };
 
-const FILLED = new Set<IconName>(['play', 'star', 'bolt', 'heart', 'sparkle']);
+const FILLED = new Set<IconName>(['play', 'star', 'bolt', 'heart']);
 
 export const Icon = memo(function Icon({ name, size = 22, color = '#fff', strokeWidth = 2 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
   const filled = FILLED.has(name);
