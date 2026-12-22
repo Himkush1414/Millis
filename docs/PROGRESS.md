@@ -69,6 +69,41 @@ Work in priority order. Resume from the first unchecked item.
 - [ ] P3 UI: depth buttons, path-style level map, icon set, splash and logo.
 - [ ] P4 perfect-play bots for the 17 silent games; check that reaction windows are humanly achievable.
 
+## Master task (branch `ui/polish-2`, PR #4). PAUSED 2026-12-22, resume here
+
+Current phase: **Phase 2 (game feel), with parts of Phases 3, 5, 6 and 7 started.**
+
+Done, committed and pushed:
+
+- [x] Phase 0: recovery. Characters, save fix (never overwrite an unread save), `scripts/check.sh`.
+- [x] Phase 1: `docs/RESEARCH-POLISH.md`, 54 sources.
+
+In progress, NOT committed:
+
+- Working tree, "narrow" version: 50 painted worlds (`src/games/scenes/`), moulded game pieces,
+  recoloured levels, `scenes.test.ts`, and "before" screenshots (`docs/screens/before/full/`).
+  All 50 were photographed on web with 0 page errors. The final check run on this exact version
+  was stopped by the pause, so it is not yet proven.
+- Backup, "full" version: `/mnt/d/_cache/tmp/claude-1000/s/920487567800/scratchpad/wip-ui/src`
+  is a complete copy of `src/` and the ONLY copy of the new UI. It is in a temp folder, so do not
+  clear it. It holds everything above plus: moulded buttons, cards, switches, dialog, tier scenery,
+  menu, climbing level map, HUD plate, breather, fail and ending screens, one-at-a-time toasts,
+  new dialogue, character hands and outline, hint pills, Change Spot grid, longer reef in level 39.
+  After its last small fixes it has not been type-checked, tested or looked at.
+
+Exact next step:
+
+1. Run `scripts/check.sh --full` on the working tree as it is. If all pass, commit the game worlds
+   (then the "before" screenshots) and push.
+2. Copy the backup's `src/` over the project's `src/`, and delete `src/ui/Glass.tsx` (replaced by `Card.tsx`).
+3. Run tsc, lint and jest. `strict-captures` will report level 42 as no longer silent: the random
+   player now scores there because shapes no longer overlap, so 42 comes off `KNOWN_SILENT`.
+4. Build the dev web bundle, photograph every screen and levels 14, 19, 26, 32, 38, 39, 42, critique, fix, commit in small pieces.
+
+Then: near-miss feedback, perfect-play bots for all 50 games, reaction-window check, profiling,
+Phase 4 (audio rewrite, `/audition` screen), splash, logo and app icon, Phase 8, after screenshots,
+and the docs (DECISIONS §19+, CREDITS, README).
+
 ## Next (needs a person and a phone)
 
 - Play a full run on a real Android phone in Expo Go. Not yet done: everything above was checked on web and in tests only.
