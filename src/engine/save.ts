@@ -7,6 +7,8 @@ import { CAST_UNLOCK_LEVEL, initialProgress, TITLES, type CastId, type ProgressS
 
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'millis.save.v1';
+/** Where a save that could not be parsed is kept before a fresh one replaces it. */
+export const SAVE_BACKUP_KEY = 'millis.save.unreadable';
 
 export interface Settings {
   masterVolume: number;
@@ -200,6 +202,15 @@ export function parseSave(json: string | null, nowMs = Date.now()): SaveData {
     return sanitizeSave(JSON.parse(json), nowMs);
   } catch {
     return defaultSave(nowMs);
+  }
+}
+
+/** False for truncated or corrupt JSON (which parseSave replaces with defaults). */
+export function isReadableSave(json: string): boolean {
+  try {
+    return isObj(JSON.parse(json));
+  } catch {
+    return false;
   }
 }
 
