@@ -44,7 +44,7 @@ function WordClash({ api }: GameProps) {
       api.sfx('cue', 0.7);
       rerender();
     } else if (tr && t > tr.t0 + tr.win + EXPIRY_GRACE_MS) {
-      api.fail(`Too slow — the frame was a ${SHAPE_NAMES[tr.frame].toLowerCase()}`, { x: CX, y: CY });
+      api.fail(`Too slow. The frame was a ${SHAPE_NAMES[tr.frame].toLowerCase()}`, { x: CX, y: CY });
     }
   });
 
@@ -60,7 +60,7 @@ function WordClash({ api }: GameProps) {
       const at = btnPos(idx, tr.options.length);
       const choice = tr.options[idx] as Shape;
       if (choice !== tr.frame) {
-        api.fail(choice === tr.word ? `You read the word — the frame was a ${SHAPE_NAMES[tr.frame].toLowerCase()}` : 'Wrong shape', at);
+        api.fail(choice === tr.word ? `You read the word. The frame was a ${SHAPE_NAMES[tr.frame].toLowerCase()}` : 'Wrong shape', at);
         return;
       }
       if (p.t > tr.t0 + tr.win) {
@@ -106,7 +106,7 @@ export default defineGame({
   level: 10,
   title: 'Word Clash',
   rule: 'Tap the shape of the FRAME, not the word.',
-  hint: 'The word says one shape, the outline is another. Ignore the word — tap the button that matches the outline.',
+  hint: "Your brain will want to read the word. Don't let it.",
   category: 'choice',
   inputs: ['tap'],
   rtBase: 560,

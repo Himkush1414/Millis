@@ -102,7 +102,7 @@ function ClockStop({ api }: GameProps) {
       ) : null}
       <Hand seg={sim.seg} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 26, top: CY - 26, width: 52, height: 52, borderRadius: 26, backgroundColor: ACCENT }} />
-      <StageText x={CX} y={CY + R + 110} size={30} color="rgba(255,255,255,0.88)">{`stop the hand on the mark · ±${tol} ms`}</StageText>
+      <StageText x={CX} y={CY + R + 110} size={30} color="rgba(255,255,255,0.88)">{`Within ${tol} ms`}</StageText>
     </>
   );
 }
@@ -111,8 +111,8 @@ export default defineGame({
   id: 'clock-stop',
   level: 32,
   title: 'Clock Stop',
-  rule: 'Tap as the hand crosses each marked tick.',
-  hint: 'A pink mark waits on the dial. Tap exactly when the hand reaches it. After each hit the hand may reverse direction.',
+  rule: 'Tap as the hand crosses the mark.',
+  hint: 'The hand may change direction after a hit.',
   category: 'timing',
   inputs: ['tap'],
   rtBase: 260,

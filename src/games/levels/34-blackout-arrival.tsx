@@ -97,7 +97,7 @@ function BlackoutArrival({ api }: GameProps) {
       <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 24, top: 250, width: 48, height: 900, borderRadius: 24, backgroundColor: '#FF8FEA', borderRightWidth: 16, borderRightColor: '#A6479E' }} />
       {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 5, width: GATE_X - START_X, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.32)' }} /> : null}
       {s ? <Comet key={s.id} s={s} /> : null}
-      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`tap as it hits the gate · ±${tol} ms`}</StageText>
+      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`Within ${tol} ms`}</StageText>
     </>
   );
 }
@@ -106,8 +106,8 @@ export default defineGame({
   id: 'blackout-arrival',
   level: 34,
   title: 'Blackout Arrival',
-  rule: 'The comet goes dark. Tap when it would arrive.',
-  hint: 'Watch its speed while it is visible. After it vanishes, keep the beat in your head and tap the instant it would touch the pink gate.',
+  rule: 'The comet goes dark. Tap when it arrives.',
+  hint: 'Watch its speed, then keep the beat in your head until it reaches the gate.',
   category: 'estimate',
   inputs: ['tap'],
   rtBase: 260,

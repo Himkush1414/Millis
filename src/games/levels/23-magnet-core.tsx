@@ -105,7 +105,7 @@ function MagnetCore({ api }: GameProps) {
       if (!best || bestD > R * 1.5) return;
       const at = posAt(best, p.t);
       if (!best.spiky) {
-        api.fail('That one was fuel — let smooth orbs in', at);
+        api.fail('That one was fuel. Let smooth orbs in', at);
         return;
       }
       if (p.t > best.t0 + best.dur) {
@@ -138,8 +138,8 @@ export default defineGame({
   id: 'magnet-core',
   level: 23,
   title: 'Magnet Core',
-  rule: 'Flick away spiky orbs. Let the smooth ones in.',
-  hint: 'Tap spiky orbs before they reach the core. Smooth round orbs are fuel — never tap them.',
+  rule: 'Tap the spiky orbs. Let the smooth ones in.',
+  hint: 'Smooth orbs are fuel. Spiky ones must never reach the core.',
   category: 'go-no-go',
   inputs: ['tap'],
   rtBase: 360,

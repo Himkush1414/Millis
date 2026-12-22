@@ -59,7 +59,7 @@ function BounceKeeper({ api }: GameProps) {
       const falling = sim.l.vy + g * (p.t - sim.l.t0) > 0;
       if (pos.y < BAND_TOP) {
         if (!falling || pos.y < BAND_TOP - 260) return; // tapping while it's high up is harmless
-        api.fail('Too early — wait for the band', { x: pos.x, y: pos.y });
+        api.fail('Too early. Wait for the band', { x: pos.x, y: pos.y });
         return;
       }
       if (pos.y > BAND_BOT) {
@@ -102,8 +102,8 @@ export default defineGame({
   id: 'bounce-keeper',
   level: 38,
   title: 'Bounce Keeper',
-  rule: 'Tap the ball as it drops into the strike band.',
-  hint: 'Tap anywhere while the ball is inside the dashed band to knock it back up. Too early or too late ends the run.',
+  rule: 'Tap when the ball drops into the band.',
+  hint: 'Tap anywhere to knock it back up. Outside the band is a miss.',
   category: 'timing',
   inputs: ['tap'],
   rtBase: 260,

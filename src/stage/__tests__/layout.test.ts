@@ -1,4 +1,4 @@
-import { contentWidth, fitStage, playLayout, sizeClass, STAGE_H, STAGE_W } from '../layout';
+import { contentWidth, fitStage, playLayout, sizeClass, uiZoom, STAGE_H, STAGE_W } from '../layout';
 
 const SCREENS: [string, number, number][] = [
   ['small phone', 320, 568],
@@ -52,5 +52,13 @@ describe('stage layout', () => {
   it('caps content width', () => {
     expect(contentWidth(360)).toBe(328);
     expect(contentWidth(2000)).toBe(560);
+  });
+
+  it('draws the interface bigger on big screens, and never smaller than on a phone', () => {
+    for (const [, w, h] of SCREENS) expect(uiZoom(w, h)).toBeGreaterThanOrEqual(1);
+    expect(uiZoom(412, 915)).toBeLessThan(1.2);
+    expect(uiZoom(820, 1180)).toBeGreaterThan(1.4);
+    // Laid out at that zoom, a landscape tablet still has the height of a small phone.
+    for (const [w, h] of [[1280, 800], [1920, 1080], [1440, 900]] as const) expect(h / uiZoom(w, h)).toBeGreaterThanOrEqual(640);
   });
 });

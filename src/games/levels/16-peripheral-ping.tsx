@@ -74,7 +74,7 @@ function PeripheralPing({ api }: GameProps) {
       const p = sim.ping;
       if (!p || dist(pt, p) > R * 1.6) return; // taps away from a ping are harmless
       if (!p.valid) {
-        api.fail('The center showed ✕ — that ping was off-limits', p);
+        api.fail('The center showed ✕. That ping was off-limits', p);
         return;
       }
       if (pt.t > p.t0 + p.win) {
@@ -111,8 +111,8 @@ export default defineGame({
   id: 'peripheral-ping',
   level: 16,
   title: 'Peripheral Ping',
-  rule: 'Watch the center. Tap edge pings only when it shows ◯.',
-  hint: 'Pings appear near the edges. Center shows ◯ → tap them. Center shows ✕ → let them fade. The center never switches mid-ping.',
+  rule: 'Tap the pings, but only while you see ◯.',
+  hint: 'Eyes on the middle. ◯ means tap, ✕ means let it fade.',
   category: 'peripheral',
   inputs: ['tap'],
   rtBase: 340,

@@ -117,7 +117,7 @@ function GreenLight({ api }: GameProps) {
           <StageText x={CX} y={CY + 400} size={64} color={s.kind === 'go' ? ACCENT : STOP_C}>{s.kind === 'go' ? 'GO' : 'STOP'}</StageText>
         </>
       ) : (
-        <StageText x={CX} y={CY + 400} size={40} color="rgba(255,255,255,0.88)">wait…</StageText>
+        <StageText x={CX} y={CY + 400} size={40} color="rgba(255,255,255,0.88)">Wait...</StageText>
       )}
     </>
   );
@@ -128,7 +128,7 @@ export default defineGame({
   level: 3,
   title: 'Green Light',
   rule: 'Tap on GO. Freeze on STOP.',
-  hint: 'GO is a round light with a ▶. STOP is an octagon with a hand — do not touch it. Waiting taps are free.',
+  hint: 'GO is round. STOP is an octagon with a hand. Tapping while you wait is free.',
   category: 'go-no-go',
   inputs: ['tap'],
   rtBase: 270,

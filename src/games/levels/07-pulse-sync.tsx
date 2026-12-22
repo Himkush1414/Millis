@@ -104,7 +104,7 @@ function PulseSync({ api }: GameProps) {
         <BeatRing key={b} at={b} lead={lead} />
       ))}
       <StageText x={CX} y={CY + 330} size={38} color={sim.idx < COUNT_IN ? ACCENT : 'rgba(255,255,255,0.88)'}>
-        {sim.idx < COUNT_IN ? `count-in ${sim.idx + 1}…` : `±${tol} ms`}
+        {sim.idx < COUNT_IN ? `Get ready, ${sim.idx + 1}` : `Within ${tol} ms`}
       </StageText>
     </>
   );
@@ -115,7 +115,7 @@ export default defineGame({
   level: 7,
   title: 'Pulse Sync',
   rule: 'Tap when the ring meets the circle.',
-  hint: 'Two free count-in beats, then tap on every beat — the ring and the tick show exactly when. The tempo may drift.',
+  hint: 'The first two beats are free. Then tap every one. The tempo may drift.',
   category: 'rhythm',
   inputs: ['tap'],
   rtBase: 260,

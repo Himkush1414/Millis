@@ -1,45 +1,72 @@
-/** Standard screen chrome: tier background, safe area, back header, centered column. */
+/** Standard screen chrome: the tier's scenery (dimmed), safe area, back header, one column. */
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Appear } from '@/anim/motion';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { tierFor } from '@/engine/tiers';
 import { contentWidth } from '@/stage/layout';
+import { useScreen, Zoom } from '@/stage/zoom';
 import { useSave } from '@/store/store';
-import { palette, tierThemes } from '@/theme/tokens';
+import { fonts, palette, tierThemes } from '@/theme/tokens';
 import { Background } from './Background';
 import { IconButton } from './Button';
+import { Icon } from './Icon';
 import { AppText } from './Text';
 import { TierThemeContext } from './ThemeContext';
 
-export function Screen({ title, subtitle, children, right, scroll = true, wide }: { title: string; subtitle?: string; children: ReactNode; right?: ReactNode; scroll?: boolean; wide?: boolean }) {
+export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/menu'));
+
+export function Header({ title, right }: { title: string; right?: ReactNode }) {
+  return (
+    <View style={styles.header}>
+      <IconButton icon="back" label="Back" onPress={goBack} sound="ui_back" />
+      <AppText variant="title" sign style={{ flex: 1 }}>{title}</AppText>
+      {right}
+    </View>
+  );
+}
+
+/** Key balance, shown the same way everywhere. */
+export function KeyCount({ keys }: { keys: number }) {
+  return (
+    <View style={styles.keys} accessible accessibilityLabel={`${keys} ${keys === 1 ? 'key' : 'keys'}`}>
+      <Icon name="key" size={20} color={palette.gold} />
+      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18, lineHeight: 22 }}>{keys}</AppText>
+    </View>
+  );
+}
+
+export function Screen(props: { title: string; children: ReactNode; right?: ReactNode }) {
   const highest = useSave((s) => s.progress.highestReached);
   const theme = tierThemes[tierFor(highest).id];
-  const { width } = useWindowDimensions();
-  const cw = wide ? Math.min(width - 32, 880) : contentWidth(width);
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/menu'));
-  const body = <View style={{ width: cw, alignSelf: 'center', gap: 14, paddingBottom: 32 }}>{children}</View>;
   return (
     <TierThemeContext.Provider value={theme}>
       <View style={{ flex: 1, backgroundColor: palette.ink }}>
-        <Background theme={theme} intensity={0.5} />
-        <SafeAreaView style={{ flex: 1 }}>
-          <Appear exit={false} style={[styles.header, { width: cw }]}>
-            <IconButton icon="back" label="Back" onPress={back} sound="ui_back" />
-            <View style={{ flex: 1 }}>
-              <AppText variant="title">{title}</AppText>
-              {subtitle ? <AppText variant="caption" color={palette.textDim}>{subtitle}</AppText> : null}
-            </View>
-            {right}
-          </Appear>
-          {scroll ? <ScrollView contentContainerStyle={{ paddingTop: 8 }} showsVerticalScrollIndicator={false}>{body}</ScrollView> : body}
-        </SafeAreaView>
+        <Background theme={theme} dim={0.45} />
+        <Zoom>
+          <Column {...props} />
+        </Zoom>
       </View>
     </TierThemeContext.Provider>
   );
 }
 
+function Column({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
+  const { width, insets } = useScreen();
+  const cw = contentWidth(width - insets.left - insets.right);
+  return (
+    <View style={{ flex: 1, paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}>
+      <View style={{ width: cw, alignSelf: 'center' }}>
+        <Header title={title} right={right} />
+      </View>
+      <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 + insets.bottom }} showsVerticalScrollIndicator={false}>
+        <Appear exit={false} style={{ width: cw, alignSelf: 'center', gap: 16 }}>{children}</Appear>
+      </ScrollView>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'center', paddingVertical: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
+  keys: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 14, backgroundColor: 'rgba(16,12,40,0.62)' },
 });

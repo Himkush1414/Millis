@@ -1,32 +1,16 @@
 {
-  "note": "Master logo geometry shared by scripts/generate-assets.mjs and src/ui/Logo.tsx.",
-  "mark": {
-    "size": 512,
-    "center": 256,
-    "ringRadius": 214,
-    "pulse": "M92 292 H158 L204 136 L256 340 L308 136 L354 292 H420",
-    "pulseWidth": 34,
-    "sparkAngleDeg": -90
-  },
+  "note": "The Millis wordmark, shared by scripts/generate-assets.mjs and src/ui/Logo.tsx.",
   "wordmark": {
     "width": 520,
     "height": 120,
     "stroke": 17,
     "paths": [
       "M10 110 V14 L52 76 L94 14 V110",
-      "M140 14 V30 M140 50 V110",
+      "M140 12 V16 M140 58 V110",
       "M186 14 V110 H244",
       "M290 14 V110 H348",
-      "M394 14 V30 M394 50 V110",
+      "M394 12 V16 M394 58 V110",
       "M500 26 C486 10 446 8 442 34 C438 60 504 56 506 84 C508 112 460 118 436 96"
     ]
-  },
-  "colors": {
-    "bg0": "#07080F",
-    "bg1": "#111433",
-    "cyan": "#5EF2FF",
-    "violet": "#8C6BFF",
-    "gold": "#FFC857",
-    "white": "#F4F6FF"
   }
 }

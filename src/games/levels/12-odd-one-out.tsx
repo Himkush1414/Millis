@@ -58,7 +58,7 @@ function OddOneOut({ api }: GameProps) {
       api.sfx('cue', 0.6);
       rerender();
     } else if (r && t > r.t0 + r.win + EXPIRY_GRACE_MS) {
-      api.fail('Time ran out — the odd tile was here', cellCenter(r.odd, r.n));
+      api.fail('Time ran out. The odd tile was here', cellCenter(r.odd, r.n));
     }
   });
 
@@ -76,7 +76,7 @@ function OddOneOut({ api }: GameProps) {
         return;
       }
       if (p.t > r.t0 + r.win) {
-        api.fail('Found it — a moment too late', cellCenter(i, r.n), Math.round(p.t - r.t0 - r.win));
+        api.fail('Found it, a moment too late', cellCenter(i, r.n), Math.round(p.t - r.t0 - r.win));
         return;
       }
       sim.round = null;
@@ -112,7 +112,7 @@ export default defineGame({
   level: 12,
   title: 'Odd One Out',
   rule: 'Find the one tile that is different.',
-  hint: 'Every tile is the same except one — a different shape or a different turn. Tap it before the bar runs out.',
+  hint: 'A different shape, or the same shape turned. Beat the bar.',
   category: 'search',
   inputs: ['tap'],
   rtBase: 700,

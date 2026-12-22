@@ -166,3 +166,22 @@ These were removed because they looked like a chat UI, an AI badge or a watermar
 - **Other apps' music keeps playing** (`mixWithOthers`). A quick game should not stop a podcast.
 - **Developer screens are not in production.** `/debug` and `/audition` are loaded behind `__DEV__`, so the bundler drops them.
 - **Limit of the checks.** Loudness, clipping, onset, likeness and loop seams are measured. How it sounds is a matter for ears, and nobody has listened on a phone yet. `/audition` plays everything.
+
+## 22. Interface, icon and logo (Phase 7)
+
+- **Built before Phases 5 and 6.** Toasts, dialogs and transitions sit on the cards, buttons and
+  scenery, so building those first avoided doing the work twice. Each phase still has its own PR.
+- **Toybox, not glass.** Every panel, button and tile is a solid moulded piece with a darker lip and an
+  ink outline. No blur, glow, hairline borders or near-black cards: those are what made the app look generated.
+- **Tiers are places.** Meadow at dawn, city at sunset, volcano, mountains, space. The menu shows the place
+  you have reached, and the map climbs through all five.
+- **One layout, zoomed.** On screens wider than about 520 points the whole interface is laid out smaller and
+  scaled up, to 1.6× at most (`src/stage/zoom.tsx`). One layout to maintain, and a tablet looks like a
+  bigger game rather than a phone app in the middle of the screen.
+- **Milli is the icon.** The old mark was a glowing neon "M" on black. A face on a flat warm colour is easier
+  to find among other icons and still reads at 32 px. Coral was picked from four backgrounds because blue
+  and yellow both stand out on it.
+- **Icon, system splash and first frame are one picture.** Same coral, same Milli, same size, so opening the
+  app does not flash. The wordmark lands on the hit in the logo sound. It lasts 2 s and a tap skips it.
+- `assets/brand/milli.svg` is exported from the character code. If Milli's drawing changes, export it again
+  and run `node scripts/generate-assets.mjs`.

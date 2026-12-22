@@ -152,7 +152,7 @@ function TunnelWeave({ api }: GameProps) {
       </Mover>
       {sim.start < 0 ? (
         <StageText x={STAGE_W / 2} y={SHIP_Y - 200} size={38} color={ACCENT}>
-          Touch & drag to steer
+          Touch and slide to steer
         </StageText>
       ) : null}
     </>
@@ -164,7 +164,7 @@ export default defineGame({
   level: 39,
   title: 'Tunnel Weave',
   rule: 'Steer through the winding tunnel.',
-  hint: 'Touch to start, then slide left and right — the ship follows your finger. The tunnel curves and narrows. A brief scrape is forgiven.',
+  hint: 'Touch to start, then slide. The ship follows your finger. A brief scrape is forgiven.',
   category: 'track',
   inputs: ['drag'],
   rtBase: 280,

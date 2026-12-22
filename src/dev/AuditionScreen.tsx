@@ -8,7 +8,7 @@ import { tierFor } from '@/engine/tiers';
 import { GAMES } from '@/games/registry';
 import { palette, radius } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
-import { Glass } from '@/ui/Glass';
+import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 
@@ -59,8 +59,8 @@ export default function AuditionScreen() {
   };
 
   return (
-    <Screen title="Sounds" subtitle={`${NAMES.length} files · dev only`} wide>
-      <Glass style={styles.card}>
+    <Screen title="Sounds">
+      <Card style={styles.card}>
         <AppText variant="heading">Music</AppText>
         <View style={styles.wrap}>
           {TRACKS.map((t, i) => (
@@ -68,18 +68,18 @@ export default function AuditionScreen() {
           ))}
           <Chip label="Stop" onPress={() => { Audio.music(null); setPlaying(-1); }} />
         </View>
-      </Glass>
-      <Glass style={styles.card}>
+      </Card>
+      <Card style={styles.card}>
         <AppText variant="heading">Haptics</AppText>
         <View style={styles.wrap}>{HAPTICS.map((h) => <Chip key={h} label={h} onPress={() => haptic(h)} />)}</View>
-      </Glass>
+      </Card>
       {GROUPS.map((g) => (
-        <Glass key={g.title} style={styles.card}>
+        <Card key={g.title} style={styles.card}>
           <AppText variant="heading">{g.title}</AppText>
           <View style={styles.wrap}>{g.names.map((n) => <Chip key={n} label={n} onPress={() => Audio.play(n)} />)}</View>
-        </Glass>
+        </Card>
       ))}
-      <Glass style={styles.card}>
+      <Card style={styles.card}>
         <AppText variant="heading">Games</AppText>
         {GAMES.map((g, i) => (
           <View key={g.id} style={styles.game}>
@@ -88,7 +88,7 @@ export default function AuditionScreen() {
             <Button label="Round" size="sm" variant="secondary" sound={null} accessibilityLabel={`Play a round of ${g.title}, ${tierFor(i + 1).name}`} onPress={() => round(g.id)} />
           </View>
         ))}
-      </Glass>
+      </Card>
     </Screen>
   );
 }
@@ -97,5 +97,5 @@ const styles = StyleSheet.create({
   card: { gap: 10 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   game: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.stroke, backgroundColor: palette.glass },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.lip, backgroundColor: palette.surfaceHi },
 });

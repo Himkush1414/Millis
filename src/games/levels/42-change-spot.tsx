@@ -76,7 +76,7 @@ function ChangeSpot({ api }: GameProps) {
       sim.snapped = r.id;
       api.sfx('cue', 0.8);
     }
-    if (r && t > r.findAt + r.win + EXPIRY_GRACE_MS) api.fail('Time ran out — this one changed', r.items[r.changed]);
+    if (r && t > r.findAt + r.win + EXPIRY_GRACE_MS) api.fail('Time ran out. This one changed', r.items[r.changed]);
   });
 
   usePointer({
@@ -99,7 +99,7 @@ function ChangeSpot({ api }: GameProps) {
         return;
       }
       if (p.t > r.findAt + r.win) {
-        api.fail('Found it — just late', at, Math.round(p.t - r.findAt - r.win));
+        api.fail('Found it, just late', at, Math.round(p.t - r.findAt - r.win));
         return;
       }
       sim.r = null;
@@ -133,7 +133,7 @@ export default defineGame({
   level: 42,
   title: 'Change Spot',
   rule: 'One shape changes. Tap it.',
-  hint: 'Memorise the field. It blinks out for a split second; when it comes back one shape is different or turned. Tap that one.',
+  hint: 'Look at them all. After the blink, one has a new shape or a new angle.',
   category: 'search',
   inputs: ['tap'],
   rtBase: 820,

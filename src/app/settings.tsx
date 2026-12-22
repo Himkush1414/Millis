@@ -1,120 +1,110 @@
-/** Settings: audio, haptics, accessibility, data. */
+/** Settings: sound, feel, accessibility, data. */
 import Constants from 'expo-constants';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Audio } from '@/audio';
+import type { Settings } from '@/engine/save';
 import { updateSettings } from '@/store/actions';
 import { resetProgress, useSave } from '@/store/store';
-import type { Settings } from '@/engine/save';
-import { palette } from '@/theme/tokens';
-import { Button } from '@/ui/Button';
-import { Glass } from '@/ui/Glass';
+import { fonts, palette } from '@/theme/tokens';
+import { Button, IconButton } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { Dialog } from '@/ui/Dialog';
+import { Icon, type IconName } from '@/ui/Icon';
 import { Screen } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
-import { useTierTheme } from '@/ui/ThemeContext';
+import { Toggle } from '@/ui/Toggle';
 
-/** A segmented 0–100% volume control: large touch targets, works with mouse and touch. */
+const STEPS = 10;
+
+/** Volume: minus, ten blocks you can tap, plus. Works with touch, mouse and screen readers. */
 function Volume({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
-  const theme = useTierTheme();
-  const steps = 10;
-  const level = Math.round(value * steps);
+  const level = Math.round(value * STEPS);
+  const set = (n: number) => {
+    onChange(Math.max(0, Math.min(STEPS, n)) / STEPS);
+    setTimeout(() => Audio.play('ui_toggle'), 30);
+  };
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <AppText variant="heading">{label}</AppText>
-        <AppText variant="mono" color={palette.textDim}>{Math.round(value * 100)}%</AppText>
+        <AppText variant="heading" style={{ fontFamily: fonts.monoBold }}>{level * 10}</AppText>
       </View>
-      <View style={styles.segRow} accessibilityRole="adjustable" accessibilityLabel={`${label} ${Math.round(value * 100)} percent`}>
-        {Array.from({ length: steps + 1 }, (_, i) => (
-          <Pressable
-            key={i}
-            accessibilityLabel={`${label} ${i * 10}%`}
-            hitSlop={{ top: 10, bottom: 10 }}
-            onPress={() => {
-              onChange(i / steps);
-              setTimeout(() => Audio.play('ui_toggle'), 30);
-            }}
-            style={[styles.seg, { height: 14 + i * 2.2, backgroundColor: i <= level && i > 0 ? theme.primary : 'rgba(255,255,255,0.1)' }]}
-          />
-        ))}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <IconButton icon="minus" label={`${label} down`} size={44} sound={null} onPress={() => set(level - 1)} />
+        <View style={styles.blocks} accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: level * 10 }}>
+          {Array.from({ length: STEPS }, (_, i) => (
+            <Pressable key={i} accessible={false} onPress={() => set(i + 1)} style={styles.hit}>
+              <View style={[styles.block, i < level && { backgroundColor: palette.gold }]} />
+            </Pressable>
+          ))}
+        </View>
+        <IconButton icon="plus" label={`${label} up`} size={44} sound={null} onPress={() => set(level + 1)} />
       </View>
     </View>
   );
 }
 
-function Toggle({ label, desc, k }: { label: string; desc: string; k: keyof Settings }) {
-  const theme = useTierTheme();
-  const value = useSave((s) => s.settings[k]) as boolean;
+function Group({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return (
-    <View style={styles.toggleRow}>
-      <View style={{ flex: 1 }}>
-        <AppText variant="heading">{label}</AppText>
-        <AppText variant="small" color={palette.textDim}>{desc}</AppText>
+    <Card style={{ gap: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Icon name={icon} size={24} color={palette.gold} />
+        <AppText variant="title">{title}</AppText>
       </View>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={(v) => {
-          updateSettings({ [k]: v } as Partial<Settings>);
-          Audio.play('ui_toggle');
-        }}
-        trackColor={{ true: theme.primary, false: '#2A2E48' }}
-      />
-    </View>
+      {children}
+    </Card>
   );
+}
+
+function Setting({ label, desc, k }: { label: string; desc?: string; k: keyof Settings }) {
+  const value = useSave((s) => s.settings[k]) as boolean;
+  return <Toggle label={label} desc={desc} value={value} onChange={(v) => updateSettings({ [k]: v } as Partial<Settings>)} />;
 }
 
 export default function SettingsScreen() {
   const s = useSave((x) => x.settings);
-  const [confirm, setConfirm] = useState(false);
-  const version = Constants.expoConfig?.version ?? '1.0.0';
+  const [asking, setAsking] = useState(false);
   return (
     <Screen title="Settings">
-      <Glass style={{ gap: 18 }}>
-        <AppText variant="label" color={palette.textDim}>Sound</AppText>
-        <Toggle label="Mute everything" desc="Silences music, effects and voices." k="muted" />
-        <Volume label="Master" value={s.masterVolume} onChange={(v) => updateSettings({ masterVolume: v })} />
+      <Group icon="volume" title="Sound">
+        <Setting label="Mute everything" k="muted" />
+        <Volume label="Overall" value={s.masterVolume} onChange={(v) => updateSettings({ masterVolume: v })} />
         <Volume label="Music" value={s.musicVolume} onChange={(v) => updateSettings({ musicVolume: v })} />
-        <Volume label="Effects & voices" value={s.sfxVolume} onChange={(v) => updateSettings({ sfxVolume: v })} />
-      </Glass>
-      <Glass style={{ gap: 18 }}>
-        <AppText variant="label" color={palette.textDim}>Feel</AppText>
-        <Toggle label="Haptics" desc="Vibration on hits, mistakes and milestones." k="haptics" />
-        <Toggle label="Reaction comparisons" desc="Show how your ms compare with typical humans (approximate)." k="showRtComparison" />
-      </Glass>
-      <Glass style={{ gap: 18 }}>
-        <AppText variant="label" color={palette.textDim}>Accessibility</AppText>
-        <Toggle label="Reduce flashing" desc="Replaces flashes with soft fades. Recommended if you are sensitive to light." k="reduceFlashing" />
-        <Toggle label="Reduce motion" desc="No slides, floating or screen shake. Fades stay." k="reduceMotion" />
-        <Toggle label="Visual sound cues" desc="Sound-based levels (13, 48) also show a visual cue at the same moment." k="visualSoundCues" />
-        <AppText variant="caption" color={palette.textMute}>
-          Millis never relies on color alone: every good/bad object also has its own shape.
-        </AppText>
-      </Glass>
-      <Glass style={{ gap: 12 }}>
-        <AppText variant="label" color={palette.textDim}>Data</AppText>
-        <AppText variant="small" color={palette.textDim}>Progress is saved only on this device. There are no accounts and no servers.</AppText>
-        {confirm ? (
-          <View style={{ gap: 10 }}>
-            <AppText variant="small" color={palette.bad}>This erases levels, keys, stats and cast. Settings are kept. Are you sure?</AppText>
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button label="Erase" variant="secondary" color={palette.bad} style={{ flex: 1 }} onPress={() => { void resetProgress(); setConfirm(false); }} />
-              <Button label="Keep" style={{ flex: 1 }} onPress={() => setConfirm(false)} />
-            </View>
-          </View>
-        ) : (
-          <Button label="Reset progress" icon="refresh" variant="secondary" color={palette.bad} onPress={() => setConfirm(true)} />
-        )}
-      </Glass>
-      <AppText variant="caption" color={palette.textMute} align="center" style={{ marginTop: 4 }}>
-        Version {version}
-      </AppText>
+        <Volume label="Effects" value={s.sfxVolume} onChange={(v) => updateSettings({ sfxVolume: v })} />
+      </Group>
+      <Group icon="vibrate" title="Feel">
+        <Setting label="Vibration" desc="A short buzz on hits, misses and milestones." k="haptics" />
+        <Setting label="Compare my times" desc="Shows how your average compares with most people. Approximate." k="showRtComparison" />
+      </Group>
+      <Group icon="eye" title="Comfort">
+        <Setting label="Reduce flashing" desc="Soft fades instead of flashes. Turn this on if flashing lights bother you." k="reduceFlashing" />
+        <Setting label="Reduce motion" desc="No shaking, sliding or floating." k="reduceMotion" />
+        <Setting label="Visual sound cues" desc="Levels 13 and 48 are played by ear. This shows each sound too." k="visualSoundCues" />
+      </Group>
+      <Group icon="refresh" title="Your data">
+        <AppText variant="body" color={palette.textDim}>Everything is saved on this device only. No account, no server.</AppText>
+        <Button label="Erase my progress" variant="secondary" onPress={() => setAsking(true)} />
+      </Group>
+      <AppText variant="small" sign align="center">Millis {Constants.expoConfig?.version ?? '1.0.0'}</AppText>
+      <Dialog
+        visible={asking}
+        title="Erase everything?"
+        body="Your levels, keys, stats and cast will be gone for good. Settings stay as they are."
+        keep="Keep my progress"
+        act="Erase it"
+        onKeep={() => setAsking(false)}
+        onAct={() => {
+          void resetProgress();
+          setAsking(false);
+        }}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  segRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 44 },
-  seg: { flex: 1, borderRadius: 4, minWidth: 14 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+  blocks: { flex: 1, flexDirection: 'row', height: 44 },
+  hit: { flex: 1, justifyContent: 'center', paddingHorizontal: 2 },
+  block: { height: 26, borderRadius: 7, backgroundColor: palette.lip },
 });

@@ -1,71 +1,56 @@
-/** First-launch photosensitivity warning with the comfort settings right there. */
+/** First launch: the photosensitivity warning, with the comfort settings right there. */
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, View } from 'react-native';
+import { Appear } from '@/anim/motion';
 import { ackPhotoWarning, updateSettings } from '@/store/actions';
+import { Zoom } from '@/stage/zoom';
 import { useSave } from '@/store/store';
 import { palette, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
 import { Button } from '@/ui/Button';
-import { Glass } from '@/ui/Glass';
+import { Card } from '@/ui/Card';
 import { Icon } from '@/ui/Icon';
 import { AppText } from '@/ui/Text';
+import { Toggle } from '@/ui/Toggle';
 
 export default function Warning() {
   const s = useSave((x) => x.settings);
   return (
     <View style={{ flex: 1 }}>
-      <Background theme={tierThemes.warmup} intensity={0.4} />
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.scroll}>
-          <View style={styles.col}>
-            <View style={styles.iconWrap}>
-              <Icon name="eye" size={34} color={palette.warn} />
-            </View>
-            <AppText variant="display" align="center">Before you play</AppText>
-            <AppText variant="body" color={palette.textDim} align="center" style={{ marginTop: 12 }}>
-              Millis uses flashing lights, fast motion and sudden sounds. A very small number of people may experience
-              seizures when exposed to certain light patterns. If you or anyone in your family has a history of epilepsy,
-              please talk to a doctor before playing. Stop immediately if you feel dizzy, see altered vision, or have any
-              involuntary movement.
-            </AppText>
-            <Glass style={{ marginTop: 24, gap: 18 }}>
-              <Row label="Reduce flashing" desc="Soft fades instead of flashes." value={s.reduceFlashing} onChange={(v) => updateSettings({ reduceFlashing: v })} />
-              <Row label="Reduce motion" desc="Calmer backgrounds, no screen shake." value={s.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} />
-            </Glass>
-            <AppText variant="caption" color={palette.textMute} align="center" style={{ marginTop: 12 }}>
-              You can change these any time in Settings → Accessibility.
-            </AppText>
+      <Background theme={tierThemes.warmup} dim={0.35} />
+      <Zoom>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 16 }}>
+          <Appear exit={false} style={{ width: '100%', maxWidth: 480, gap: 16 }}>
+            <Card style={{ gap: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Icon name="warn" size={34} color={palette.gold} />
+                <AppText variant="title" style={{ flex: 1 }}>Before you play</AppText>
+              </View>
+              <AppText variant="body">
+                Millis has flashing lights, fast motion and sudden sounds. For a very small number of people, patterns
+                like these can trigger a seizure.
+              </AppText>
+              <AppText variant="body">
+                If you or someone in your family has epilepsy, talk to a doctor first. Stop right away if you feel dizzy,
+                your sight changes, or your body moves on its own.
+              </AppText>
+              <View style={{ height: 2, backgroundColor: palette.surfaceHi, marginVertical: 2 }} />
+              <Toggle label="Reduce flashing" desc="Soft fades instead of flashes." value={s.reduceFlashing} onChange={(v) => updateSettings({ reduceFlashing: v })} />
+              <Toggle label="Reduce motion" desc="No shaking, sliding or floating." value={s.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} />
+              <AppText variant="small" color={palette.textDim}>Both are in Settings if you change your mind.</AppText>
+            </Card>
             <Button
               label="I understand"
               size="lg"
-              style={{ marginTop: 28, alignSelf: 'stretch' }}
+              variant="gold"
               onPress={() => {
                 ackPhotoWarning();
                 router.replace('/menu');
               }}
             />
-          </View>
+          </Appear>
         </ScrollView>
-      </SafeAreaView>
+      </Zoom>
     </View>
   );
 }
-
-function Row({ label, desc, value, onChange }: { label: string; desc: string; value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <View style={{ flex: 1 }}>
-        <AppText variant="heading">{label}</AppText>
-        <AppText variant="small" color={palette.textDim}>{desc}</AppText>
-      </View>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: tierThemes.warmup.primary, false: '#333' }} />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  col: { width: '100%', maxWidth: 520, alignSelf: 'center' },
-  iconWrap: { alignSelf: 'center', width: 68, height: 68, borderRadius: 34, backgroundColor: 'rgba(255,179,71,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-});

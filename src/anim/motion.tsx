@@ -19,7 +19,7 @@ export const MOTION = {
   exitMs: 150,
   slidePx: 10,
   scaleFrom: 0.98,
-  press: { ms: 90, scale: 0.97 },
+  press: { downMs: 60, upMs: 120 },
   stagger: 40,
 } as const;
 

@@ -100,7 +100,7 @@ function GhostTracking({ api }: GameProps) {
     }
     if (r && t >= r.stopAt && t > r.stopAt + r.win + EXPIRY_GRACE_MS) {
       const tp = r.paths[r.target] as TimedPath;
-      api.fail('Time ran out — it was this one', { x: tp.xs[tp.xs.length - 1] as number, y: tp.ys[tp.ys.length - 1] as number });
+      api.fail('Time ran out. It was this one', { x: tp.xs[tp.xs.length - 1] as number, y: tp.ys[tp.ys.length - 1] as number });
     }
   });
 
@@ -147,7 +147,7 @@ function GhostTracking({ api }: GameProps) {
         </View>
       ) : null}
       <StageText x={STAGE_W / 2} y={200} size={36} color={sim.marking ? MARK : 'rgba(255,255,255,0.88)'}>
-        {r ? (sim.marking ? 'Track the starred ghost' : 'keep your eyes on it…') : ''}
+        {r ? (sim.marking ? 'Track the starred ghost' : 'Keep your eyes on it') : ''}
       </StageText>
     </>
   );
@@ -157,8 +157,8 @@ export default defineGame({
   id: 'ghost-tracking',
   level: 18,
   title: 'Ghost Tracking',
-  rule: 'Follow the marked ghost through the shuffle, then tap it.',
-  hint: 'One ghost wears a star. Then they all look the same and wander. When they stop, tap yours before the bar runs out.',
+  rule: 'Follow the marked ghost, then tap it.',
+  hint: 'It loses its star and mixes with the others. Keep your eyes on it.',
   category: 'track',
   inputs: ['tap'],
   rtBase: 420,

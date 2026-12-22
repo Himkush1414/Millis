@@ -118,7 +118,7 @@ function SafeZone({ api }: GameProps) {
       <Zone pos={pos} total={total} start={sim.start} warn={warn} />
       {sim.start < 0 ? (
         <StageText x={STAGE_W / 2} y={(ys[0] as number) + R_START + 70} size={38} color={ACCENT}>
-          Touch & hold inside the zone
+          Hold inside the zone
         </StageText>
       ) : null}
     </>
@@ -129,8 +129,8 @@ export default defineGame({
   id: 'safe-zone',
   level: 25,
   title: 'Safe Zone',
-  rule: 'Keep your finger inside the shrinking safe zone.',
-  hint: 'Hold inside the zone. It drifts, shrinks and sometimes darts away fast. Every second inside counts. The rim turns red if you slip.',
+  rule: 'Keep your finger inside the safe zone.',
+  hint: 'It drifts, shrinks and sometimes darts away. Every second inside counts.',
   category: 'track',
   inputs: ['drag'],
   rtBase: 280,

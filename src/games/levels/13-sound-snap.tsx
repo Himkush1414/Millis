@@ -119,7 +119,7 @@ function SoundSnap({ api }: GameProps) {
         </Sprite>
       ) : null}
       <StageText x={CX} y={CY + 330} size={36} color="rgba(255,255,255,0.88)">
-        {visual ? 'tap on the sound-wave symbol' : 'listen…'}
+        {visual ? 'Tap on the sound wave' : 'Listen'}
       </StageText>
     </>
   );
@@ -129,8 +129,8 @@ export default defineGame({
   id: 'sound-snap',
   level: 13,
   title: 'Sound Snap',
-  rule: 'Tap only when you HEAR the snap. Ignore flashes.',
-  hint: 'Sound on! Tap the instant you hear the snap. Silent flashes are traps, and so is tapping early. No sound? Visual sound cues show a wave symbol.',
+  rule: 'Tap only when you HEAR the snap.',
+  hint: 'Sound on! Silent flashes are traps. Playing quietly? Turn on visual sound cues in Settings.',
   category: 'audio',
   inputs: ['audio', 'tap'],
   rtBase: 230,

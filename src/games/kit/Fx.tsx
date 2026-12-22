@@ -270,10 +270,10 @@ const styles = StyleSheet.create({
   ring: { width: 140, height: 140, borderRadius: 70, borderWidth: 7 },
   core: { width: 100, height: 100, borderRadius: 50 },
   readWrap: { width: 260, alignItems: 'center' },
-  // Dark on a solid tab: the grade reads on any of the fifty skies.
+  // Solid tabs: the grade and the time read on any of the fifty skies.
   grade: { fontFamily: fonts.display, fontSize: 32, letterSpacing: 1, color: INK, paddingHorizontal: 18, paddingVertical: 4, borderRadius: 16, overflow: 'hidden' },
-  rtText: { fontFamily: fonts.monoBold, fontSize: 54, color: palette.white, ...shadow },
-  rtUnit: { fontFamily: fonts.monoBold, fontSize: 30, color: palette.white },
+  rtText: { fontFamily: fonts.monoBold, fontSize: 46, lineHeight: 56, color: palette.white, backgroundColor: withAlpha(INK, 0.86), paddingHorizontal: 18, borderRadius: 18, marginTop: 6, overflow: 'hidden' },
+  rtUnit: { fontFamily: fonts.monoBold, fontSize: 28, color: palette.white },
   missRing: { position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 5, borderColor: palette.bad },
   miss: {
     position: 'absolute', width: 112, height: 112, borderRadius: 56, borderWidth: 6,

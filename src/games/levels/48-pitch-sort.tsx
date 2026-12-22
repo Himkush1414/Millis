@@ -36,7 +36,7 @@ function PitchSort({ api }: GameProps) {
       api.play(high ? 'g_pitch-sort_high' : 'g_pitch-sort_low', 1);
       rerender();
     } else if (tn && t > tn.t0 + tn.win + EXPIRY_GRACE_MS) {
-      api.fail(`Too slow — that was a ${tn.high ? 'HIGH' : 'LOW'} tone`, { x: STAGE_W / 2, y: MID });
+      api.fail(`Too slow. That was a ${tn.high ? 'HIGH' : 'LOW'} tone`, { x: STAGE_W / 2, y: MID });
     }
   });
 
@@ -47,7 +47,7 @@ function PitchSort({ api }: GameProps) {
       const top = p.y < MID;
       const at = { x: STAGE_W / 2, y: top ? MID / 2 : MID * 1.5 };
       if (top !== tn.high) {
-        api.fail(top === tn.arrowUp && tn.arrowUp !== tn.high ? 'You followed the arrow — listen to the pitch' : `That was a ${tn.high ? 'HIGH' : 'LOW'} tone`, at);
+        api.fail(top === tn.arrowUp && tn.arrowUp !== tn.high ? 'You followed the arrow, not the sound' : `That was a ${tn.high ? 'HIGH' : 'LOW'} tone`, at);
         return;
       }
       if (p.t > tn.t0 + tn.win) {
@@ -83,8 +83,8 @@ export default defineGame({
   id: 'pitch-sort',
   level: 48,
   title: 'Pitch Sort',
-  rule: 'High tone: tap the top. Low tone: tap the bottom.',
-  hint: 'Sound on! Listen to each tone: high = top half, low = bottom half. The orange arrow often lies. No sound? Visual sound cues show ♪ HIGH or ♪ LOW.',
+  rule: 'High tone: tap the top. Low tone: the bottom.',
+  hint: 'Sound on! The arrow often lies, so trust your ears.',
   category: 'audio',
   inputs: ['audio', 'tap'],
   rtBase: 450,

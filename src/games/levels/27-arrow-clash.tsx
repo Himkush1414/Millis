@@ -33,7 +33,7 @@ function ArrowClash({ api }: GameProps) {
       api.sfx('cue', 0.6, side === 'L' ? 0.95 : 1.05);
       rerender();
     } else if (tr && t > tr.t0 + tr.win + EXPIRY_GRACE_MS) {
-      api.fail(`Too slow — it pointed ${tr.dir === 'L' ? 'left' : 'right'}`, { x: STAGE_W / 2, y: CY });
+      api.fail(`Too slow. It pointed ${tr.dir === 'L' ? 'left' : 'right'}`, { x: STAGE_W / 2, y: CY });
     }
   });
 
@@ -44,7 +44,7 @@ function ArrowClash({ api }: GameProps) {
       const tapped: Trial['dir'] = p.x < STAGE_W / 2 ? 'L' : 'R';
       const at = { x: tapped === 'L' ? STAGE_W * 0.25 : STAGE_W * 0.75, y: CY };
       if (tapped !== tr.dir) {
-        api.fail(tapped === tr.side ? 'You tapped where it sat — follow where it points' : 'Wrong side', at);
+        api.fail(tapped === tr.side ? 'You tapped where it sat. Follow where it points' : 'Wrong side', at);
         return;
       }
       if (p.t > tr.t0 + tr.win) {
@@ -77,8 +77,8 @@ export default defineGame({
   id: 'arrow-clash',
   level: 27,
   title: 'Arrow Clash',
-  rule: 'Tap the side the arrow POINTS to, wherever it appears.',
-  hint: 'The screen is two big buttons: left half and right half. Ignore where the arrow sits — tap the half it points at.',
+  rule: 'Tap the side the arrow POINTS to.',
+  hint: 'Where the arrow sits is a trick. Only its direction matters.',
   category: 'choice',
   inputs: ['tap'],
   rtBase: 420,

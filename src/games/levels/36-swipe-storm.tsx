@@ -48,7 +48,7 @@ function SwipeStorm({ api }: GameProps) {
     const want8 = tr.hollow ? (tr.dir8 + 4) % 8 : tr.dir8;
     const got8 = tr.dirs === 8 ? swipeDirection(dx, dy, 8) : swipeDirection(dx, dy, 4) * 2;
     if (got8 !== want8) {
-      api.fail(tr.hollow && got8 === tr.dir8 ? 'Hollow arrow — swipe the OTHER way' : `Wrong way — wanted ${NAMES8[want8]}`, { x: CX, y: CY });
+      api.fail(tr.hollow && got8 === tr.dir8 ? 'Hollow means the OTHER way' : `Wrong way. It was ${NAMES8[want8]}`, { x: CX, y: CY });
       return;
     }
     if (t > tr.t0 + tr.win) {
@@ -90,7 +90,7 @@ function SwipeStorm({ api }: GameProps) {
           </Sprite>
         </>
       ) : null}
-      <StageText x={CX} y={1120} size={32} color="rgba(255,255,255,0.88)">solid → with it · hollow → against it</StageText>
+      <StageText x={CX} y={1120} size={32} color="rgba(255,255,255,0.88)">Solid: with it. Hollow: against it.</StageText>
     </>
   );
 }
@@ -99,8 +99,8 @@ export default defineGame({
   id: 'swipe-storm',
   level: 36,
   title: 'Swipe Storm',
-  rule: 'Swipe with solid arrows. Swipe against hollow ones.',
-  hint: 'Swipe anywhere. A filled arrow means swipe the way it points; an outline arrow means swipe the opposite way. Diagonals appear later.',
+  rule: 'Swipe with solid arrows, against hollow ones.',
+  hint: 'Solid: go with it. Hollow: go the other way. Swipe anywhere.',
   category: 'choice',
   inputs: ['swipe'],
   rtBase: 520,

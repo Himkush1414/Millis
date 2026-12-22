@@ -2,12 +2,12 @@
 # Opens the pull request for the current branch into main, or updates it if it is open.
 # Never merges. The token comes from .env and is passed to curl on stdin, so it shows up
 # neither in the output nor in the process list.
-# Usage: scripts/pr.sh "Title" path/to/body.md
+# Usage: scripts/pr.sh "Title" path/to/body.md   (PR_BRANCH=name for another branch)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="Himkush1414/Millis"
 API="https://api.github.com/repos/$REPO/pulls"
-BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+BRANCH="${PR_BRANCH:-$(git rev-parse --abbrev-ref HEAD)}"
 TOKEN="$(grep -E '^GITHUB_ACCESS_TOKEN=' .env | head -n1 | cut -d= -f2- | tr -d '\r')"
 call() { printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" | curl -sS -K - -H 'Accept: application/vnd.github+json' "$@"; }
 

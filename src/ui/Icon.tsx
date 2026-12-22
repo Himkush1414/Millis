@@ -1,11 +1,12 @@
-/** Millis icon set: hand-built 24×24 stroke icons with round caps. */
+/** Millis icon set: hand-built 24×24 icons, heavy strokes with round caps, solid where a shape allows. */
 import { memo } from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'play' | 'pause' | 'back' | 'settings' | 'stats' | 'cast' | 'map' | 'key' | 'lock' | 'check' | 'close'
   | 'volume' | 'mute' | 'star' | 'trophy' | 'bolt' | 'cart' | 'refresh' | 'info' | 'eye' | 'grid'
-  | 'heart' | 'chevron' | 'flag' | 'home' | 'bug' | 'music' | 'vibrate' | 'timer' | 'target';
+  | 'heart' | 'chevron' | 'flag' | 'home' | 'bug' | 'music' | 'vibrate' | 'timer' | 'target'
+  | 'tap' | 'hold' | 'drag' | 'swipe' | 'two' | 'ear' | 'warn' | 'plus' | 'minus';
 
 const D: Record<IconName, string> = {
   play: 'M8 5.5v13l10.5-6.5z',
@@ -31,7 +32,17 @@ const D: Record<IconName, string> = {
   grid: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
   heart: 'M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z',
   chevron: 'M9 5l7 7-7 7',
-  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  flag: 'M5.5 21V4M5.5 4h13l-3.2 4.2 3.2 4.3h-13z',
+  // What your finger does: a fingertip, with rings, a ring that fills, arrows, or a twin.
+  tap: 'M12 21c-3.3 0-5-2.4-5-5.2V12a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3.8c0 2.8-1.7 5.2-5 5.2zM12 6.5V3M6.8 7.2L4.6 5M17.2 7.2L19.4 5',
+  hold: 'M12 21a9 9 0 1 0-9-9M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z',
+  drag: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 9l-3 3 3 3M19 9l3 3-3 3',
+  swipe: 'M3 12h17M14 6l6 6-6 6',
+  two: 'M7.5 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM16.5 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  ear: 'M7 10a5.5 5.5 0 1 1 9.4 3.9c-1.4 1.4-1.9 2.1-1.9 3.6a3.2 3.2 0 0 1-5.6 2.1M10 10a2.5 2.5 0 0 1 5 0',
+  warn: 'M12 3.5L22 20H2zM12 10v4.5M12 17.2v.01',
   home: 'M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5',
   bug: 'M8 9h8v6a4 4 0 0 1-8 0zM12 9V5M9 5.5l1.5 1.5M15 5.5L13.5 7M4 12h4M16 12h4M4.5 17.5L8 16M19.5 17.5L16 16',
   music: 'M9 18V6l11-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z',
@@ -40,9 +51,9 @@ const D: Record<IconName, string> = {
   target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12.5a.5.5 0 1 0 0-1',
 };
 
-const FILLED = new Set<IconName>(['play', 'star', 'bolt', 'heart']);
+const FILLED = new Set<IconName>(['play', 'star', 'bolt', 'heart', 'flag', 'two']);
 
-export const Icon = memo(function Icon({ name, size = 22, color = '#fff', strokeWidth = 2 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
+export const Icon = memo(function Icon({ name, size = 22, color = '#fff', strokeWidth = 2.6 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
   const filled = FILLED.has(name);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -52,7 +63,7 @@ export const Icon = memo(function Icon({ name, size = 22, color = '#fff', stroke
           <Rect x={14} y={5} width={3.5} height={14} rx={1.2} fill={color} />
         </>
       ) : (
-        <Path d={D[name]} fill={filled ? color : 'none'} stroke={color} strokeWidth={filled ? 1 : strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d={D[name]} fill={filled ? color : 'none'} stroke={color} strokeWidth={filled ? 2 : strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
       )}
       {name === 'settings' ? <Circle cx={12} cy={12} r={0.01} fill={color} /> : null}
     </Svg>

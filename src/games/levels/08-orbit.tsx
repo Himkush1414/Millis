@@ -150,7 +150,7 @@ function OrbitGame({ api }: GameProps) {
       </Mover>
       {sim.start < 0 ? (
         <StageText x={CX} y={CY + RING + 140} size={38} color={ACCENT}>
-          Touch & hold the planet
+          Hold the planet
         </StageText>
       ) : null}
     </>
@@ -162,7 +162,7 @@ export default defineGame({
   level: 8,
   title: 'Orbit',
   rule: 'Ride the planet around its ring.',
-  hint: 'Hold the planet to start, then follow it. It can reverse at any moment. Every quarter-turn together counts.',
+  hint: 'Hold it to start, then follow. It can turn back at any moment.',
   category: 'track',
   inputs: ['drag'],
   rtBase: 260,

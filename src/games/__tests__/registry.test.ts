@@ -27,6 +27,10 @@ describe('game registry', () => {
       expect(g.title.length).toBeGreaterThan(2);
       expect(g.rule.length).toBeGreaterThan(8);
       expect(g.hint.length).toBeGreaterThan(20);
+      // The rule must fit two HUD lines on a small phone, and nobody reads a long hint.
+      expect(g.rule.length).toBeLessThanOrEqual(52);
+      expect(g.hint.length).toBeLessThanOrEqual(95);
+      expect(g.rule + g.hint).not.toMatch(/[—–]/);
       expect(g.rtBase).toBeGreaterThan(100);
       expect(g.inputs.length).toBeGreaterThan(0);
     }

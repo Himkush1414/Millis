@@ -96,7 +96,7 @@ function GapHop({ api }: GameProps) {
       api.sfx('cue', 0.6);
       rerender();
     } else if (r && t > r.t0 + r.life + EXPIRY_GRACE_MS) {
-      api.fail('The ring closed in — hop sooner', { x: CX, y: CY });
+      api.fail('The ring closed in. Hop sooner', { x: CX, y: CY });
     }
   });
 
@@ -107,7 +107,7 @@ function GapHop({ api }: GameProps) {
       const a = angleAt(r.st, r.a0, r.w, p.t - r.t0);
       const off = wrap(a);
       if (Math.abs(off) > r.gap / 2) {
-        api.fail(`Hit the wall — gap was ${Math.round((Math.abs(off) * 180) / Math.PI)}° away`, { x: CX, y: CY - RING_R });
+        api.fail(`Hit the wall. The gap was ${Math.round((Math.abs(off) * 180) / Math.PI)}° away`, { x: CX, y: CY - RING_R });
         return;
       }
       if (p.t > r.t0 + r.life) {
@@ -156,8 +156,8 @@ export default defineGame({
   id: 'gap-hop',
   level: 29,
   title: 'Gap Hop',
-  rule: "Tap to hop out through the spinning ring's gap.",
-  hint: 'Your hop always goes straight up, toward ▲. Tap when the gap passes the top. The ring can reverse and slowly closes in — don’t wait too long.',
+  rule: 'Hop out through the gap in the ring.',
+  hint: 'You always hop straight up. Tap as the gap passes the top.',
   category: 'timing',
   inputs: ['tap'],
   rtBase: 300,

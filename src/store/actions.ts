@@ -25,6 +25,17 @@ export interface LevelStartEvents {
   newCast: CastId[];
 }
 
+/** Clearing a level reaches the next one there and then, so quitting on the break keeps it. */
+export function onLevelReached(level: number): LevelStartEvents {
+  let events: LevelStartEvents = { keyAwarded: false, newCheckpoint: false, newCast: [] };
+  updateSave((s) => {
+    const r = reachLevel(s.progress, level);
+    events = { keyAwarded: r.keyAwarded, newCheckpoint: r.newCheckpoint, newCast: r.newCast };
+    return { ...s, progress: r.state };
+  });
+  return events;
+}
+
 export function onLevelStart(level: number, gameId: string): LevelStartEvents {
   let events: LevelStartEvents = { keyAwarded: false, newCheckpoint: false, newCast: [] };
   updateSave((s) => {

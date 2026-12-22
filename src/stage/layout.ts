@@ -42,13 +42,18 @@ export function sizeClass(w: number, h: number, isWeb: boolean): SizeClass {
   return 'tablet';
 }
 
+/** How much bigger than on a phone the interface is drawn: 1 on phones, up to 1.6. */
+export const uiZoom = (w: number, h: number) => Math.max(1, Math.min(1.6, w / 520, h / 780));
+
+const HUD_H = 92;
+
 /**
  * HUD heights for the play screen. The top HUD holds level, title, rule and progress;
  * nothing sits at the bottom, so the stage gets the rest of the screen.
  */
 export function playLayout(w: number, h: number, insets: Insets) {
-  const hudTop = insets.top + (h < 640 ? 70 : 82);
-  const hudBottom = insets.bottom + 10;
+  const hudTop = insets.top + HUD_H * uiZoom(w, h);
+  const hudBottom = insets.bottom + 4;
   const availW = w - insets.left - insets.right;
   const availH = Math.max(100, h - hudTop - hudBottom);
   const fit = fitStage(availW, availH, w > 700 ? 12 : 4);

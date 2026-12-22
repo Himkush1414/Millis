@@ -1,12 +1,14 @@
 import type { ExpoConfig } from 'expo/config';
 
-const BG = '#07080F';
+const BG = '#12103A';
+/** The icon's coral, so the icon opens into the splash. */
+const CORAL = '#FF6B57';
 
 const config: ExpoConfig = {
   name: 'Millis',
   slug: 'millis',
   version: '1.0.0',
-  description: '50 levels. One human limit. A premium reaction-speed game.',
+  description: '50 levels. One human limit. Fifty tiny reaction games.',
   // Phones are locked to portrait at runtime (src/stage/orientation.ts);
   // tablets and desktop browsers may rotate.
   orientation: 'default',
@@ -18,7 +20,7 @@ const config: ExpoConfig = {
     package: 'com.himkush1414.millis',
     versionCode: 1,
     adaptiveIcon: {
-      backgroundColor: BG,
+      backgroundColor: CORAL,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -46,7 +48,7 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: BG,
+        backgroundColor: CORAL,
         image: './assets/images/splash-icon.png',
         imageWidth: 180,
       },

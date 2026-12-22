@@ -75,7 +75,7 @@ export default defineGame({
   level: 1,
   title: 'First Spark',
   rule: 'Tap each spark before it fades.',
-  hint: 'A ring closes in on every spark — tap before it touches. Take your time, this one is a warm hello.',
+  hint: 'A ring closes in on every spark. Beat it. This one is a warm hello.',
   category: 'tap',
   inputs: ['tap'],
   rtBase: 240,

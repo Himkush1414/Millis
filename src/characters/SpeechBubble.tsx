@@ -69,7 +69,7 @@ export function SpeechBubble({ speaker, text, onDone, voice = true, align = 'lef
 const styles = StyleSheet.create({
   wrap: { maxWidth: 440, paddingTop: 13 },
   plate: { paddingTop: 20, paddingBottom: 13, paddingHorizontal: 16, borderRadius: 20, borderBottomWidth: 5, borderColor: '#D9C48E', backgroundColor: '#FFF6DD' },
-  text: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 23 },
+  text: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 23, letterSpacing: 0.25 },
   over: { position: 'absolute', left: 16, right: 16, top: 20 },
   tag: { position: 'absolute', left: 14, top: 0, height: 27, paddingHorizontal: 11, borderRadius: 10, borderWidth: 2.5, borderColor: palette.ink, justifyContent: 'center' },
   tagText: { fontFamily: fonts.display, fontSize: 12, lineHeight: 16 },

@@ -53,7 +53,7 @@ function PatternFlash({ api }: GameProps) {
       sim.phase = 'recall';
       rerender();
     } else if (sim.phase === 'recall' && t > r.hideAt + r.win + EXPIRY_GRACE_MS) {
-      api.fail(`Ran out of time — ${r.cells.length - r.found.length} left`, center(r.cells.find((c) => !r.found.includes(c)) ?? 0, r.n));
+      api.fail(`Out of time, ${r.cells.length - r.found.length} left`, center(r.cells.find((c) => !r.found.includes(c)) ?? 0, r.n));
     }
   });
 
@@ -93,7 +93,7 @@ function PatternFlash({ api }: GameProps) {
   return (
     <>
       <StageText x={STAGE_W / 2} y={230} size={36} color={sim.phase === 'recall' ? ACCENT : 'rgba(255,255,255,0.88)'}>
-        {sim.phase === 'show' ? 'memorise…' : sim.phase === 'recall' ? 'tap them all' : ''}
+        {sim.phase === 'show' ? 'Remember these' : sim.phase === 'recall' ? 'Tap them all' : ''}
       </StageText>
       {Array.from({ length: n * n }, (_, i) => {
         const c = center(i, n);
@@ -114,8 +114,8 @@ export default defineGame({
   id: 'pattern-flash',
   level: 28,
   title: 'Pattern Flash',
-  rule: 'Memorise the flashed cells, then tap them all.',
-  hint: 'A few cells flash with a star. When they go dark, tap every one of them in any order. Tapping a cell that never lit ends the run.',
+  rule: 'Remember the cells that flash. Tap them all.',
+  hint: 'Any order is fine. One wrong cell ends it.',
   category: 'memory',
   inputs: ['tap'],
   rtBase: 400,
