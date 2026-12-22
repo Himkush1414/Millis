@@ -62,8 +62,9 @@ function RingView({ ring }: { ring: Ring }) {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 300, top: CY - 300, width: 600, height: 600 }, style]}>
       <Svg width={600} height={600}>
-        <Path d={arcPath(ring.gap)} stroke={ACCENT} strokeWidth={34} fill="none" strokeLinecap="butt" />
-        <Path d={arcPath(ring.gap)} stroke="#FFF3C9" strokeWidth={6} fill="none" />
+        <Path d={arcPath(ring.gap)} stroke="#5A2414" strokeWidth={64} fill="none" />
+        <Path d={arcPath(ring.gap)} stroke={ACCENT} strokeWidth={46} fill="none" />
+        <Path d={arcPath(ring.gap)} stroke="#FFE7B8" strokeWidth={10} fill="none" />
       </Svg>
     </Animated.View>
   );
@@ -144,6 +145,9 @@ function Hopper({ hopAt }: { hopAt: number }) {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 52, top: CY - 52, width: 104, height: 104 }, st]}>
       <Glyph shape="circle" size={104} color="#FFF3C9" />
+      <Svg width={104} height={104} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
+        <Path d="M37 44V56M63 44V56" stroke="#3A1810" strokeWidth={9} strokeLinecap="round" />
+      </Svg>
     </Animated.View>
   );
 }
