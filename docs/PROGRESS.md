@@ -88,15 +88,15 @@ Work in priority order. Resume from the first unchecked item.
 | [2](https://github.com/Himkush1414/Millis/pull/2) | `fix/native-crashes` | Android worklet crash | open |
 | [3](https://github.com/Himkush1414/Millis/pull/3) | `ui/redesign` | Calm motion, four characters | open |
 | [4](https://github.com/Himkush1414/Millis/pull/4) | `ui/polish-2` | Kit feedback, save fix, research | open |
-| [5](https://github.com/Himkush1414/Millis/pull/5) | `polish/p2-game-feel` | Fifty worlds, bots, feedback | open, in progress |
+| [5](https://github.com/Himkush1414/Millis/pull/5) | `polish/p2-game-feel` | Fifty worlds, bots, feedback | open, ready for review |
 
 Each branch starts from the one above it, so a later PR also shows the earlier commits until those are merged.
 
 ### Phases
 
 - [x] 0 Recovery. [x] 1 Research (54 sources).
-- [ ] **2 Game feel (now).** Done: worlds, moulded pieces, before screenshots. Left: hint pills, Change Spot
-  grid, longer reef in 39, human-speed bots, near miss, bursts by grade, third round on the weakest 15.
+- [x] **2 Game feel.** Worlds, moulded pieces, bursts and grades, near miss, human-speed players for all
+  fifty games, five unfair levels fixed, animated-view budget. Review: `docs/screens/after/p2/README.md`.
 - [ ] 3 Characters: hands, outline, caption, dialogue (written, in the backup), Lottie and Rive drop-in.
 - [ ] 4 Audio: rewrite, signatures, `/audition` screen, interruptions, unused files.
 - [ ] 5 Notifications: one-at-a-time toasts, dialog (written, in the backup).
