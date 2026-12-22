@@ -51,7 +51,7 @@
     "lint": "expo lint",
     "test": "jest",
     "test:watch": "jest --watch",
-    "check": "npm run typecheck && npm run lint && npm test",
+    "check": "bash scripts/check.sh",
     "export:web": "expo export -p web",
     "gen:audio": "node scripts/generate-audio.mjs",
     "gen:assets": "node scripts/generate-assets.mjs",
@@ -64,6 +64,9 @@
   "author": "Himkush1414",
   "jest": {
     "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/src"
+    ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     },

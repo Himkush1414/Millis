@@ -58,3 +58,11 @@ jest.mock('expo-audio', () => ({
 }));
 
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: async () => undefined,
+  notificationAsync: async () => undefined,
+  selectionAsync: async () => undefined,
+  ImpactFeedbackStyle: {},
+  NotificationFeedbackType: {},
+}));
