@@ -50,7 +50,7 @@ function OrbView({ o }: { o: Orb }) {
   });
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' }, st]}>
-      {o.spiky ? <Glyph shape="spike" size={R * 2} color={BAD} /> : <Glyph shape="circle" size={R * 1.7} color={GOOD} />}
+      {o.spiky ? <Glyph shape="spike" size={R * 2.5} color={BAD} /> : <Glyph shape="circle" size={R * 2.1} color={GOOD} />}
     </Animated.View>
   );
 }
@@ -120,8 +120,12 @@ function MagnetCore({ api }: GameProps) {
 
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE_R, top: CY - CORE_R, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#1A1A54', borderWidth: 14, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
-        <Glyph shape="hex" size={CORE_R * 1.1} color={ACCENT} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE_R, top: CY - CORE_R, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ position: 'absolute', left: 0, top: 16, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#1B1450' }} />
+        <View style={{ position: 'absolute', left: 0, top: 0, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#3B2F9E', borderWidth: 24, borderColor: ACCENT }} />
+        <View>
+          <Glyph shape="hex" size={CORE_R * 1.1} color="#FFD45E" />
+        </View>
       </View>
       {sim.orbs.map((o) => (
         <OrbView key={o.id} o={o} />
