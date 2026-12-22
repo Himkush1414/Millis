@@ -137,7 +137,7 @@ export default defineGame({
   hint: 'The core charges, sometimes with faint pre-pulses — those are fakes. When it bursts into a blazing star, tap. This is the edge of human speed.',
   category: 'fake-out',
   inputs: ['tap'],
-  rtBase: 230,
+  rtBase: 260,
   accent: ACCENT,
   Component: LimitBreak,
 });

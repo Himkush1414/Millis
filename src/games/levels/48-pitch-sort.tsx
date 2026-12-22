@@ -87,7 +87,7 @@ export default defineGame({
   hint: 'Sound on! Listen to each tone: high = top half, low = bottom half. The orange arrow often lies. No sound? Visual sound cues show ♪ HIGH or ♪ LOW.',
   category: 'audio',
   inputs: ['audio', 'tap'],
-  rtBase: 420,
+  rtBase: 450,
   needsSound: true,
   accent: ACCENT,
   extraSounds: ['g_pitch-sort_high', 'g_pitch-sort_low'],

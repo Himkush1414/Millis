@@ -114,7 +114,7 @@ function OneHumanLimit({ api }: GameProps) {
         kind,
         preAt: t,
         t0: t,
-        win: api.window(kind === 'arrow' ? 420 : kind === 'gonogo' ? 300 : kind === 'spark' ? 260 : 230),
+        win: api.window(kind === 'arrow' ? 440 : kind === 'gonogo' ? 330 : kind === 'spark' ? 280 : 290),
         nogo: false,
         pos: { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.range(PLAY.top + 200, PLAY.bottom - R) },
         side: api.rng.chance(0.5) ? 'L' : 'R',

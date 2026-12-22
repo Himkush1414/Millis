@@ -96,7 +96,7 @@ export default defineGame({
   hint: 'Check the frame first. Round frame → tap the bigger number. Square frame → tap the smaller one. The rule can switch on any trial.',
   category: 'choice',
   inputs: ['tap'],
-  rtBase: 560,
+  rtBase: 700,
   accent: ROUND,
   Component: TaskSwitch,
 });
