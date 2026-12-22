@@ -89,7 +89,8 @@ function HoldRings({ api }: GameProps) {
       {r ? (
         <View key={r.id} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
           {r.pressAt === null ? <ApproachRing x={r.x} y={r.y} size={R * 2} t0={r.t0} window={r.win} color="#FFFFFF" /> : null}
-          <View style={{ position: 'absolute', left: r.x - R, top: r.y - R, width: R * 2, height: R * 2, borderRadius: R, borderWidth: 14, borderColor: '#FFFFFF', backgroundColor: 'rgba(60,16,90,0.45)' }} />
+          <View style={{ position: 'absolute', left: r.x - R - 12, top: r.y - R + 8, width: R * 2 + 24, height: R * 2 + 24, borderRadius: R + 12, backgroundColor: '#5B1F6E' }} />
+          <View style={{ position: 'absolute', left: r.x - R - 12, top: r.y - R - 12, width: R * 2 + 24, height: R * 2 + 24, borderRadius: R + 12, borderWidth: 26, borderColor: '#FFF1D6', backgroundColor: '#4A1766' }} />
           <Fill ring={r} />
         </View>
       ) : null}
