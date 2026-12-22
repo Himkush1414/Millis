@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { setGaze } from '@/characters/gaze';
 import { Audio, useAudioSettingsSync } from '@/audio';
 import { applyOrientationPolicy } from '@/stage/orientation';
 import { loadSave } from '@/store/store';
@@ -41,9 +42,12 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider style={{ backgroundColor: palette.ink }}>
-      <StatusBar style="light" />
-      <AudioSync />
-      <Stack screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade', contentStyle: { backgroundColor: palette.ink } }} />
+      {/* Observes touches (never captures them) so characters can glance at the last tap. */}
+      <View style={{ flex: 1 }} onTouchStart={(e) => setGaze(e.nativeEvent.pageX, e.nativeEvent.pageY)}>
+        <StatusBar style="light" />
+        <AudioSync />
+        <Stack screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? 'none' : 'fade', contentStyle: { backgroundColor: palette.ink } }} />
+      </View>
     </SafeAreaProvider>
   );
 }
