@@ -164,8 +164,8 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
 
 // ───────────────────────────── tier stinger ─────────────────────────────
 
-const STINGER: Record<string, { title: string; sound: 'stinger_beast' | 'stinger_legendary' | 'stinger_beyond' }> = {
-  rising: { title: 'Rising', sound: 'stinger_legendary' },
+const STINGER: Record<string, { title: string; sound: 'stinger_rising' | 'stinger_beast' | 'stinger_legendary' | 'stinger_beyond' }> = {
+  rising: { title: 'Rising', sound: 'stinger_rising' },
   beast: { title: 'Beast Mode', sound: 'stinger_beast' },
   legendary: { title: 'Legendary', sound: 'stinger_legendary' },
   beyond: { title: 'Beyond Human', sound: 'stinger_beyond' },
@@ -177,7 +177,7 @@ export function TierStinger({ tier, speaker, line, expression, onDone, reduceFla
   const flash = useSharedValue(reduceFlashing ? 0 : 0.35);
   useEffect(() => {
     Audio.play(s.sound);
-    haptic('heavy');
+    haptic('streak');
     Audio.duck(0.4);
     flash.value = withTiming(0, { duration: 450, easing: easeOut });
     const t = setTimeout(() => {
@@ -213,7 +213,7 @@ export function Milestone({ level, theme, speaker, line, expression, major, chec
 }) {
   useEffect(() => {
     Audio.play(major ? 'milestone_major' : 'milestone_minor');
-    haptic('milestone');
+    haptic('clear');
     const t = setTimeout(onDone, major ? 4200 : 3000);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -288,7 +288,7 @@ export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone:
   useEffect(() => {
     Audio.duck(0.15);
     Audio.play('beyond_human');
-    haptic('milestone');
+    haptic('clear');
     const ts = [setTimeout(() => setStep(1), 1100), setTimeout(() => setStep(2), 2600), setTimeout(() => setStep(3), 4000)];
     return () => {
       ts.forEach(clearTimeout);
@@ -334,7 +334,7 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
   useEffect(() => {
     Audio.duck(0.1);
     Audio.play('ultimate');
-    haptic('milestone');
+    haptic('clear');
     const ts = [1400, 3000, 4600].map((ms, i) => setTimeout(() => setStep(i + 1), ms));
     return () => {
       ts.forEach(clearTimeout);

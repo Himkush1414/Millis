@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Appear } from '@/anim/motion';
-import { Audio, type SoundName } from '@/audio';
+import { Audio } from '@/audio';
 import { CAST, CAST_ORDER, type Expression } from '@/characters/cast';
 import { Character } from '@/characters/Character';
 import { DIALOGUE } from '@/characters/dialogue';
@@ -39,7 +39,7 @@ export default function CastScreen() {
             accessibilityLabel={`${member.name}. Tap for another line`}
             onPress={() => {
               setLineIdx((i) => i + 1);
-              Audio.play(`voice_${member.voice}_${lineIdx % 4}` as SoundName, 0.6);
+              Audio.play(`voice_${selected}_${(lineIdx % 4) as 0 | 1 | 2 | 3}`, 0.8);
             }}
           >
             <Character id={selected} expression={expression} size={210} />
