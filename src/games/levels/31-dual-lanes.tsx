@@ -5,10 +5,10 @@
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Mover } from '../kit/primitives';
+import { Mover, INK } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#7CE0FF';
@@ -37,11 +37,14 @@ function WallView({ w, v }: { w: Wave; v: number }) {
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - t0) * v }] }));
   const c = w.half === 0 ? ACCENT : HOT;
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: LANE_W * w.lane + 12, top: 0, width: LANE_W - 24, height: WALL_H, borderRadius: 12, borderWidth: 4, borderColor: c, backgroundColor: 'rgba(10,10,30,0.9)', overflow: 'hidden' }, st]}>
-      <Svg width={LANE_W} height={WALL_H}>
-        {Array.from({ length: 6 }, (_, k) => (
-          <Path key={k} d={`M${k * 40 - 20} ${WALL_H} L${k * 40 + 10} 0 L${k * 40 + 28} 0 L${k * 40 - 2} ${WALL_H} Z`} fill={c} opacity={0.5} />
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: LANE_W * w.lane + 6, top: 0, width: LANE_W - 12, height: WALL_H + 14 }, st]}>
+      <Svg width={LANE_W - 12} height={WALL_H + 14} viewBox={`0 0 ${LANE_W - 12} ${WALL_H + 14}`}>
+        <Rect y={14} width={LANE_W - 12} height={WALL_H} rx={18} fill={INK} />
+        <Rect width={LANE_W - 12} height={WALL_H} rx={18} fill={c} />
+        {[0, 1, 2, 3].map((k) => (
+          <Path key={k} d={`M${k * 54 + 8} ${WALL_H}L${k * 54 + 34} 0H${k * 54 + 58}L${k * 54 + 32} ${WALL_H}Z`} fill={INK} opacity={0.75} />
         ))}
+        <Rect x={16} y={6} width={LANE_W - 44} height={7} rx={3.5} fill="#FFFFFF" opacity={0.6} />
       </Svg>
     </Animated.View>
   );
@@ -49,8 +52,12 @@ function WallView({ w, v }: { w: Wave; v: number }) {
 
 function ShipArt({ color }: { color: string }) {
   return (
-    <Svg width={150} height={150} viewBox="0 0 100 100">
-      <Path d="M50 6 L78 70 L62 64 L50 90 L38 64 L22 70 Z" fill="#F2FBFF" stroke={color} strokeWidth={5} strokeLinejoin="round" />
+    <Svg width={180} height={180} viewBox="0 0 100 100">
+      <Path d="M42 74L50 97L58 74Z" fill="#FFC53D" />
+      <Path d="M50 12L82 70Q84 80 74 78L50 72L26 78Q16 80 18 70Z" fill={INK} />
+      <Path d="M50 6L82 64Q84 74 74 72L50 66L26 72Q16 74 18 64Z" fill="#F4F6FF" />
+      <Path d="M18 64Q16 74 26 72L36 69.5L40 25ZM82 64Q84 74 74 72L64 69.5L60 25Z" fill={color} />
+      <Path d="M50 24Q58 36 57 48Q50 53 43 48Q42 36 50 24Z" fill="#2B3A8C" />
     </Svg>
   );
 }
@@ -133,14 +140,14 @@ function DualLanes({ api }: GameProps) {
 
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 3, top: 0, width: 6, height: 1400, backgroundColor: '#FFFFFF' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 11, top: -900, width: 22, height: 3200, backgroundColor: '#F4F6FF', borderRightWidth: 8, borderRightColor: '#A9AEDC' }} />
       {sim.waves.map((w) => (
         <WallView key={w.id} w={w} v={v} />
       ))}
-      <Mover pos={mk(0)} size={160}>
+      <Mover pos={mk(0)} size={180}>
         <ShipArt color={ACCENT} />
       </Mover>
-      <Mover pos={mk(1)} size={160}>
+      <Mover pos={mk(1)} size={180}>
         <ShipArt color={HOT} />
       </Mover>
     </>
