@@ -6,10 +6,10 @@ import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { swipeDirection } from '../kit/geometry';
-import { Backdrop, Glyph, Sprite, type Shape } from '../kit/primitives';
+import { Glyph, Sprite, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#B4A6FF';
+const ACCENT = '#FFE066';
 const CX = STAGE_W / 2;
 const CY = STAGE_H / 2;
 const DISTRACT: Shape[] = ['circle', 'square', 'triangle', 'hex', 'cross', 'diamond'];
@@ -84,9 +84,8 @@ function StarCompass({ api }: GameProps) {
   const tr = sim.tr;
   return (
     <>
-      <Backdrop motif="rays" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 90, top: CY - 90, width: 180, height: 180, borderRadius: 90, borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' }}>
-        <Glyph shape={sim.center} size={100} color="rgba(255,255,255,0.8)" />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 90, top: CY - 90, width: 180, height: 180, borderRadius: 90, borderWidth: 8, borderColor: '#A99BF0', backgroundColor: '#2A2170', alignItems: 'center', justifyContent: 'center' }}>
+        <Glyph shape={sim.center} size={100} color="#FFFFFF" />
       </View>
       {tr ? (
         <Sprite key={tr.id} x={edgeAt(tr.dir8).x} y={edgeAt(tr.dir8).y} size={150} t0={tr.t0} appear={80}>
@@ -107,5 +106,6 @@ export default defineGame({
   inputs: ['swipe'],
   rtBase: 460,
   accent: ACCENT,
+  burst: 'shard',
   Component: StarCompass,
 });

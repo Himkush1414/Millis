@@ -11,10 +11,10 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { buildPath, pathPoint, randomWaypoints } from '../kit/path';
-import { Backdrop, Mover, Orb, Pulse, StageText } from '../kit/primitives';
+import { Mover, Orb, Pulse, StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#7AE7FF';
+const ACCENT = '#FFB14A';
 const R = 70;
 
 function Trail({ xs, ys, from }: { xs: number[]; ys: number[]; from: number }) {
@@ -26,8 +26,8 @@ function Trail({ xs, ys, from }: { xs: number[]; ys: number[]; from: number }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: 1400 }}>
       <Svg width={STAGE_W} height={1400}>
-        <Path d={d} stroke={ACCENT} strokeOpacity={0.16} strokeWidth={10} strokeDasharray="4 22" strokeLinecap="round" fill="none" />
-        {xs.map((x, i) => (i > from ? <Circle key={i} cx={x} cy={ys[i]} r={14} fill="none" stroke={ACCENT} strokeOpacity={i === from + 1 ? 0.8 : 0.25} strokeWidth={4} /> : null))}
+        <Path d={d} stroke={ACCENT} strokeOpacity={0.55} strokeWidth={12} strokeDasharray="4 22" strokeLinecap="round" fill="none" />
+        {xs.map((x, i) => (i > from ? <Circle key={i} cx={x} cy={ys[i]} r={18} fill="#0E5A70" stroke={ACCENT} strokeOpacity={i === from + 1 ? 1 : 0.5} strokeWidth={6} /> : null))}
       </Svg>
     </View>
   );
@@ -113,7 +113,6 @@ function DotTrail({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
       <Trail xs={xs} ys={ys} from={sim.passed} />
       {sim.start >= 0 ? <Halo pos={pos} off={off} /> : <Pulse x={xs[0] as number} y={ys[0] as number} size={R * 3} color={ACCENT} clock={clock} />}
       <Mover pos={pos} size={R * 2.4}>
@@ -138,5 +137,6 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'bubble',
   Component: DotTrail,
 });

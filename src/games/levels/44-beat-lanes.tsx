@@ -9,7 +9,8 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import type { SoundName } from '@/audio';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, type Shape } from '../kit/primitives';
+import { mix } from '@/theme/tokens';
+import { Glyph, INK, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const LANES = 4;
@@ -18,7 +19,8 @@ const LINE_Y = 1120;
 const TOP_Y = 140;
 const COLORS = ['#7CF7FF', '#FF7CF2', '#FFD45E', '#7CF29A'];
 const SHAPES: Shape[] = ['diamond', 'circle', 'square', 'triangle'];
-const NOTE = 110;
+const NOTE = 118;
+const PAD = 184;
 
 interface Note {
   id: number;
@@ -95,19 +97,21 @@ function BeatLanes({ api }: GameProps) {
       }
       best.hit = true;
       api.play(`g_beat-lanes_lane${lane}` as SoundName, 0.8);
-      api.success(undefined, at);
-      if (Math.abs(err) <= tol / 3) api.callout('PERFECT', 'good');
+      api.onTime(err, tol, at);
       rerender();
     },
   });
 
   return (
     <>
-      <Backdrop motif="lanes" color="#7CF7FF" lanes={LANES} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: LINE_Y - 14, width: STAGE_W, height: 28, backgroundColor: 'rgba(20,16,46,0.55)' }} />
       {COLORS.map((c, i) => (
-        <View key={i} pointerEvents="none" style={{ position: 'absolute', left: LANE_W * i + LANE_W / 2 - NOTE / 2 - 6, top: LINE_Y - NOTE / 2 - 6, width: NOTE + 12, height: NOTE + 12, borderRadius: 24, borderWidth: 5, borderColor: c, opacity: 0.6 }} />
+        <View key={i} pointerEvents="none" style={{ position: 'absolute', left: LANE_W * i + LANE_W / 2 - PAD / 2, top: LINE_Y - PAD / 2, width: PAD, height: PAD + 16, borderRadius: 40, backgroundColor: mix(c, INK, 0.72) }}>
+          <View style={{ width: PAD, height: PAD, borderRadius: 40, borderWidth: 14, borderColor: c, backgroundColor: mix(c, INK, 0.55), alignItems: 'center', justifyContent: 'center' }}>
+            <Glyph shape={SHAPES[i] as Shape} size={NOTE} color={mix(c, INK, 0.25)} outline strokeWidth={9} />
+          </View>
+        </View>
       ))}
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: LINE_Y - 3, width: STAGE_W, height: 6, backgroundColor: 'rgba(255,255,255,0.6)' }} />
       {sim.notes.filter((n) => !n.hit).map((n) => (
         <NoteView key={n.id} n={n} travel={travel} />
       ))}
@@ -125,6 +129,7 @@ export default defineGame({
   inputs: ['tap', 'multi-touch'],
   rtBase: 260,
   accent: '#7CF7FF',
+  burst: 'dot',
   extraSounds: ['g_beat-lanes_lane0', 'g_beat-lanes_lane1', 'g_beat-lanes_lane2', 'g_beat-lanes_lane3'],
   Component: BeatLanes,
 });

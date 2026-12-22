@@ -5,13 +5,13 @@
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Mover } from '../kit/primitives';
+import { Mover, INK } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#5EB8FF';
+const ACCENT = '#7CE0FF';
 const HOT = '#FF7CF2';
 const LANE_W = STAGE_W / 4;
 const laneX = (l: number) => LANE_W * l + LANE_W / 2;
@@ -19,6 +19,7 @@ const SHIP_Y = 1160;
 const SPAWN_Y = 120;
 const WALL_H = 64;
 const HIT = WALL_H / 2 + 42;
+const CLOSE_MS = 150;
 
 interface Wave {
   id: number;
@@ -26,6 +27,8 @@ interface Wave {
   lane: number; // absolute lane 0..3
   t0: number;
   passed: boolean;
+  /** The ship left this wall's lane at the last moment. */
+  close?: boolean;
 }
 
 function WallView({ w, v }: { w: Wave; v: number }) {
@@ -34,11 +37,14 @@ function WallView({ w, v }: { w: Wave; v: number }) {
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: SPAWN_Y - WALL_H / 2 + (clock.value - t0) * v }] }));
   const c = w.half === 0 ? ACCENT : HOT;
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: LANE_W * w.lane + 12, top: 0, width: LANE_W - 24, height: WALL_H, borderRadius: 12, borderWidth: 4, borderColor: c, backgroundColor: 'rgba(10,10,30,0.9)', overflow: 'hidden' }, st]}>
-      <Svg width={LANE_W} height={WALL_H}>
-        {Array.from({ length: 6 }, (_, k) => (
-          <Path key={k} d={`M${k * 40 - 20} ${WALL_H} L${k * 40 + 10} 0 L${k * 40 + 28} 0 L${k * 40 - 2} ${WALL_H} Z`} fill={c} opacity={0.5} />
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: LANE_W * w.lane + 6, top: 0, width: LANE_W - 12, height: WALL_H + 14 }, st]}>
+      <Svg width={LANE_W - 12} height={WALL_H + 14} viewBox={`0 0 ${LANE_W - 12} ${WALL_H + 14}`}>
+        <Rect y={14} width={LANE_W - 12} height={WALL_H} rx={18} fill={INK} />
+        <Rect width={LANE_W - 12} height={WALL_H} rx={18} fill={c} />
+        {[0, 1, 2, 3].map((k) => (
+          <Path key={k} d={`M${k * 54 + 8} ${WALL_H}L${k * 54 + 34} 0H${k * 54 + 58}L${k * 54 + 32} ${WALL_H}Z`} fill={INK} opacity={0.75} />
         ))}
+        <Rect x={16} y={6} width={LANE_W - 44} height={7} rx={3.5} fill="#FFFFFF" opacity={0.6} />
       </Svg>
     </Animated.View>
   );
@@ -46,8 +52,12 @@ function WallView({ w, v }: { w: Wave; v: number }) {
 
 function ShipArt({ color }: { color: string }) {
   return (
-    <Svg width={110} height={110} viewBox="0 0 100 100">
-      <Path d="M50 6 L78 70 L62 64 L50 90 L38 64 L22 70 Z" fill="#F2FBFF" stroke={color} strokeWidth={5} strokeLinejoin="round" />
+    <Svg width={180} height={180} viewBox="0 0 100 100">
+      <Path d="M42 74L50 97L58 74Z" fill="#FFC53D" />
+      <Path d="M50 12L82 70Q84 80 74 78L50 72L26 78Q16 80 18 70Z" fill={INK} />
+      <Path d="M50 6L82 64Q84 74 74 72L50 66L26 72Q16 74 18 64Z" fill="#F4F6FF" />
+      <Path d="M18 64Q16 74 26 72L36 69.5L40 25ZM82 64Q84 74 74 72L64 69.5L60 25Z" fill={color} />
+      <Path d="M50 24Q58 36 57 48Q50 53 43 48Q42 36 50 24Z" fill="#2B3A8C" />
     </Svg>
   );
 }
@@ -78,7 +88,7 @@ function DualLanes({ api }: GameProps) {
       }
       if (y >= SHIP_Y + HIT) {
         w.passed = true;
-        api.success(undefined, { x: laneX(sim.lane[w.half] as number), y: SHIP_Y - 120 });
+        api.success(undefined, { x: laneX(sim.lane[w.half] as number), y: SHIP_Y - 120 }, w.close);
       }
     }
     const before = sim.waves.length;
@@ -103,6 +113,8 @@ function DualLanes({ api }: GameProps) {
       const cur = sim.lane[h] as number;
       const to = cur === h * 2 ? h * 2 + 1 : h * 2;
       const blocking = sim.waves.find((w) => !w.passed && w.lane === to && Math.abs(yOf(w, p.t) - SHIP_Y) < HIT);
+      const escaped = sim.waves.find((w) => !w.passed && w.lane === cur);
+      if (escaped) escaped.close = (SHIP_Y - HIT - yOf(escaped, p.t)) / v < CLOSE_MS;
       sim.from[h] = cur;
       sim.lane[h] = to;
       sim.moveT[h] = p.t;
@@ -128,15 +140,14 @@ function DualLanes({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="lanes" color={ACCENT} lanes={4} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 3, top: 0, width: 6, height: 1400, backgroundColor: 'rgba(255,255,255,0.35)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 11, top: -900, width: 22, height: 3200, backgroundColor: '#F4F6FF', borderRightWidth: 8, borderRightColor: '#A9AEDC' }} />
       {sim.waves.map((w) => (
         <WallView key={w.id} w={w} v={v} />
       ))}
-      <Mover pos={mk(0)} size={120}>
+      <Mover pos={mk(0)} size={180}>
         <ShipArt color={ACCENT} />
       </Mover>
-      <Mover pos={mk(1)} size={120}>
+      <Mover pos={mk(1)} size={180}>
         <ShipArt color={HOT} />
       </Mover>
     </>
@@ -153,5 +164,6 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 470,
   accent: ACCENT,
+  burst: 'drop',
   Component: DualLanes,
 });

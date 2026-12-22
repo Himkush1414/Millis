@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph, Sprite, type Shape } from '../kit/primitives';
+import { DrainBar, Glyph, Sprite, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#FFD45E';
@@ -44,11 +44,11 @@ function Wire({ i, cut }: { i: number; cut: boolean }) {
       <Svg width={STAGE_W} height={80}>
         {cut ? (
           <>
-            <Path d={`M${LEFT} 40 C ${LEFT + 120} 20, ${mid - 120} 70, ${mid - 30} 60`} stroke={c} strokeWidth={14} fill="none" strokeLinecap="round" />
-            <Path d={`M${mid + 30} 20 C ${mid + 120} 10, ${RIGHT - 120} 60, ${RIGHT} 40`} stroke={c} strokeWidth={14} fill="none" strokeLinecap="round" />
+            <Path d={`M${LEFT} 40 C ${LEFT + 120} 20, ${mid - 120} 70, ${mid - 30} 60`} stroke={c} strokeWidth={22} fill="none" strokeLinecap="round" />
+            <Path d={`M${mid + 30} 20 C ${mid + 120} 10, ${RIGHT - 120} 60, ${RIGHT} 40`} stroke={c} strokeWidth={22} fill="none" strokeLinecap="round" />
           </>
         ) : (
-          <Path d={`M${LEFT} 40 C ${LEFT + 140} 14, ${mid} 66, ${mid + 60} 40 S ${RIGHT - 80} 24, ${RIGHT} 40`} stroke={c} strokeWidth={14} fill="none" strokeLinecap="round" />
+          <Path d={`M${LEFT} 40 C ${LEFT + 140} 14, ${mid} 66, ${mid + 60} 40 S ${RIGHT - 80} 24, ${RIGHT} 40`} stroke={c} strokeWidth={22} fill="none" strokeLinecap="round" />
         )}
       </Svg>
     </View>
@@ -133,9 +133,8 @@ function WireDefuse({ api }: GameProps) {
   const b = sim.b;
   return (
     <>
-      <Backdrop motif="circuit" color={ACCENT} />
       {/* detonator */}
-      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 170, top: 200, width: 340, height: 230, borderRadius: 30, backgroundColor: '#140F04', borderWidth: 5, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 170, top: 200, width: 340, height: 230, borderRadius: 30, backgroundColor: '#161E1D', borderWidth: 10, borderColor: '#E8B62C', alignItems: 'center', justifyContent: 'center' }}>
         {b ? <Glyph key={b.id} shape={b.symbols[b.target] as Shape} size={150} color="#FFF3C9" /> : null}
       </View>
       {b ? <DrainBar key={`f${b.id}`} x={STAGE_W / 2} y={470} width={520} t0={b.t0} dur={b.win} color="#FF5D73" /> : null}
@@ -144,7 +143,7 @@ function WireDefuse({ api }: GameProps) {
             <View key={`${b.id}-${i}`} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
               <Wire i={i} cut={b.cut === i} />
               <Sprite x={110} y={wireY(i)} size={110} t0={b.t0} appear={120}>
-                <View style={{ width: 100, height: 100, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 3, borderColor: WIRE_COLORS[i % WIRE_COLORS.length], alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 100, height: 100, borderRadius: 20, backgroundColor: '#1C2726', borderWidth: 6, borderColor: WIRE_COLORS[i % WIRE_COLORS.length], alignItems: 'center', justifyContent: 'center' }}>
                   <Glyph shape={s} size={64} color="#EAF6FF" />
                 </View>
               </Sprite>
@@ -165,5 +164,6 @@ export default defineGame({
   inputs: ['swipe'],
   rtBase: 620,
   accent: ACCENT,
+  burst: 'spark',
   Component: WireDefuse,
 });

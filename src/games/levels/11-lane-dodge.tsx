@@ -1,5 +1,5 @@
 /**
- * Level 11 — Lane Dodge. Three lanes, walls falling. Tap a lane to jump your ship into it.
+ * Level 11 — Lane Dodge. Three lanes, walls falling. Tap a lane to jump your car into it.
  * Every wall that passes counts. Hit one and it's over. Walls are striped and the gap is
  * always reachable — every wave leaves at least one lane open.
  */
@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Mover } from '../kit/primitives';
+import { Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FF8A3D';
@@ -20,6 +20,7 @@ const SHIP_Y = 1160;
 const SPAWN_Y = 120;
 const WALL_H = 70;
 const HIT = WALL_H / 2 + 46;
+const CLOSE_MS = 150;
 
 interface Wave {
   id: number;
@@ -27,6 +28,8 @@ interface Wave {
   blocked: number[];
   passed: boolean;
   needMove: boolean;
+  /** The ship left this wall's lane at the last moment. */
+  close?: boolean;
 }
 
 function WaveView({ w, v }: { w: Wave; v: number }) {
@@ -36,10 +39,10 @@ function WaveView({ w, v }: { w: Wave; v: number }) {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: WALL_H }, st]}>
       {w.blocked.map((l) => (
-        <View key={l} style={{ position: 'absolute', left: LANE_W * l + 14, width: LANE_W - 28, height: WALL_H, borderRadius: 14, backgroundColor: '#3A1408', borderWidth: 4, borderColor: ACCENT, overflow: 'hidden' }}>
+        <View key={l} style={{ position: 'absolute', left: LANE_W * l + 14, width: LANE_W - 28, height: WALL_H, borderRadius: 18, backgroundColor: '#FFF1D6', borderWidth: 4, borderColor: ACCENT, overflow: 'hidden' }}>
           <Svg width={LANE_W} height={WALL_H}>
             {Array.from({ length: 8 }, (_, k) => (
-              <Path key={k} d={`M${k * 40 - 20} ${WALL_H} L${k * 40 + 20} 0 L${k * 40 + 40} 0 L${k * 40} ${WALL_H} Z`} fill={ACCENT} opacity={0.55} />
+              <Path key={k} d={`M${k * 40 - 20} ${WALL_H} L${k * 40 + 20} 0 L${k * 40 + 40} 0 L${k * 40} ${WALL_H} Z`} fill={ACCENT} />
             ))}
           </Svg>
         </View>
@@ -50,9 +53,15 @@ function WaveView({ w, v }: { w: Wave; v: number }) {
 
 function Ship() {
   return (
-    <Svg width={130} height={130} viewBox="0 0 100 100">
-      <Path d="M50 6 L78 70 L62 64 L50 90 L38 64 L22 70 Z" fill="#E8F7FF" stroke="#5EF2FF" strokeWidth={4} strokeLinejoin="round" />
-      <Path d="M50 30 L58 52 H42 Z" fill="#5EF2FF" />
+    <Svg width={190} height={190} viewBox="0 0 100 100">
+      <Path d="M24 24h8v18h-8zM68 24h8v18h-8zM22 64h9v20h-9zM69 64h9v20h-9z" fill="#17122E" />
+      <Path d="M36 8Q50 2 64 8L70 36 72 88Q50 98 28 88L30 36Z" fill="#8E2140" transform="translate(0 4)" />
+      <Path d="M36 8Q50 2 64 8L70 36 72 88Q50 98 28 88L30 36Z" fill="#FF4F6E" />
+      <Path d="M35 38Q50 32 65 38L62 50H38Z" fill="#CFF3FF" />
+      <Path d="M39 54H61L63 74Q50 78 37 74Z" fill="#D93A5A" />
+      <Path d="M45 6h4v84h-4zM51 6h4v84h-4z" fill="#FFF1D6" opacity={0.9} />
+      <Path d="M35 38Q50 32 65 38L62 50H38Z" fill="#CFF3FF" />
+      <Path d="M34 12l6-2v6l-6 3zM66 12l-6-2v6l6 3z" fill="#FFF1B0" />
     </Svg>
   );
 }
@@ -76,7 +85,7 @@ function LaneDodge({ api }: GameProps) {
       }
       if (!w.passed && y >= SHIP_Y + HIT) {
         w.passed = true;
-        api.success(undefined, { x: laneX(sim.lane), y: SHIP_Y - 120 });
+        api.success(undefined, { x: laneX(sim.lane), y: SHIP_Y - 120 }, w.close);
       }
     }
     const before = sim.waves.length;
@@ -115,6 +124,7 @@ function LaneDodge({ api }: GameProps) {
       const forcing = sim.waves.find((w) => !w.passed && w.needMove && w.blocked.includes(sim.from));
       if (forcing) {
         forcing.needMove = false;
+        forcing.close = (SHIP_Y - HIT - yOf(forcing, p.t)) / v < CLOSE_MS;
         api.haptic('tap');
       }
       api.sfx('cue', 0.3, 1.6);
@@ -133,11 +143,10 @@ function LaneDodge({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="lanes" color={ACCENT} lanes={LANES} />
       {sim.waves.map((w) => (
         <WaveView key={w.id} w={w} v={v} />
       ))}
-      <Mover pos={shipPos} size={140}>
+      <Mover pos={shipPos} size={200}>
         <Ship />
       </Mover>
     </>
@@ -149,10 +158,11 @@ export default defineGame({
   level: 11,
   title: 'Lane Dodge',
   rule: 'Tap a lane to dodge the falling walls.',
-  hint: 'Your ship jumps to whichever lane you tap. Every wave leaves at least one lane open — find it.',
+  hint: 'Your car jumps to whichever lane you tap. Every wave leaves at least one lane open — find it.',
   category: 'dodge',
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'dot',
   Component: LaneDodge,
 });

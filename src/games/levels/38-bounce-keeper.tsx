@@ -5,7 +5,7 @@
 import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Mover, Orb, StageText } from '../kit/primitives';
+import { Mover, Orb, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#C6FF5E';
@@ -89,11 +89,10 @@ function BounceKeeper({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="grid" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: 40, top: BAND_TOP, width: STAGE_W - 80, height: BAND_BOT - BAND_TOP, borderRadius: 24, backgroundColor: 'rgba(124,247,255,0.12)', borderWidth: 4, borderColor: ACCENT, borderStyle: 'dashed' }} />
-      <StageText x={STAGE_W / 2} y={BAND_MID + 120} size={30} color="rgba(255,255,255,0.5)">tap while the ball is in the band</StageText>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 40, top: BAND_TOP, width: STAGE_W - 80, height: BAND_BOT - BAND_TOP, borderRadius: 24, backgroundColor: 'rgba(198,255,94,0.22)', borderWidth: 8, borderColor: ACCENT, borderStyle: 'dashed' }} />
+      <StageText x={STAGE_W / 2} y={BAND_MID + 150} size={30} color="rgba(255,255,255,0.88)">tap while the ball is in the band</StageText>
       <Mover pos={pos} size={R * 2.4}>
-        <Orb size={R * 2} color="#FF7CF2" />
+        <Orb size={R * 2} color="#FF9A3C" />
       </Mover>
     </>
   );
@@ -108,6 +107,8 @@ export default defineGame({
   category: 'timing',
   inputs: ['tap'],
   rtBase: 260,
+  targetScale: 0.7,
   accent: ACCENT,
+  burst: 'leaf',
   Component: BounceKeeper,
 });

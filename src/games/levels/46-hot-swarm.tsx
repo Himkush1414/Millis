@@ -5,15 +5,20 @@
 import { useMemo } from 'react';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { dist } from '../kit/geometry';
-import { buildPath, pathPoint, randomWaypoints, type TimedPath } from '../kit/path';
-import { Backdrop, Glyph, Mover } from '../kit/primitives';
-import { EXPIRY_GRACE_MS, type GameProps } from '../kit/types';
+import { dist, PLAY } from '../kit/geometry';
+import { buildPath, pathPoint, type TimedPath } from '../kit/path';
+import { Glyph, Mover } from '../kit/primitives';
+import { EXPIRY_GRACE_MS, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FF9B3D';
-const PLAIN = 'rgba(234,246,255,0.75)';
+const ACCENT = '#FFD94A';
+const PLAIN = '#A9A2C4';
 const DECOY = '#FF7CF2';
-const R = 46;
+const R = 54;
+const COLS = 3;
+const ROWS = 4;
+const TOP = 210;
+const CELL_W = (PLAY.right - PLAY.left) / COLS;
+const CELL_H = 235;
 
 interface Dot {
   path: TimedPath;
@@ -32,8 +37,8 @@ function DotView({ path, kind }: { path: TimedPath; kind: Dot['kind'] }) {
     [xs, ys, ts],
   );
   return (
-    <Mover pos={pos} size={R * 2.6}>
-      {kind === 'hot' ? <Glyph shape="star" size={R * 2.4} color={ACCENT} /> : kind === 'decoy' ? <Glyph shape="diamond" size={R * 2.1} color={DECOY} /> : <Glyph shape="circle" size={R * 1.4} color={PLAIN} />}
+    <Mover pos={pos} size={R * 3}>
+      {kind === 'hot' ? <Glyph shape="star" size={R * 2.8} color={ACCENT} /> : kind === 'decoy' ? <Glyph shape="diamond" size={R * 2.5} color={DECOY} /> : <Glyph shape="circle" size={R * 1.75} color={PLAIN} />}
     </Mover>
   );
 }
@@ -42,9 +47,13 @@ function HotSwarm({ api }: GameProps) {
   const rerender = useRerender();
   const n = 7 + Math.round(api.d.complexity * 4);
   const sim = useSim(() => {
-    const dots: Dot[] = Array.from({ length: n }, () => {
-      const pts = randomWaypoints(api.rng, 90, R + 30, 180);
-      return { path: buildPath(pts.slice(1), 110 * api.d.speed), kind: 'plain' as const, since: 0, win: 0 };
+    // Each ball simmers in its own cell of a 3 × 4 grid, so two never overlap and a tap is never a guess.
+    const cells = api.rng.shuffle(Array.from({ length: COLS * ROWS }, (_, i) => i)).slice(0, n);
+    const dots: Dot[] = cells.map((cell) => {
+      const cx = PLAY.left + CELL_W * ((cell % COLS) + 0.5);
+      const cy = TOP + CELL_H * (Math.floor(cell / COLS) + 0.5);
+      const pts: Point[] = Array.from({ length: 90 }, () => ({ x: cx + api.rng.range(-1, 1) * (CELL_W / 2 - R), y: cy + api.rng.range(-1, 1) * (CELL_H / 2 - R) }));
+      return { path: buildPath(pts, 55 * api.d.speed), kind: 'plain' as const, since: 0, win: 0 };
     });
     return { dots, nextAt: api.firstEventAt + 300, lastHot: -1 };
   });
@@ -110,7 +119,6 @@ function HotSwarm({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="hex" color={ACCENT} />
       {sim.dots.map((d, i) => (
         <DotView key={i} path={d.path} kind={d.kind} />
       ))}
@@ -128,5 +136,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'spark',
   Component: HotSwarm,
 });

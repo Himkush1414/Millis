@@ -6,10 +6,10 @@
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph, StageText } from '../kit/primitives';
+import { DrainBar, Glyph, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FF3B5C';
@@ -21,6 +21,25 @@ const DOOR_W = 230;
 const DOOR_H = 420;
 
 type Phase = 'arm' | 'hold' | 'open' | 'flicker';
+
+/** One door leaf, hazard stripes on the edge where the two meet. */
+function Panel({ flip }: { flip?: boolean }) {
+  const edge = DOOR_W - 58;
+  return (
+    <Svg width={DOOR_W} height={DOOR_H} viewBox={`0 0 ${DOOR_W} ${DOOR_H}`} style={flip ? { transform: [{ scaleX: -1 }] } : undefined}>
+      <Rect width={DOOR_W} height={DOOR_H} rx={16} fill="#5E1A2C" />
+      <Rect width={DOOR_W} height={DOOR_H - 16} rx={16} fill="#B9455B" />
+      <Rect x={22} y={26} width={edge - 40} height={150} rx={18} fill="#93304A" />
+      <Rect x={22} y={206} width={edge - 40} height={160} rx={18} fill="#93304A" />
+      <Rect x={edge} y={0} width={58} height={DOOR_H - 16} fill="#FFC53D" />
+      {[0, 1, 2, 3, 4].map((k) => (
+        <Path key={k} d={`M${edge} ${30 + k * 80}L${DOOR_W} ${-10 + k * 80}V${30 + k * 80}L${edge} ${70 + k * 80}Z`} fill="#2B0E18" />
+      ))}
+      <Circle cx={46} cy={101} r={9} fill="#E7899A" />
+      <Circle cx={46} cy={286} r={9} fill="#E7899A" />
+    </Svg>
+  );
+}
 
 function Doors({ openAt, flickAt, closedAt }: { openAt: number; flickAt: number; closedAt: number }) {
   const clock = useClock();
@@ -40,18 +59,14 @@ function Doors({ openAt, flickAt, closedAt }: { openAt: number; flickAt: number;
     if (flickAt >= 0 && t >= flickAt && t < flickAt + 220) dx = Math.sin(((t - flickAt) / 220) * Math.PI) * 26;
     return { transform: [{ translateX: dx }] };
   });
-  const door = { position: 'absolute' as const, top: GATE_Y - DOOR_H / 2, width: DOOR_W, height: DOOR_H, backgroundColor: '#2A0710', borderWidth: 6, borderColor: ACCENT, borderRadius: 14 };
+  const door = { position: 'absolute' as const, top: GATE_Y - DOOR_H / 2, width: DOOR_W, height: DOOR_H };
   return (
     <>
       <Animated.View pointerEvents="none" style={[door, { left: CX - DOOR_W }, left]}>
-        <Svg width={DOOR_W - 12} height={DOOR_H - 12}>
-          {Array.from({ length: 6 }, (_, k) => <Path key={k} d={`M0 ${40 + k * 64} L${DOOR_W} ${10 + k * 64}`} stroke={ACCENT} strokeOpacity={0.35} strokeWidth={10} />)}
-        </Svg>
+        <Panel />
       </Animated.View>
       <Animated.View pointerEvents="none" style={[door, { left: CX }, right]}>
-        <Svg width={DOOR_W - 12} height={DOOR_H - 12}>
-          {Array.from({ length: 6 }, (_, k) => <Path key={k} d={`M0 ${10 + k * 64} L${DOOR_W} ${40 + k * 64}`} stroke={ACCENT} strokeOpacity={0.35} strokeWidth={10} />)}
-        </Svg>
+        <Panel flip />
       </Animated.View>
     </>
   );
@@ -165,7 +180,6 @@ function LaserGate({ api }: GameProps) {
   const armWait = sim.phase === 'arm';
   return (
     <>
-      <Backdrop motif="circuit" color={ACCENT} />
       <Doors key={`${sim.openAt}-${sim.flickAt}`} openAt={sim.openAt} flickAt={sim.flickAt} closedAt={sim.closedAt} />
       {sim.phase === 'open' ? (
         <>
@@ -177,9 +191,11 @@ function LaserGate({ api }: GameProps) {
       ) : null}
       {sim.laserAt >= 0 ? <Laser key={sim.laserAt} at={sim.laserAt} /> : null}
       {/* the core and its shield */}
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 70, top: CORE_Y - 70, width: 140, height: 140, borderRadius: 70, backgroundColor: '#FFE3EA', borderWidth: 8, borderColor: ACCENT }} />
-      {holding ? <View pointerEvents="none" style={{ position: 'absolute', left: CX - 150, top: CORE_Y - 150, width: 300, height: 300, borderRadius: 150, borderWidth: 10, borderColor: SHIELD, backgroundColor: 'rgba(124,247,255,0.12)' }} /> : null}
-      <StageText x={CX} y={CORE_Y + 210} size={40} color={armWait ? SHIELD : 'rgba(255,255,255,0.5)'}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 70, top: CORE_Y - 70, width: 140, height: 140 }}>
+        <Glyph shape="circle" size={140} color="#FFC2CF" />
+      </View>
+      {holding ? <View pointerEvents="none" style={{ position: 'absolute', left: CX - 150, top: CORE_Y - 150, width: 300, height: 300, borderRadius: 150, borderWidth: 22, borderColor: SHIELD, backgroundColor: 'rgba(124,247,255,0.28)' }} /> : null}
+      <StageText x={CX} y={CORE_Y + 210} size={40} color={armWait ? SHIELD : 'rgba(255,255,255,0.88)'}>
         {armWait ? (sim.first ? 'Press & HOLD to shield' : 'HOLD again — quick!') : sim.phase === 'open' ? 'RELEASE!' : 'hold… wait for ▲'}
       </StageText>
       {armWait && sim.deadline >= 0 ? <DrainBar key={`arm${sim.deadline}`} x={CX} y={CORE_Y + 280} width={360} t0={sim.deadline - rearm} dur={rearm} color={ACCENT} /> : null}
@@ -197,6 +213,7 @@ export default defineGame({
   inputs: ['hold'],
   rtBase: 300,
   accent: ACCENT,
+  burst: 'spark',
   extraSounds: ['g_laser-gate_laser'],
   Component: LaserGate,
 });

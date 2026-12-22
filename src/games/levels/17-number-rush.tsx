@@ -10,10 +10,10 @@ import { fonts } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist, spawnPoint } from '../kit/geometry';
-import { Backdrop, DrainBar } from '../kit/primitives';
+import { DrainBar } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FF6A3D';
+const ACCENT = '#FFE066';
 const R = 78;
 
 interface Bubble extends Point {
@@ -36,8 +36,8 @@ function BubbleView({ b, t0, win, cx, cy }: { b: Bubble; t0: number; win: number
     return { opacity: pop, transform: [{ translateX: (cx - b.x) * 0.22 * k * k }, { translateY: (cy - b.y) * 0.22 * k * k }, { scale: 0.6 + 0.4 * pop }] };
   });
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: b.x - R, top: b.y - R, width: R * 2, height: R * 2, borderRadius: R, borderWidth: 5, borderColor: b.done ? 'rgba(255,255,255,0.15)' : ACCENT, backgroundColor: b.done ? 'transparent' : 'rgba(255,106,61,0.14)', alignItems: 'center', justifyContent: 'center' }, st]}>
-      {!b.done ? <Text style={{ fontFamily: fonts.monoBold, fontSize: 64, color: '#FFF3EC' }}>{b.n}</Text> : null}
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: b.x - R, top: b.y - R, width: R * 2, height: R * 2, borderRadius: R, borderWidth: b.done ? 5 : 0, borderBottomWidth: b.done ? 5 : 14, borderColor: b.done ? 'rgba(255,255,255,0.35)' : '#D9A24A', backgroundColor: b.done ? 'transparent' : '#FFF1D6', alignItems: 'center', justifyContent: 'center' }, st]}>
+      {!b.done ? <Text style={{ fontFamily: fonts.monoBold, fontSize: 68, color: '#7A2E12' }}>{b.n}</Text> : null}
     </Animated.View>
   );
 }
@@ -100,13 +100,12 @@ function NumberRush({ api }: GameProps) {
   const cy = c ? c.bubbles.reduce((a, b) => a + b.y, 0) / c.bubbles.length : 0;
   return (
     <>
-      <Backdrop motif="hex" color={ACCENT} />
       {c ? (
         <View key={c.id} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
           {c.bubbles.map((b) => (
             <BubbleView key={b.n} b={{ ...b }} t0={c.t0} win={c.win} cx={cx} cy={cy} />
           ))}
-          <DrainBar x={STAGE_W / 2} y={120} width={600} t0={c.t0} dur={c.win} color={ACCENT} />
+          <DrainBar x={STAGE_W / 2} y={120} width={600} t0={c.t0} dur={c.win} color="#FFE066" />
         </View>
       ) : null}
     </>
@@ -124,5 +123,6 @@ export default defineGame({
   rtBase: 300,
   targetScale: 0.55,
   accent: ACCENT,
+  burst: 'bubble',
   Component: NumberRush,
 });

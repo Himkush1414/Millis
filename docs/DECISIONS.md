@@ -124,3 +124,20 @@ These were removed because they looked like a chat UI, an AI badge or a watermar
 - **Fail screen:** the level and average reaction in ms, then one line on what went wrong, then Revive (gold, if a key is available) or Retry, then Menu.
 - **Play screen:** nothing at the bottom, so the stage gets that space.
 - **Main menu:** phones keep Play low, where the thumb is. Tablets centre the whole group.
+
+## 19. Game feel (Phase 2)
+
+- **Fifty places, one language.** Every game has its own painted world (`src/games/scenes/`), drawn from what you do in it. Pieces are moulded: a solid colour, a darker lip below, light from the top. No glows, no hairlines, no near-black cards.
+- **A world is one static SVG.** It never animates, so it costs nothing per frame. White text must reach 3:1 on every sky (test).
+- **Grades run from a fast human to the window's edge.** "Blazing" is 15% under the skilled time for that mechanic, "Close" is the last tenth of the window. The earlier rule used a fixed 240 ms, which nobody could reach on the late levels. A test proves all five grades can be reached on all 50 levels.
+- **Timing games grade the miss distance** (`api.onTime(err, tol)`): Zero Stop, Pulse Sync, Clock Stop, Blackout Arrival, Hold Rings, Beat Lanes.
+- **Near miss.** "Close" is a smaller burst, a softer sound and a lighter tap. The dodging games (11, 20, 31) award it for leaving a lane in the last 150 ms.
+- **Particles belong to the world.** Eight kinds (spark, dot, shard, leaf, drop, bubble, pixel, chip), set per game as `burst`. Reach grows with the grade.
+- **Human-speed players.** `src/games/testing/bots.ts` holds one player per game that knows the rules, reacts at human speed (300 ms simple, 350 ms decision, 430 ms choice, 700 ms search, screen delay included) and moves a finger at 2.8 stage units per ms. All 50 games must be cleared, with at least 10% of the reaction to spare on every timed hit.
+- **What the players found, and the fix:**
+  - 47 timed a decision as a simple reaction. It could not be won at human speed. Base time 230 → 310 ms.
+  - 30, 48, 49 and 50 left almost no slack. Base times raised by 7 to 25%.
+  - 26 could drop a spiked orb between two glowing ones, with no way through. Spiked orbs now keep 200 units clear of the path between them.
+  - 46 let balls overlap, so a correct tap could hit the wrong one. Each ball now keeps to its own cell.
+  - 19, 38 and 47 took over 80 seconds. They now end in about a minute.
+- **Budget.** At most 100 animated views per game, effects included (test). The busiest is measured with the players.

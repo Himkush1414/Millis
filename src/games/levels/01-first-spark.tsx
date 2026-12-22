@@ -6,10 +6,10 @@
 import { useTicker, usePointer, useRerender, useSim } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist, spawnPoint } from '../kit/geometry';
-import { ApproachRing, Backdrop, Orb, Sprite } from '../kit/primitives';
+import { ApproachRing, Orb, Sprite } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#5EF2FF';
+const ACCENT = '#FFD94A';
 
 interface Spark extends Point {
   id: number;
@@ -21,7 +21,7 @@ interface Spark extends Point {
 function FirstSpark({ api }: GameProps) {
   const rerender = useRerender();
   const sim = useSim(() => ({ spark: null as Spark | null, nextAt: api.firstEventAt, last: [] as Point[], id: 0 }));
-  const r = 82 - 26 * api.d.complexity;
+  const r = 90 - 26 * api.d.complexity;
 
   useTicker((t) => {
     const s = sim.spark;
@@ -58,7 +58,6 @@ function FirstSpark({ api }: GameProps) {
   const s = sim.spark;
   return (
     <>
-      <Backdrop motif="dots" color={ACCENT} />
       {s && (
         <>
           <ApproachRing key={`ring${s.id}`} x={s.x} y={s.y} size={s.r * 2} t0={s.t0} window={s.win} color={ACCENT} />
@@ -81,5 +80,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 240,
   accent: ACCENT,
+  burst: 'spark',
   Component: FirstSpark,
 });

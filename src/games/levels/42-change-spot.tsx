@@ -7,12 +7,17 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
-import { Backdrop, DrainBar, Glyph, StageText, type Shape } from '../kit/primitives';
+import { DrainBar, Glyph, StageText, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFCF8A';
+const ACCENT = '#FFE0A6';
 const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'star', 'diamond', 'hex', 'heart', 'arrow', 'moon', 'bolt', 'cross', 'drop'];
-const SIZE = 100;
+const SIZE = 104;
+const COLS = 4;
+const ROWS = 4;
+const CELL_W = (PLAY.right - PLAY.left) / COLS;
+const CELL_H = 220;
+const NUDGE = 38;
 /** Shapes whose 90° and 180° turns look different (a turned square would be invisible). */
 const ASYMMETRIC: Shape[] = ['triangle', 'arrow', 'moon', 'heart', 'drop'];
 
@@ -49,16 +54,14 @@ function ChangeSpot({ api }: GameProps) {
   useTicker((t) => {
     const r = sim.r;
     if (!r && t >= sim.nextAt && api.isActive()) {
-      const items: Item[] = [];
-      for (let i = 0; i < n; i++) {
-        let best: Point = { x: STAGE_W / 2, y: 700 };
-        for (let k = 0; k < 50; k++) {
-          const p = { x: api.rng.range(PLAY.left + SIZE / 2, PLAY.right - SIZE / 2), y: api.rng.range(300, 1150) };
-          best = p;
-          if (items.every((o) => dist(o, p) > SIZE * 1.5)) break;
-        }
-        items.push({ ...best, shape: api.rng.pick(SHAPES), rot: api.rng.pick([0, 0, 90, 180]) });
-      }
+      // One shape per cell of a 4×4 grid, nudged inside its cell: random, but never overlapping.
+      const cells = api.rng.shuffle(Array.from({ length: COLS * ROWS }, (_, i) => i)).slice(0, n);
+      const items: Item[] = cells.map((c) => ({
+        x: PLAY.left + ((c % COLS) + 0.5) * CELL_W + api.rng.range(-NUDGE, NUDGE),
+        y: 290 + (Math.floor(c / COLS) + 0.5) * CELL_H + api.rng.range(-NUDGE, NUDGE),
+        shape: api.rng.pick(SHAPES),
+        rot: api.rng.pick([0, 0, 90, 180]),
+      }));
       const changed = api.rng.int(0, n - 1);
       const orig = items[changed] as Item;
       // subtle changes (a turn) become more common as levels rise
@@ -105,7 +108,6 @@ function ChangeSpot({ api }: GameProps) {
   const r = sim.r;
   return (
     <>
-      <Backdrop motif="dots" color={ACCENT} />
       {r
         ? r.items.map((it, i) => (
             <ItemView key={`${r.id}-${i}a`} it={it} from={0} to={r.blinkAt} />
@@ -117,7 +119,7 @@ function ChangeSpot({ api }: GameProps) {
           ))
         : null}
       {r ? <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={1230} width={600} t0={r.findAt} dur={r.win} color={ACCENT} /> : null}
-      <StageText x={STAGE_W / 2} y={210} size={32} color="rgba(255,255,255,0.5)">spot the change</StageText>
+      <StageText x={STAGE_W / 2} y={210} size={32} color="rgba(255,255,255,0.88)">spot the change</StageText>
     </>
   );
 }
@@ -132,5 +134,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 820,
   accent: ACCENT,
+  burst: 'chip',
   Component: ChangeSpot,
 });

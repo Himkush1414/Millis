@@ -10,7 +10,7 @@ import Svg, { Path } from 'react-native-svg';
 import { requestFlash } from '@/engine/flashGuard';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FFD45E';
@@ -37,10 +37,10 @@ function Core({ round, soft }: { round: Round | null; soft: boolean }) {
       const k = (t - p) / 180;
       if (k >= 0 && k < 1) glow = Math.max(glow, 0.42 * (1 - k));
     }
-    return { opacity: 0.35 + glow, transform: [{ scale: 1 + glow * 0.25 }] };
+    return { opacity: 0.8 + glow * 0.45, transform: [{ scale: 1 + glow * 0.25 }] };
   });
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 150, top: CY - 150, width: 300, height: 300, borderRadius: 150, backgroundColor: soft ? '#5A4A1A' : '#8A6A10', borderWidth: 6, borderColor: ACCENT }, st]} />
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 150, top: CY - 150, width: 300, height: 300, borderRadius: 150, backgroundColor: soft ? '#6E2A2E' : '#7E2C2E', borderWidth: 16, borderColor: '#FF9A3C' }, st]} />
   );
 }
 
@@ -111,7 +111,6 @@ function LimitBreak({ api }: GameProps) {
   const r = sim.r;
   return (
     <>
-      <Backdrop motif="rays" color={ACCENT} />
       <Core round={r} soft={api.reduceFlashing} />
       {r && sim.lit ? (
         <>
@@ -124,7 +123,7 @@ function LimitBreak({ api }: GameProps) {
         </>
       ) : null}
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: CY + 330, width: STAGE_W }}>
-        <StageText x={CX} y={0} size={34} color="rgba(255,255,255,0.5)">{r ? (sim.lit ? '' : 'charging… wait for ignition') : ''}</StageText>
+        <StageText x={CX} y={0} size={34} color="rgba(255,255,255,0.88)">{r ? (sim.lit ? '' : 'charging… wait for ignition') : ''}</StageText>
       </View>
     </>
   );
@@ -138,7 +137,8 @@ export default defineGame({
   hint: 'The core charges, sometimes with faint pre-pulses — those are fakes. When it bursts into a blazing star, tap. This is the edge of human speed.',
   category: 'fake-out',
   inputs: ['tap'],
-  rtBase: 230,
+  rtBase: 260,
   accent: ACCENT,
+  burst: 'spark',
   Component: LimitBreak,
 });

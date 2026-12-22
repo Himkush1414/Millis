@@ -9,13 +9,13 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, StageText } from '../kit/primitives';
+import { StageText, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#9C8CFF';
+const ACCENT = '#FFD94A';
 const GATE_X = 760;
 const START_X = 110;
-const R = 34;
+const R = 42;
 
 interface Shot {
   id: number;
@@ -48,9 +48,11 @@ function Comet({ s }: { s: Shot }) {
             <Stop offset="1" stopColor={ACCENT} stopOpacity={0.8} />
           </LinearGradient>
         </Defs>
-        <Rect x={0} y={R - 12} width={150} height={24} rx={12} fill={`url(#tail${s.id})`} />
+        <Rect x={0} y={R - 26} width={150} height={52} rx={26} fill={`url(#tail${s.id})`} />
       </Svg>
-      <View style={{ position: 'absolute', left: 150 - R, top: 0, width: R * 2, height: R * 2, borderRadius: R, backgroundColor: '#F2FBFF', borderWidth: 5, borderColor: ACCENT }} />
+      <View style={{ position: 'absolute', left: 150 - R - 6, top: -6 }}>
+        <Glyph shape="circle" size={R * 2 + 12} color="#FFF1B8" />
+      </View>
     </Animated.View>
   );
 }
@@ -84,8 +86,7 @@ function BlackoutArrival({ api }: GameProps) {
         api.fail(err < 0 ? `${-err} ms early` : `${err} ms late`, { x: GATE_X, y: s.y }, err > 0 ? err - tol : undefined);
         return;
       }
-      api.callout(`${err > 0 ? '+' : err < 0 ? '−' : '±'}${Math.abs(err)} ms`, 'good');
-      api.success(undefined, { x: GATE_X, y: s.y });
+      api.onTime(err, tol, { x: GATE_X, y: s.y });
       sim.nextAt = p.t + api.gap(900) + 300;
     },
   });
@@ -93,11 +94,10 @@ function BlackoutArrival({ api }: GameProps) {
   const s = sim.s;
   return (
     <>
-      <Backdrop motif="stars" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 5, top: 250, width: 10, height: 900, borderRadius: 5, backgroundColor: '#FF7CF2', opacity: 0.85 }} />
-      {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 2, width: GATE_X - START_X, height: 4, backgroundColor: 'rgba(124,247,255,0.15)' }} /> : null}
+      <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 24, top: 250, width: 48, height: 900, borderRadius: 24, backgroundColor: '#FF8FEA', borderRightWidth: 16, borderRightColor: '#A6479E' }} />
+      {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 5, width: GATE_X - START_X, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.32)' }} /> : null}
       {s ? <Comet key={s.id} s={s} /> : null}
-      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.5)">{`tap when it reaches the gate · ±${tol} ms`}</StageText>
+      <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`tap as it hits the gate · ±${tol} ms`}</StageText>
     </>
   );
 }
@@ -112,5 +112,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  burst: 'spark',
   Component: BlackoutArrival,
 });

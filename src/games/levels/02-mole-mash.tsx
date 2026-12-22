@@ -8,7 +8,6 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#7CF29A';
@@ -156,11 +155,10 @@ function MoleMash({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="dots" color={ACCENT} />
       {Array.from({ length: 9 }, (_, i) => {
         const h = holeCenter(i);
         return (
-          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2, top: h.y - 34, width: HOLE_W, height: 68, borderRadius: 34, backgroundColor: '#05070D', borderWidth: 4, borderColor: '#2B5C3F' }} />
+          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2, top: h.y - 34, width: HOLE_W, height: 68, borderRadius: 34, backgroundColor: '#0E2A20', borderWidth: 6, borderColor: '#8A5A34' }} />
         );
       })}
       {sim.critters.map((c) => (
@@ -168,7 +166,7 @@ function MoleMash({ api }: GameProps) {
       ))}
       {Array.from({ length: 9 }, (_, i) => {
         const h = holeCenter(i);
-        return <View key={`lip${i}`} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2 - 6, top: h.y, width: HOLE_W + 12, height: 34, borderBottomLeftRadius: 40, borderBottomRightRadius: 40, backgroundColor: '#1D3B2A' }} />;
+        return <View key={`lip${i}`} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2 - 6, top: h.y, width: HOLE_W + 12, height: 34, borderBottomLeftRadius: 40, borderBottomRightRadius: 40, backgroundColor: '#8A5A34' }} />;
       })}
       {sim.swing ? <Hammer key={sim.swing.t0} at={sim.swing.at} t0={sim.swing.t0} /> : null}
     </>
@@ -185,6 +183,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 300,
   accent: ACCENT,
+  burst: 'leaf',
   extraSounds: ['g_mole-mash_bomb'],
   Component: MoleMash,
 });

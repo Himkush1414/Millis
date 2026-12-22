@@ -9,10 +9,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, DrainBar, Glyph } from '../kit/primitives';
+import { DrainBar, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFA94D';
+const ACCENT = '#FFC46B';
 const CX = STAGE_W / 2;
 const CY = 760;
 const RING_R = 240;
@@ -62,8 +62,9 @@ function RingView({ ring }: { ring: Ring }) {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 300, top: CY - 300, width: 600, height: 600 }, style]}>
       <Svg width={600} height={600}>
-        <Path d={arcPath(ring.gap)} stroke={ACCENT} strokeWidth={34} fill="none" strokeLinecap="butt" />
-        <Path d={arcPath(ring.gap)} stroke="#FFF3C9" strokeWidth={6} fill="none" />
+        <Path d={arcPath(ring.gap)} stroke="#5A2414" strokeWidth={64} fill="none" />
+        <Path d={arcPath(ring.gap)} stroke={ACCENT} strokeWidth={46} fill="none" />
+        <Path d={arcPath(ring.gap)} stroke="#FFE7B8" strokeWidth={10} fill="none" />
       </Svg>
     </Animated.View>
   );
@@ -124,9 +125,8 @@ function GapHop({ api }: GameProps) {
   const r = sim.ring;
   return (
     <>
-      <Backdrop motif="rings" color={ACCENT} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - 50, top: CY - RING_R - 150 }}>
-        <Glyph shape="triangle" size={100} color="rgba(255,255,255,0.75)" />
+        <Glyph shape="triangle" size={100} color="#FFFFFF" />
       </View>
       {r ? <RingView key={r.id} ring={r} /> : null}
       {r ? <DrainBar key={`d${r.id}`} x={CX} y={CY + RING_R + 120} width={440} t0={r.t0} dur={r.life} color={ACCENT} /> : null}
@@ -145,6 +145,9 @@ function Hopper({ hopAt }: { hopAt: number }) {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 52, top: CY - 52, width: 104, height: 104 }, st]}>
       <Glyph shape="circle" size={104} color="#FFF3C9" />
+      <Svg width={104} height={104} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
+        <Path d="M37 44V56M63 44V56" stroke="#3A1810" strokeWidth={9} strokeLinecap="round" />
+      </Svg>
     </Animated.View>
   );
 }
@@ -159,5 +162,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 300,
   accent: ACCENT,
+  burst: 'dot',
   Component: GapHop,
 });

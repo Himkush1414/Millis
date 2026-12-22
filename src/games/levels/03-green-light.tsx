@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { ApproachRing, Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { ApproachRing, Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#3DFFA0';
@@ -24,12 +24,16 @@ interface Signal {
 
 function Tower() {
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: CX - 210, top: CY - 330, width: 420, height: 660 }}>
-      <Svg width={420} height={660} viewBox="0 0 420 660">
-        <Rect x={20} y={20} width={380} height={620} rx={80} fill="#0B1020" stroke="#22304A" strokeWidth={8} />
-        <Rect x={60} y={60} width={300} height={540} rx={60} fill="#070A14" />
-        <Circle cx={210} cy={330} r={150} fill="none" stroke="#1A2338" strokeWidth={10} />
-        <Path d="M180 640 V700 M240 640 V700" stroke="#22304A" strokeWidth={14} />
+    <View pointerEvents="none" style={{ position: 'absolute', left: CX - 210, top: CY - 1130, width: 420, height: 1480 }}>
+      <Svg width={420} height={1480} viewBox="0 -800 420 1480">
+        <Path d="M120 -800V40M300 -800V40" stroke="#17153A" strokeWidth={16} />
+        <Rect x={20} y={42} width={380} height={612} rx={80} fill="#17153A" />
+        <Rect x={20} y={20} width={380} height={612} rx={80} fill="#6260BC" />
+        <Path d="M100 27H320" stroke="#A9A6F2" strokeWidth={10} strokeLinecap="round" />
+        <Rect x={52} y={56} width={316} height={540} rx={58} fill="#25234F" />
+        <Circle cx={210} cy={326} r={158} fill="#100F30" />
+        <Path d="M34 318C40 90 380 90 386 318L356 318C336 170 84 170 64 318Z" fill="#8683E0" />
+        <Path d="M170 560H250" stroke="#4A4896" strokeWidth={14} strokeLinecap="round" />
       </Svg>
     </View>
   );
@@ -84,7 +88,6 @@ function GreenLight({ api }: GameProps) {
   const s = sim.sig;
   return (
     <>
-      <Backdrop motif="rays" color={ACCENT} />
       <Tower />
       {s ? (
         <>
@@ -114,7 +117,7 @@ function GreenLight({ api }: GameProps) {
           <StageText x={CX} y={CY + 400} size={64} color={s.kind === 'go' ? ACCENT : STOP_C}>{s.kind === 'go' ? 'GO' : 'STOP'}</StageText>
         </>
       ) : (
-        <StageText x={CX} y={CY + 400} size={40} color="rgba(255,255,255,0.35)">wait…</StageText>
+        <StageText x={CX} y={CY + 400} size={40} color="rgba(255,255,255,0.88)">wait…</StageText>
       )}
     </>
   );
@@ -130,5 +133,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 270,
   accent: ACCENT,
+  burst: 'chip',
   Component: GreenLight,
 });

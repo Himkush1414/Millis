@@ -7,11 +7,11 @@ import Svg, { Line } from 'react-native-svg';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
-import { ApproachRing, Backdrop, Glyph, Sprite } from '../kit/primitives';
+import { ApproachRing, Glyph, Sprite } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FF9DE2';
-const R = 74;
+const ACCENT = '#FFF1C9';
+const R = 80;
 
 interface Twin extends Point {
   hit: boolean;
@@ -75,19 +75,18 @@ function TwinTaps({ api }: GameProps) {
   const p = sim.pair;
   return (
     <>
-      <Backdrop motif="hex" color={ACCENT} />
       {p ? (
         <>
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
             <Svg width={STAGE_W} height={STAGE_H}>
-              <Line x1={p.a.x} y1={p.a.y} x2={p.b.x} y2={p.b.y} stroke={ACCENT} strokeOpacity={0.3} strokeWidth={6} strokeDasharray="10 16" />
+              <Line x1={p.a.x} y1={p.a.y} x2={p.b.x} y2={p.b.y} stroke={ACCENT} strokeOpacity={0.7} strokeWidth={10} strokeDasharray="10 16" />
             </Svg>
           </View>
           {[p.a, p.b].map((s, i) => (
             <View key={`${p.id}-${i}`} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
               {!s.hit ? <ApproachRing x={s.x} y={s.y} size={R * 2} t0={p.t0} window={p.win} color={ACCENT} /> : null}
               <Sprite x={s.x} y={s.y} size={R * 2.4} t0={p.t0}>
-                <Glyph shape={s.hit ? 'ring' : 'heart'} size={R * 2} color={s.hit ? 'rgba(255,157,226,0.35)' : ACCENT} />
+                <Glyph shape={s.hit ? 'ring' : 'heart'} size={R * 2} color={s.hit ? 'rgba(255,241,201,0.5)' : ACCENT} />
               </Sprite>
             </View>
           ))}
@@ -107,5 +106,6 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 380,
   accent: ACCENT,
+  burst: 'leaf',
   Component: TwinTaps,
 });

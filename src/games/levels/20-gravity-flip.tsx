@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Mover } from '../kit/primitives';
+import { Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FFA8D8';
@@ -26,6 +26,8 @@ interface Spike {
   t0: number;
   side: 'floor' | 'ceil';
   passed: boolean;
+  /** Flipped away from this spike at the last moment. */
+  close?: boolean;
 }
 
 function SpikeView({ s, v }: { s: Spike; v: number }) {
@@ -36,7 +38,7 @@ function SpikeView({ s, v }: { s: Spike; v: number }) {
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: y, width: SPIKE_W, height: 110 }, st]}>
       <Svg width={SPIKE_W} height={110} viewBox="0 0 90 110">
-        <Path d={s.side === 'floor' ? 'M0 110 L22 20 L45 110 L68 0 L90 110 Z' : 'M0 0 L22 90 L45 0 L68 110 L90 0 Z'} fill="#3A0F1A" stroke="#FF5D73" strokeWidth={5} strokeLinejoin="round" />
+        <Path d={s.side === 'floor' ? 'M0 110 L22 20 L45 110 L68 0 L90 110 Z' : 'M0 0 L22 90 L45 0 L68 110 L90 0 Z'} fill="#FF5D73" stroke="#FFC2CC" strokeWidth={5} strokeLinejoin="round" />
       </Svg>
     </Animated.View>
   );
@@ -70,7 +72,7 @@ function GravityFlip({ api }: GameProps) {
       }
       if (x <= PX - PR - SPIKE_W / 2) {
         s.passed = true;
-        api.success(undefined, { x: PX, y: surfaceY === FLOOR ? FLOOR - 140 : CEIL + 140 });
+        api.success(undefined, { x: PX, y: surfaceY === FLOOR ? FLOOR - 140 : CEIL + 140 }, s.close);
       }
     }
     const before = sim.spikes.length;
@@ -93,6 +95,8 @@ function GravityFlip({ api }: GameProps) {
   usePointer({
     down: (p) => {
       const cur = yAt(p.t);
+      const ahead = sim.spikes.find((s) => !s.passed && s.side === sim.side);
+      if (ahead) ahead.close = (xOf(ahead, p.t) - PX - PR - SPIKE_W / 2) / v < FLIP_MS + 130;
       sim.side = sim.side === 'floor' ? 'ceil' : 'floor';
       // start the flip from wherever we are (supports flipping mid-flip)
       const to = sim.side === 'floor' ? FLOOR : CEIL;
@@ -121,15 +125,14 @@ function GravityFlip({ api }: GameProps) {
 
   return (
     <>
-      <Backdrop motif="lanes" color={ACCENT} lanes={2} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: FLOOR + PR, width: STAGE_W, height: 10, backgroundColor: ACCENT, opacity: 0.7 }} />
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: CEIL - PR - 10, width: STAGE_W, height: 10, backgroundColor: ACCENT, opacity: 0.7 }} />
       {sim.spikes.map((s) => (
         <SpikeView key={s.id} s={s} v={v} />
       ))}
-      <Mover pos={pos} rotate={rot} size={PR * 2.4}>
-        <Svg width={PR * 2} height={PR * 2} viewBox="0 0 100 100">
-          <Path d="M10 90 L50 8 L90 90 Z" fill="#FFF3C9" stroke={ACCENT} strokeWidth={6} strokeLinejoin="round" />
+      <Mover pos={pos} rotate={rot} size={PR * 2.8}>
+        <Svg width={PR * 2.4} height={PR * 2.4} viewBox="0 0 100 100">
+          <Path d="M10 90 L50 8 L90 90 Z" fill="#FFD94A" stroke="#FFF6D0" strokeWidth={6} strokeLinejoin="round" />
           <Path d="M40 62 h6 M54 62 h6" stroke="#2A1A00" strokeWidth={7} strokeLinecap="round" />
         </Svg>
       </Mover>
@@ -147,5 +150,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 330,
   accent: ACCENT,
+  burst: 'dot',
   Component: GravityFlip,
 });

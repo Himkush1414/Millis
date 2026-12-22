@@ -9,7 +9,7 @@ import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
 import { buildPath, pathPoint, randomWaypoints, type TimedPath } from '../kit/path';
-import { Backdrop, DrainBar, Mover, StageText } from '../kit/primitives';
+import { DrainBar, Mover, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#C9B8FF';
@@ -138,7 +138,6 @@ function GhostTracking({ api }: GameProps) {
   const r = sim.r;
   return (
     <>
-      <Backdrop motif="stars" color={ACCENT} />
       {r ? (
         <View key={r.id} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
           {r.paths.map((path, i) => (
@@ -147,7 +146,7 @@ function GhostTracking({ api }: GameProps) {
           <DrainBar key={`w${r.id}`} x={STAGE_W / 2} y={1240} width={560} t0={r.stopAt} dur={r.win} color={ACCENT} />
         </View>
       ) : null}
-      <StageText x={STAGE_W / 2} y={200} size={36} color={sim.marking ? MARK : 'rgba(255,255,255,0.5)'}>
+      <StageText x={STAGE_W / 2} y={200} size={36} color={sim.marking ? MARK : 'rgba(255,255,255,0.88)'}>
         {r ? (sim.marking ? 'Track the starred ghost' : 'keep your eyes on it…') : ''}
       </StageText>
     </>
@@ -165,5 +164,6 @@ export default defineGame({
   rtBase: 420,
   targetScale: 0.45,
   accent: ACCENT,
+  burst: 'bubble',
   Component: GhostTracking,
 });

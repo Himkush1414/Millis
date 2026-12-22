@@ -8,10 +8,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist, spawnPoint } from '../kit/geometry';
-import { ApproachRing, Backdrop, StageText } from '../kit/primitives';
+import { ApproachRing, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FF7CF2';
+const ACCENT = '#FFE066';
 const R = 120;
 
 interface Ring extends Point {
@@ -76,8 +76,7 @@ function HoldRings({ api }: GameProps) {
         api.fail(err < 0 ? `Let go ${-err} ms early` : `Let go ${err} ms late`, r, err > 0 ? err - tol : undefined);
         return;
       }
-      api.callout(`${err > 0 ? '+' : err < 0 ? '−' : '±'}${Math.abs(err)} ms`, 'good');
-      api.success(undefined, r);
+      api.onTime(err, tol, r);
       sim.ring = null;
       sim.nextAt = p.t + api.gap(600);
       rerender();
@@ -87,15 +86,15 @@ function HoldRings({ api }: GameProps) {
   const r = sim.ring;
   return (
     <>
-      <Backdrop motif="hex" color={ACCENT} />
       {r ? (
         <View key={r.id} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
-          {r.pressAt === null ? <ApproachRing x={r.x} y={r.y} size={R * 2} t0={r.t0} window={r.win} color="rgba(255,255,255,0.6)" /> : null}
-          <View style={{ position: 'absolute', left: r.x - R, top: r.y - R, width: R * 2, height: R * 2, borderRadius: R, borderWidth: 10, borderColor: ACCENT, backgroundColor: 'rgba(255,124,242,0.08)' }} />
+          {r.pressAt === null ? <ApproachRing x={r.x} y={r.y} size={R * 2} t0={r.t0} window={r.win} color="#FFFFFF" /> : null}
+          <View style={{ position: 'absolute', left: r.x - R - 12, top: r.y - R + 8, width: R * 2 + 24, height: R * 2 + 24, borderRadius: R + 12, backgroundColor: '#5B1F6E' }} />
+          <View style={{ position: 'absolute', left: r.x - R - 12, top: r.y - R - 12, width: R * 2 + 24, height: R * 2 + 24, borderRadius: R + 12, borderWidth: 26, borderColor: '#FFF1D6', backgroundColor: '#4A1766' }} />
           <Fill ring={r} />
         </View>
       ) : null}
-      <StageText x={STAGE_W / 2} y={200} size={32} color="rgba(255,255,255,0.5)">{r && r.pressAt !== null ? 'release when full!' : 'press & hold the ring'}</StageText>
+      <StageText x={STAGE_W / 2} y={200} size={32} color="rgba(255,255,255,0.88)">{r && r.pressAt !== null ? 'release when full!' : 'press & hold the ring'}</StageText>
     </>
   );
 }
@@ -110,5 +109,6 @@ export default defineGame({
   inputs: ['hold'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'bubble',
   Component: HoldRings,
 });

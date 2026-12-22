@@ -5,11 +5,11 @@
 import { View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { angleDiff } from '../kit/geometry';
-import { Backdrop, Glyph } from '../kit/primitives';
+import { Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#7CF7FF';
@@ -19,7 +19,7 @@ const CY = 720;
 const SR = 230; // shield radius
 const CORE = 80;
 const SPAWN_R = 640;
-const MR = 36;
+const MR = 60;
 
 interface Meteor {
   id: number;
@@ -52,7 +52,14 @@ function MeteorView({ m }: { m: Meteor }) {
   });
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: MR * 2, height: MR * 2 }, st]}>
-      <Glyph shape="spike" size={MR * 2} color={ROCK} />
+      <Svg width={MR * 2} height={MR * 2} viewBox="0 0 100 100">
+        <Path d="M30 14L66 10L92 36L88 70L62 94L28 88L8 58L12 32Z" fill="#6B2F24" />
+        <Path d="M30 8L66 4L92 30L88 62L62 86L28 80L8 52L12 26Z" fill={ROCK} />
+        <Path d="M30 8L66 4L74 12L38 18L18 34L12 26Z" fill="#FFD0A6" />
+        <Circle cx={62} cy={40} r={11} fill="#C9693A" />
+        <Circle cx={36} cy={56} r={8} fill="#C9693A" />
+        <Circle cx={64} cy={67} r={6} fill="#C9693A" />
+      </Svg>
     </Animated.View>
   );
 }
@@ -109,13 +116,18 @@ function MeteorShield({ api }: GameProps) {
   const shieldStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${angle.value}rad` }] }));
   return (
     <>
-      <Backdrop motif="stars" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - SR, top: CY - SR, width: SR * 2, height: SR * 2, borderRadius: SR, borderWidth: 2, borderColor: 'rgba(124,247,255,0.15)' }} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE, top: CY - CORE, width: CORE * 2, height: CORE * 2, borderRadius: CORE, backgroundColor: '#0E2A3A', borderWidth: 6, borderColor: ACCENT }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - SR, top: CY - SR, width: SR * 2, height: SR * 2, borderRadius: SR, borderWidth: 26, borderColor: 'rgba(124,247,255,0.16)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE - 20, top: CY - CORE - 20 }}>
+        <Glyph shape="circle" size={CORE * 2 + 40} color="#3FA9F5" />
+        <Svg width={CORE * 2 + 40} height={CORE * 2 + 40} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
+          <Path d="M26 34Q34 22 46 28Q56 34 48 44Q38 46 36 54Q26 52 26 34ZM58 52Q72 46 78 56Q76 72 62 76Q52 70 58 52ZM60 22Q70 22 74 32Q66 36 60 30Z" fill="#8BE36B" />
+        </Svg>
+      </View>
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 300, top: CY - 300, width: 600, height: 600 }, shieldStyle]}>
         <Svg width={600} height={600}>
-          <Path d={arc(arcW)} stroke={ACCENT} strokeWidth={30} strokeLinecap="round" fill="none" />
-          <Path d={arc(arcW)} stroke="#F2FBFF" strokeWidth={8} strokeLinecap="round" fill="none" />
+          <Path d={arc(arcW)} stroke="#123A66" strokeWidth={66} strokeLinecap="round" fill="none" />
+          <Path d={arc(arcW)} stroke={ACCENT} strokeWidth={46} strokeLinecap="round" fill="none" />
+          <Path d={arc(arcW)} stroke="#F2FBFF" strokeWidth={12} strokeLinecap="round" fill="none" />
         </Svg>
       </Animated.View>
       {sim.ms.map((m) => (
@@ -135,5 +147,6 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'shard',
   Component: MeteorShield,
 });

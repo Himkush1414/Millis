@@ -9,10 +9,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
-import { ApproachRing, Backdrop, Glyph, Orb, Sprite, StageText } from '../kit/primitives';
+import { ApproachRing, Glyph, Orb, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const PRISM = ['#7CF7FF', '#FF7CF2', '#FFD45E', '#7CF29A', '#EAF6FF'];
+const PRISM = ['#FFE066', '#7CF7FF', '#FF9AF4', '#7CF29A', '#FFFFFF'];
 const CX = STAGE_W / 2;
 const CY = 720;
 const R = 64;
@@ -114,7 +114,7 @@ function OneHumanLimit({ api }: GameProps) {
         kind,
         preAt: t,
         t0: t,
-        win: api.window(kind === 'arrow' ? 420 : kind === 'gonogo' ? 300 : kind === 'spark' ? 260 : 230),
+        win: api.window(kind === 'arrow' ? 440 : kind === 'gonogo' ? 330 : kind === 'spark' ? 280 : 290),
         nogo: false,
         pos: { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.range(PLAY.top + 200, PLAY.bottom - R) },
         side: api.rng.chance(0.5) ? 'L' : 'R',
@@ -188,7 +188,6 @@ function OneHumanLimit({ api }: GameProps) {
   const color = PRISM[Math.max(0, sim.phase) % PRISM.length] as string;
   return (
     <>
-      <Backdrop motif="stars" color={color} />
       <StageText x={CX} y={1250} size={34} color={color}>
         {sim.phase >= 0 ? `PHASE ${sim.phase + 1}/5 · ${(PHASES[sim.phase] as { name: string }).name}` : 'ONE HUMAN LIMIT'}
       </StageText>
@@ -235,6 +234,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 240,
   accent: '#EAF6FF',
+  burst: 'spark',
   extraSounds: ['g_final-pulse_phase'],
   Component: OneHumanLimit,
 });

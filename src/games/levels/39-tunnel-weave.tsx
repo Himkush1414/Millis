@@ -13,31 +13,44 @@ import { clamp } from '../kit/geometry';
 import { Mover, StageText } from '../kit/primitives';
 import { STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FF8F70';
-const WALL = '#2A1B4A';
+const ACCENT = '#FFB08A';
+const WALL = '#B8456C';
+const LIP = '#8E2F55';
 const SHIP_Y = 1120;
-const SHIP_R = 34;
+const SHIP_R = 40;
 const CHUNK = 1400;
+/** Stretches overlap a little, so no hairline of water shows between them. */
+const OVER = 20;
+/** The reef walls reach past the stage so they meet the screen edge on tablets. */
+const WIDE = 700;
 
 function makeTunnel(seed: number, amp: number, w0: number, wMin: number, shrink: number) {
   const p1 = seed * 0.37;
   const p2 = seed * 1.13;
   const center = (w: number) => STAGE_W / 2 + amp * 0.62 * Math.sin(w / 340 + p1) + amp * 0.38 * Math.sin(w / 170 + p2);
-  const width = (w: number) => Math.max(wMin, w0 - w * shrink);
+  const width = (w: number) => Math.min(w0, Math.max(wMin, w0 - w * shrink));
   return { center, width };
 }
 
-function Chunk({ k, s0, v, start, d }: { k: number; s0: number; v: number; start: number; d: { left: string; right: string } }) {
+/** One stretch of reef. The rim is its own open line, so no seam shows where stretches meet. */
+interface Reef {
+  walls: string;
+  edge: string;
+  lip: string;
+}
+
+function Chunk({ k, s0, v, start, d }: { k: number; s0: number; v: number; start: number; d: Reef }) {
   const clock = useClock();
   const st = useAnimatedStyle(() => {
     const s = start < 0 ? s0 : s0 + Math.max(0, clock.value - start) * v;
     return { transform: [{ translateY: SHIP_Y - ((k + 1) * CHUNK - s) }] };
   });
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: CHUNK }, st]}>
-      <Svg width={STAGE_W} height={CHUNK + 2}>
-        <Path d={d.left} fill={WALL} stroke={ACCENT} strokeWidth={6} />
-        <Path d={d.right} fill={WALL} stroke="#FF7CF2" strokeWidth={6} />
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: -WIDE, top: -OVER, width: STAGE_W + WIDE * 2, height: CHUNK + OVER * 2 }, st]}>
+      <Svg width={STAGE_W + WIDE * 2} height={CHUNK + OVER * 2} viewBox={`${-WIDE} ${-OVER} ${STAGE_W + WIDE * 2} ${CHUNK + OVER * 2}`}>
+        <Path d={d.walls} fill={WALL} />
+        <Path d={d.lip} stroke={LIP} strokeWidth={30} fill="none" />
+        <Path d={d.edge} stroke={ACCENT} strokeWidth={14} fill="none" />
       </Svg>
     </Animated.View>
   );
@@ -48,30 +61,29 @@ function TunnelWeave({ api }: GameProps) {
   const shipX = useSharedValue(STAGE_W / 2);
   const v = 0.3 * api.d.speed;
   const grace = Math.round(110 + 30 * api.d.factor);
-  const tunnel = useMemo(() => makeTunnel(api.rng.range(0, 100), 140 + 120 * api.d.complexity, 470, 230 - 40 * api.d.complexity, 0.012), [api]);
-  const sim = useSim(() => ({ start: -1, finger: -1, x: STAGE_W / 2, offSince: -1, ticks: 0, chunk: 0 }));
+  const sim = useSim(() => ({ tunnel: makeTunnel(api.rng.range(0, 100), 140 + 120 * api.d.complexity, 470, 230 - 40 * api.d.complexity, 0.012), start: -1, finger: -1, x: STAGE_W / 2, offSince: -1, ticks: 0, chunk: 0 }));
+  const { tunnel } = sim;
   // world distance under the ship before the run starts: the tunnel mouth sits at the ship
   const s0 = 0;
 
   const paths = useMemo(() => {
-    const cache = new Map<number, { left: string; right: string }>();
+    const cache = new Map<number, Reef>();
     return (k: number) => {
       const hit = cache.get(k);
       if (hit) return hit;
-      let left = `M0 0`;
-      let right = `M${STAGE_W} 0`;
       const pts: [number, number, number][] = [];
-      for (let y = 0; y <= CHUNK; y += 20) {
+      for (let y = -OVER; y <= CHUNK + OVER; y += 20) {
         const w = (k + 1) * CHUNK - y;
         const c = tunnel.center(w);
         const half = tunnel.width(w) / 2;
         pts.push([y, c - half, c + half]);
       }
-      for (const [y, l] of pts) left += ` L${l.toFixed(1)} ${y}`;
-      left += ` L0 ${CHUNK} Z`;
-      for (const [y, , r] of pts) right += ` L${r.toFixed(1)} ${y}`;
-      right += ` L${STAGE_W} ${CHUNK} Z`;
-      const out = { left, right };
+      const line = (side: 1 | 2, dx = 0) => pts.map((p) => `${(p[side] + dx).toFixed(1)} ${p[0]}`).join(' L');
+      const out: Reef = {
+        walls: `M${-WIDE} ${-OVER} L${line(1)} L${-WIDE} ${CHUNK + OVER} Z M${STAGE_W + WIDE} ${-OVER} L${line(2)} L${STAGE_W + WIDE} ${CHUNK + OVER} Z`,
+        edge: `M${line(1)} M${line(2)}`,
+        lip: `M${line(1, -16)} M${line(2, 16)}`,
+      };
       cache.set(k, out);
       return out;
     };
@@ -127,7 +139,7 @@ function TunnelWeave({ api }: GameProps) {
     'worklet';
     return [shipX.value, SHIP_Y];
   };
-  const visible = [sim.chunk - 1, sim.chunk, sim.chunk + 1].filter((k) => k >= 0);
+  const visible = [sim.chunk - 1, sim.chunk, sim.chunk + 1];
   return (
     <>
       {visible.map((k) => (
@@ -157,5 +169,6 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 280,
   accent: ACCENT,
+  burst: 'bubble',
   Component: TunnelWeave,
 });

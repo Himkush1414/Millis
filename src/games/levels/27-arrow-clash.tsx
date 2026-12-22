@@ -5,10 +5,10 @@
 import { View } from 'react-native';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
+import { Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FF7AC8';
+const ACCENT = '#FFFFFF';
 const CY = 640;
 
 interface Trial {
@@ -61,13 +61,12 @@ function ArrowClash({ api }: GameProps) {
   const tr = sim.tr;
   return (
     <>
-      <Backdrop motif="rays" color={ACCENT} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 2, top: 200, width: 4, height: STAGE_H - 400, backgroundColor: 'rgba(255,255,255,0.12)' }} />
-      <StageText x={STAGE_W * 0.25} y={STAGE_H - 220} size={34} color="rgba(255,255,255,0.4)">◀ LEFT</StageText>
-      <StageText x={STAGE_W * 0.75} y={STAGE_H - 220} size={34} color="rgba(255,255,255,0.4)">RIGHT ▶</StageText>
+      <View pointerEvents="none" style={{ position: 'absolute', left: STAGE_W / 2 - 4, top: 200, width: 8, borderRadius: 4, height: STAGE_H - 400, backgroundColor: 'rgba(255,255,255,0.4)' }} />
+      <StageText x={STAGE_W * 0.25} y={STAGE_H - 220} size={34} color="rgba(255,255,255,0.88)">◀ LEFT</StageText>
+      <StageText x={STAGE_W * 0.75} y={STAGE_H - 220} size={34} color="rgba(255,255,255,0.88)">RIGHT ▶</StageText>
       {tr ? (
-        <Sprite key={tr.id} x={tr.side === 'L' ? STAGE_W * 0.25 : STAGE_W * 0.75} y={CY} size={300} t0={tr.t0} appear={90}>
-          <Glyph shape="arrow" size={260} color={ACCENT} rotate={tr.dir === 'R' ? 0 : 180} />
+        <Sprite key={tr.id} x={tr.side === 'L' ? STAGE_W * 0.25 : STAGE_W * 0.75} y={CY} size={340} t0={tr.t0} appear={90}>
+          <Glyph shape="arrow" size={320} color={ACCENT} rotate={tr.dir === 'R' ? 0 : 180} />
         </Sprite>
       ) : null}
     </>
@@ -84,5 +83,6 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  burst: 'chip',
   Component: ArrowClash,
 });
