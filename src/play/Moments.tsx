@@ -1,7 +1,8 @@
 /** The emotional beats: breather, tier stingers, milestones, fail, and the two finales. */
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, FadeInUp, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeInUp, useSharedValue, withDelay, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
 import { CAST, type Expression } from '@/characters/cast';

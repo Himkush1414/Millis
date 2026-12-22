@@ -5,7 +5,8 @@
  */
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';

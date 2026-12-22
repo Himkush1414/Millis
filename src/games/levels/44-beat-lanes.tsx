@@ -4,7 +4,8 @@
  * all end the run.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import type { SoundName } from '@/audio';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
@@ -28,8 +29,9 @@ interface Note {
 
 function NoteView({ n, travel }: { n: Note; travel: number }) {
   const clock = useClock();
+  const at = n.at; // capture the number, not the note: captured objects are frozen on native
   const st = useAnimatedStyle(() => {
-    const k = (clock.value - (n.at - travel)) / travel;
+    const k = (clock.value - (at - travel)) / travel;
     return { opacity: k < -0.02 ? 0 : 1, transform: [{ translateY: TOP_Y + (LINE_Y - TOP_Y) * k - NOTE / 2 }] };
   });
   return (

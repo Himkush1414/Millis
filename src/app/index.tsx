@@ -5,7 +5,8 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { getSave } from '@/store/store';
 import { palette, tierThemes } from '@/theme/tokens';

@@ -6,7 +6,8 @@
 import { memo, useEffect, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle } from 'react-native-svg';
 import { createRng } from '@/engine/rng';
 import { useSave } from '@/store/store';

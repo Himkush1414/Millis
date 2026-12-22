@@ -1,7 +1,8 @@
 /** Play-screen overlays: intro card, countdown, clear banner, flash, toasts, cameo, pause. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutUp, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, FadeOutUp, useSharedValue, withDelay, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { Character } from '@/characters/Character';
 import { SpeechBubble } from '@/characters/SpeechBubble';

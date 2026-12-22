@@ -4,7 +4,8 @@
  * a sound-wave symbol — a shape the silent decoys never have — so it stays fully playable.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { Audio } from '@/audio';
 import { requestFlash } from '@/engine/flashGuard';

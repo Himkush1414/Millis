@@ -25,6 +25,17 @@ Living status of the Millis build. Updated as work lands.
 - `docs/DECISIONS.md` (why the main choices were made, including how to replace the mock shop with real Play Billing) and `docs/CREDITS.md` (original assets, OFL fonts, libraries).
 - Pull request: https://github.com/Himkush1414/Millis/pull/1 (`polish/final-fixes` → `main`, open, not merged).
 
+## Part A: native crash fix (branch `fix/native-crashes`, done, PR open)
+
+- Cause of the Android crash `Cannot add new property 'hitAt'`: in dev builds, native Reanimated locks every object a worklet captures (warning-only setters, no new keys). Mole Mash's worklet captured the critter object, and the game then added `hitAt`. Declaring `hitAt: null` alone would not have worked: the write would be silently dropped.
+- Fixed: levels 2, 23, 34, 35, 43 (would crash) and 11, 20, 26, 31, 44 (writes silently dropped). All `useAnimatedStyle` calls go through `src/anim/worklets.ts`: no deps arrays (both Reanimated warnings gone: play.tsx, Hud.tsx) and a dev-only capture lock (flag in `src/dev/flags.ts`, ESLint enforces the import). Library worklets are skipped.
+- Native safety nets: pooled audio rate reset, max 40 native audio players (LRU), haptics never throw, touch timestamps when on the same clock, keep-awake that never throws.
+- Tests: lock and touch-timing unit tests; `strict-captures.test.tsx` plays all 50 games with a random player under the lock (17 precision levels pinned in `KNOWN_SILENT`).
+- Verified: tsc, lint, Jest 13 suites / 137 tests, web export, expo-doctor 20/20, and a dev-web browser pass of all 50 levels with random taps, holds and drags under the lock: 0 page errors.
+- Not verifiable here: a real Android phone.
+
+## Part B: UI redesign (branch `ui/redesign`, starting)
+
 ## Next (needs a person and a phone)
 
 - Play a full run on a real Android phone in Expo Go. Not yet done: everything above was checked on web and in tests only.

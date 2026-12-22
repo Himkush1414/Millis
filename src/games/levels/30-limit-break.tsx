@@ -4,7 +4,8 @@
  * tap. Faint pre-pulses are fakes; tapping on one — or before ignition — ends the run.
  */
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { requestFlash } from '@/engine/flashGuard';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
