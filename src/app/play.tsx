@@ -154,7 +154,7 @@ export default function Play() {
     dispatch({ type: 'advance', target: targetOf(next) });
     const mode = tierFor(next).breather ? 'countdown' : 'flash';
     if (isTierEntry(next)) {
-      const situation: Situation = tierFor(next).id === 'beast' ? 'beast' : tierFor(next).id === 'legendary' ? 'legendary' : tierFor(next).id === 'beyond' ? 'beyond' : 'cheer';
+      const situation: Situation = tierFor(next).id === 'beast' ? 'beast' : tierFor(next).id === 'legendary' ? 'legendary' : tierFor(next).id === 'beyond' ? 'beyond' : 'rising';
       const prefer: CastId = situation === 'beast' ? 'surge' : situation === 'legendary' || situation === 'beyond' ? 'zenith' : 'milli';
       const unlockedNow = [...getSave().progress.unlockedCast, prefer];
       const p = pickLine(situation, { level: next, unlocked: unlockedNow, prefer, seed: next });
@@ -171,8 +171,9 @@ export default function Play() {
     const r = runRef.current;
     const avg = average(r.levelRts);
     if (hasBreatherAfter(cleared)) {
-      const situation: Situation = ms !== 'none' ? 'milestone' : avg !== null && avg < 300 ? 'fast' : 'cheer';
-      const t = say(situation, cleared, { ms: avg !== null ? Math.round(avg) : undefined, game: gameForLevel(cleared + 1).title });
+      const hits = currentStreak();
+      const situation: Situation = ms !== 'none' ? 'milestone' : hits >= 15 && cleared % 2 === 0 ? 'streak' : avg !== null && avg < 300 ? 'fast' : 'cheer';
+      const t = say(situation, cleared, { streak: hits, ms: avg !== null ? Math.round(avg) : undefined, game: gameForLevel(cleared + 1).title });
       setTalk(t);
       setStep('breather');
     } else if (ms === 'minor' || ms === 'major') {
