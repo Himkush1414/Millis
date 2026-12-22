@@ -141,3 +141,14 @@ These were removed because they looked like a chat UI, an AI badge or a watermar
   - 46 let balls overlap, so a correct tap could hit the wrong one. Each ball now keeps to its own cell.
   - 19, 38 and 47 took over 80 seconds. They now end in about a minute.
 - **Budget.** At most 100 animated views per game, effects included (test). The busiest is measured with the players.
+
+## 20. Characters (Phase 3)
+
+- **Faces belong to bodies.** The cast used to share one dark visor with glowing eyes, which is the stock look of an AI robot. Each character now has its own body, its own face and one thing nobody else has: Milli's bolt of hair, Ohm's spectacles and tea, Surge's horns and fangs, Zenith's floating crown.
+- **The test is the shadow.** All four must be recognisable from the silhouette alone and at 90 px. Both were checked by eye on a contact sheet.
+- **The whole body acts.** Six expressions change the lids, brows, mouth, arms and stance. A lean is a shear, so the feet stay flat on the floor. Milli's bolt flops when things go badly.
+- **Motion stays small:** a slow irregular blink, a 3 px float with a matching floor shadow, and a glance toward the last tap. Reduce motion turns all of it off.
+- **Drawn art can replace the drawing without code.** PNG or WebP stills, or Lottie JSON. `lottie-react-native` was added because it is the version Expo SDK 58 supports and it ships inside Expo Go. Its player is loaded only when there is an animation to play.
+- **Lottie plays on phones only.** The web player would add a large dependency to a build that has no animations, so the web shows the picture or the built-in drawing.
+- **No Rive.** It needs a native module that Expo Go does not have, and the owner tests in Expo Go. Rive files can be exported to Lottie.
+- **Lines fit the moment.** New situations: first launch, first ever mistake, a near miss, a long streak, entering the city. Every line is 60 characters or fewer (test).
