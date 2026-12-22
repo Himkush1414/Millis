@@ -1,5 +1,5 @@
 /** Drives one game with its bot (bots.ts), frame by frame, through the real GameHost. */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
 import { targetFor } from '@/engine/difficulty';
 import { simProbe } from '../kit/context';
 import { GameHost } from '../kit/GameHost';
@@ -19,7 +19,12 @@ export interface Outcome {
   reason?: string;
   /** Smallest time left over on a timed hit, as a share of the reaction itself. */
   margin?: number;
+  /** Most animated views on screen at once, effects layer included. */
+  animated: number;
 }
+
+/** jest.setup.js marks every animated style, so the native views that carry one can be counted. */
+const isAnimated = (n: ReactTestInstance) => typeof n.type === 'string' && [n.props.style].flat(3).some((s) => s?.__animated === true);
 
 export function playWithBot(level: number, seed: number): Outcome {
   const game = GAMES[level - 1]!;
@@ -119,6 +124,7 @@ export function playWithBot(level: number, seed: number): Outcome {
   };
 
   let ms = 0;
+  let animated = 0;
   while (ms < LIMIT_MS && hits < target && reason === undefined) {
     act(() => {
       jest.advanceTimersByTime(FRAME);
@@ -127,8 +133,9 @@ export function playWithBot(level: number, seed: number): Outcome {
       for (let i = queue.length - 1; i >= 0; i--) if (--queue[i]!.after <= 0) queue.splice(i, 1)[0]!.run();
       if (reason === undefined && hits < target) bot(b);
     });
+    if (ms % 1008 === 0) animated = Math.max(animated, tree.root.findAll(isAnimated, { deep: true }).length);
   }
   act(() => tree.unmount());
   simProbe.current = null;
-  return { cleared: hits >= target, hits, target, seconds: Math.round(ms / 100) / 10, reason, margin };
+  return { cleared: hits >= target, hits, target, seconds: Math.round(ms / 100) / 10, reason, margin, animated };
 }

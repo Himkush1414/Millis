@@ -33,10 +33,11 @@ jest.mock('react-native-reanimated', () => {
     // Marked like real shared values so src/anim/worklets.ts can tell them apart.
     useSharedValue: (v) => ({ value: v, _isReanimatedSharedValue: true }),
     isSharedValue: (v) => !!v && v._isReanimatedSharedValue === true,
-    // Run the worklet once, as Reanimated does on mount, so it reads its captures.
+    // Run the worklet once, as Reanimated does on mount, so it reads its captures. The mark
+    // lets the bots count animated views (src/games/testing/bot-player.tsx).
     useAnimatedStyle: (f) => {
       f();
-      return {};
+      return { __animated: true };
     },
     useAnimatedProps: () => ({}),
     useDerivedValue: (f) => ({ value: f() }),

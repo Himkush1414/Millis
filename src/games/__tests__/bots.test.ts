@@ -25,5 +25,10 @@ describe('human-speed players', () => {
     expect(runs.filter((r) => !r.cleared)).toEqual([]);
     // and never by a whisker: every timed hit leaves at least a tenth of the reaction to spare
     for (const r of runs) expect(r.margin ?? 1).toBeGreaterThan(0.1);
+    // Reanimated's guide: at most 100 animated components on a low-end Android phone
+    for (const r of runs) {
+      expect(r.animated).toBeGreaterThan(0); // a count of nothing would prove nothing
+      expect(r.animated).toBeLessThanOrEqual(100);
+    }
   });
 });
