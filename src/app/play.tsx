@@ -23,7 +23,7 @@ import { attemptSeed, hashSeed } from '@/engine/rng';
 import { canRevive, createRun, runReducer, type RunAction, type RunState } from '@/engine/run';
 import { hasBreatherAfter, isTierEntry, milestoneAfter, tierFor } from '@/engine/tiers';
 import { average } from '@/engine/timing';
-import { GameHost } from '@/games/kit/GameHost';
+import { currentStreak, GameHost, resetStreak } from '@/games/kit/GameHost';
 import { gameForLevel } from '@/games/registry';
 import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic } from '@/play/Moments';
@@ -73,6 +73,7 @@ export default function Play() {
   const [seed, setSeed] = useState(0);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [talk, setTalk] = useState<Talk | null>(null);
+  const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
   const stingerNext = useRef<() => void>(() => undefined);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -140,6 +141,7 @@ export default function Play() {
   // First level of the run.
   useEffect(() => {
     onRunStart();
+    resetStreak();
     runStart.current = Date.now();
     enterLevel(firstLevel, 'intro');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,6 +200,7 @@ export default function Play() {
 
   // ── game callbacks ──
   const handleSuccess = useCallback((rt: number | undefined) => {
+    setStreak(currentStreak());
     dispatch({ type: 'success', rt });
     const { newBest } = onReaction(def.id, rt);
     if (newBest && rt !== undefined) {
@@ -208,6 +211,7 @@ export default function Play() {
 
   const handleFail = useCallback((reason: string, lateByMs?: number) => {
     dispatch({ type: 'fail', fail: { reason, lateByMs } });
+    setStreak(0);
     onFail(reason);
     later(850, () => {
       Audio.play('level_fail');
@@ -257,6 +261,8 @@ export default function Play() {
     setPaused(false);
     setResuming(false);
     onRunStart();
+    resetStreak();
+    setStreak(0);
     runStart.current = Date.now();
     enterLevel(lvl, 'intro');
   }, [endRun, enterLevel]);
@@ -286,7 +292,6 @@ export default function Play() {
 
         <Animated.View pointerEvents={covered ? 'none' : 'box-none'} style={[StyleSheet.absoluteFill, gameLayerStyle]}>
           <View style={{ position: 'absolute', left: layout.stageX, top: layout.stageY, width: layout.fit.width, height: layout.fit.height }}>
-            <View style={[StyleSheet.absoluteFill, styles.stageFrame, { borderColor: 'rgba(255,255,255,0.07)' }]} />
             <GameHost
               key={`${level}-${seed}-${run.mountKey}`}
               def={def}
@@ -306,7 +311,7 @@ export default function Play() {
           </View>
 
           <View style={[styles.hudWrap, { left: insets.left, right: insets.right }]}>
-            <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} onPause={pause} height={layout.hudTop} top={insets.top} />
+            <Hud level={level} tier={tier} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} top={insets.top} />
           </View>
         </Animated.View>
 
@@ -405,5 +410,4 @@ export default function Play() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.ink, overflow: 'hidden' },
   hudWrap: { position: 'absolute', top: 0 },
-  stageFrame: { borderRadius: 18, borderWidth: 1, backgroundColor: 'rgba(0,0,0,0.22)' },
 });

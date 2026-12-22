@@ -10,7 +10,7 @@ import { PLAY, dist } from '../kit/geometry';
 import { Backdrop, DrainBar, Glyph, StageText, type Shape } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#C9B8FF';
+const ACCENT = '#FFCF8A';
 const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'star', 'diamond', 'hex', 'heart', 'arrow', 'moon', 'bolt', 'cross', 'drop'];
 const SIZE = 100;
 /** Shapes whose 90° and 180° turns look different (a turned square would be invisible). */

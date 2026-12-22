@@ -111,7 +111,7 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, speake
   }, []);
   const cmp = avgMs !== null ? compareRt(avgMs) : null;
   const beastNext = nextTier.id !== tier.id && nextTier.id === 'beast';
-  const charSize = Math.min(104, width * 0.24);
+  const charSize = Math.min(124, width * 0.29);
 
   return (
     <Scrim strong>
@@ -199,7 +199,7 @@ export function TierStinger({ tier, speaker, line, expression, onDone, reduceFla
           </AppText>
         </Appear>
         <Appear delay={MOTION.stagger * 6} style={{ alignSelf: 'stretch' }}>
-          <Says speaker={speaker} line={line} expression={expression} size={112} />
+          <Says speaker={speaker} line={line} expression={expression} size={128} />
         </Appear>
       </View>
     </Scrim>
@@ -229,7 +229,7 @@ export function Milestone({ level, theme, speaker, line, expression, major, chec
           </View>
         </Celebrate>
         <Appear delay={MOTION.stagger * 6} style={{ alignSelf: 'stretch' }}>
-          <Says speaker={speaker} line={line} expression={expression} size={112} />
+          <Says speaker={speaker} line={line} expression={expression} size={128} />
         </Appear>
         <Button label="Continue" variant="ghost" size="sm" onPress={onDone} color={theme.primary} />
       </View>

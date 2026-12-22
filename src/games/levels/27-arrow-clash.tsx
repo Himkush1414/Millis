@@ -8,7 +8,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#FF7AC8';
 const CY = 640;
 
 interface Trial {

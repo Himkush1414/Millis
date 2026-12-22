@@ -9,10 +9,10 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist } from '../kit/geometry';
-import { Backdrop, Glyph, Pulse } from '../kit/primitives';
+import { Backdrop, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#B08CFF';
 const BAD = '#FF5D73';
 const GOOD = '#7CF7FF';
 const CX = STAGE_W / 2;
@@ -57,7 +57,6 @@ function OrbView({ o }: { o: Orb }) {
 
 function MagnetCore({ api }: GameProps) {
   const rerender = useRerender();
-  const clock = useClock();
   const sim = useSim(() => ({ orbs: [] as Orb[], nextAt: api.firstEventAt, id: 0 }));
   const smoothRate = 0.3 + 0.2 * api.d.complexity;
   const travel = api.window(360) + 220;
@@ -122,7 +121,6 @@ function MagnetCore({ api }: GameProps) {
   return (
     <>
       <Backdrop motif="rings" color={ACCENT} />
-      <Pulse x={CX} y={CY} size={CORE_R * 3.2} color={ACCENT} clock={clock} period={1400} />
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE_R, top: CY - CORE_R, width: CORE_R * 2, height: CORE_R * 2, borderRadius: CORE_R, backgroundColor: '#2A2004', borderWidth: 8, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
         <Glyph shape="hex" size={CORE_R * 1.1} color={ACCENT} />
       </View>

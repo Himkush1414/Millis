@@ -187,6 +187,38 @@ function normalize(input, peak = 0.89) {
 /** Remove DC offset with a gentle high-pass. */
 const dcBlock = (b) => biquad(b, 'hp', 25, 0.7);
 
+/** Soft limiter: transparent below 0.8, rounds peaks off so nothing can exceed 0.99. */
+function limit(input) {
+  const out = new Float32Array(input.length);
+  for (let i = 0; i < input.length; i++) {
+    const v = input[i];
+    const a = Math.abs(v);
+    out[i] = a <= 0.8 ? v : Math.sign(v) * (0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19));
+  }
+  return out;
+}
+
+function rms(input) {
+  let sum = 0;
+  for (const v of input) sum += v * v;
+  return Math.sqrt(sum / Math.max(1, input.length));
+}
+
+/**
+ * Master a sound: peak-normalise, then lift thin sounds toward a loudness target (RMS) so
+ * a glassy chime and a punchy thump feel equally loud, then limit so nothing clips.
+ */
+function master(input, peak = 0.89) {
+  const n = normalize(dcBlock(input), peak);
+  const target = peak * 0.26;
+  const r = rms(n);
+  if (r < 1e-6 || r >= target) return n;
+  const g = Math.min(2.2, target / r);
+  const lifted = new Float32Array(n.length);
+  for (let i = 0; i < n.length; i++) lifted[i] = n[i] * g;
+  return limit(lifted);
+}
+
 // ───────────────────────────────── 2. instruments ─────────────────────────────────
 
 const inst = {
@@ -259,7 +291,7 @@ function arp(fn, notes, step, ...args) {
 // ───────────────────────────────── 3. UI & fanfares ─────────────────────────────────
 
 const sounds = {};
-const add = (name, b, peak = 0.89) => { sounds[name] = normalize(dcBlock(b), peak); };
+const add = (name, b, peak = 0.89) => { sounds[name] = master(b, peak); };
 
 add('ui_tap', layer([inst.blip(84, 0.05, 0.5)], [inst.wood(96, 0.04, 0.2)]), 0.6);
 add('ui_back', layer([inst.blip(79, 0.05, 0.5)], [inst.blip(74, 0.06, 0.4), 0.04]), 0.55);
@@ -341,6 +373,17 @@ const FAMILIES = {
   chirp: { cue: (r) => inst.chirp(r, 0.1, 0.45, 1.5), ok: (r, iv) => arp(inst.chirp, [r, r + iv], 0.05, 0.08, 0.4, 1) },
 };
 
+/**
+ * The impact under every success: a short bright click (the "tick" of contact) and a
+ * quick pitched thump an octave or two below the root, so hits feel physical.
+ */
+function punch(r, seed) {
+  const click = noise({ dur: 0.012, vol: 0.55, envelope: { a: 0.0005, d: 0.011, curve: 2 }, filter: { type: 'bp', f: 3800, q: 0.9 }, seed });
+  const base = midi(r - 24);
+  const thump = tone({ dur: 0.07, freq: (t) => base * (2 - Math.min(1, t / 0.05)), vol: 0.5, envelope: { a: 0.001, d: 0.065, curve: 2 } });
+  return layer([click], [thump]);
+}
+
 /** Kind, short miss sound in the family's colour: a falling pair + soft thud. */
 function missFor(fam, r) {
   const low = r - 12;
@@ -371,10 +414,11 @@ const GAMES = [
   ['task-switch', 'chirp', 81, 5], ['final-pulse', 'gong', 55, 7],
 ];
 
+let gameSeed = 700;
 for (const [id, fam, root, iv] of GAMES) {
   const F = FAMILIES[fam];
   add(`g_${id}_cue`, F.cue(root), 0.8);
-  add(`g_${id}_ok`, F.ok(root, iv), 0.8);
+  add(`g_${id}_ok`, layer([F.ok(root, iv)], [punch(root, gameSeed++), 0, 0.7]), 0.85);
   add(`g_${id}_miss`, missFor(fam, root), 0.7);
 }
 
@@ -393,19 +437,14 @@ add('g_pulse-sync_beat', inst.tom(55, 0.18, 0.5), 0.6);
 add('g_code-burst_digit', inst.blip(88, 0.08, 0.4), 0.6);
 
 // ───────────────────────────── 5. character voices ─────────────────────────────
-// 4 syllable blips per character, played under the typewriter text.
+// 4 syllable blips per character, played under the typewriter text. Milli, then the voices
+// reused by Ohm (tock), Surge (kaboom) and Zenith (aurum).
 
 const VOICES = {
   milli: (i) => tone({ dur: 0.06, freq: (t) => midi(84 + [0, 3, 5, 7][i]) * (1 + 0.15 * t / 0.06), type: 'tri', vol: 0.5, envelope: { a: 0.003, d: 0.06, curve: 1.5 } }),
   tock: (i) => layer([inst.wood(60 + [0, 2, 4, -2][i], 0.08, 0.5)], [tone({ dur: 0.08, freq: midi(48 + [0, 2, 4, -2][i]), type: 'square', vol: 0.12, envelope: { a: 0.003, d: 0.08 } })]),
-  bloop: (i) => inst.bubble(72 + [0, 4, 7, 2][i], 0.08, 0.5),
-  volta: (i) => biquad(tone({ dur: 0.06, freq: midi(64 + [0, 5, 7, 3][i]), type: 'saw', vol: 0.4, envelope: { a: 0.002, d: 0.06, curve: 1.2 } }), 'bp', 1400, 1.2),
-  glitch: (i) => bitcrush(tone({ dur: 0.05, freq: midi(70 + [0, 6, -3, 9][i]), type: 'square', vol: 0.35, envelope: { a: 0.001, d: 0.05, curve: 1 } }), 6, 4),
   kaboom: (i) => softclip(biquad(tone({ dur: 0.08, freq: midi(43 + [0, 3, 5, -2][i]), type: 'saw', vol: 0.6, envelope: { a: 0.003, d: 0.08, curve: 1.3 } }), 'lp', 900, 1.5), 2.5),
-  nyx: (i) => layer([tone({ dur: 0.09, freq: midi(69 + [0, 3, 7, 10][i]), vol: 0.35, envelope: { a: 0.02, d: 0.07, curve: 1.5 } })], [noise({ dur: 0.09, vol: 0.12, envelope: { a: 0.02, d: 0.07 }, filter: { type: 'bp', f: 3000, q: 1 }, seed: 300 + i })]),
   aurum: (i) => inst.bell(76 + [0, 4, 7, 12][i], 0.12, 0.45),
-  prism: (i) => inst.glass(88 + [0, 7, 12, 5][i], 0.09, 0.4),
-  chrono: (i) => echo(inst.gong(43 + [0, 5, 7, 3][i], 0.16, 0.45), 0.05, 0.3, 0.3, 0.1),
 };
 for (const [id, fn] of Object.entries(VOICES)) for (let i = 0; i < 4; i++) add(`voice_${id}_${i}`, fn(i), 0.5);
 

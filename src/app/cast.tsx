@@ -42,7 +42,7 @@ export default function CastScreen() {
               Audio.play(`voice_${member.voice}_${lineIdx % 4}` as SoundName, 0.6);
             }}
           >
-            <Character id={selected} expression={expression} size={160} />
+            <Character id={selected} expression={expression} size={210} />
           </Pressable>
           <View style={{ alignItems: 'center', gap: 2 }}>
             <AppText variant="display">{member.name}</AppText>

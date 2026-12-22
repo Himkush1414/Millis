@@ -12,7 +12,7 @@ import { PLAY, dist } from '../kit/geometry';
 import { Backdrop, DrainBar, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#FFB86B';
 const DOT = 46;
 const FIELD = { top: 260, bottom: 860 };
 const BTN_Y = 1080;

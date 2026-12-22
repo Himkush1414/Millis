@@ -12,7 +12,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, DrainBar, Glyph } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#FFA94D';
 const CX = STAGE_W / 2;
 const CY = 760;
 const RING_R = 240;

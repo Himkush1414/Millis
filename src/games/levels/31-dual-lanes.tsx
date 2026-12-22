@@ -11,7 +11,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#7CF7FF';
+const ACCENT = '#5EB8FF';
 const HOT = '#FF7CF2';
 const LANE_W = STAGE_W / 4;
 const laneX = (l: number) => LANE_W * l + LANE_W / 2;

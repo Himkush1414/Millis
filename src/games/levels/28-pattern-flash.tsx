@@ -8,7 +8,7 @@ import { defineGame } from '../kit/define';
 import { Backdrop, DrainBar, Glyph, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#7CFFCB';
 const GRID = 720;
 const TOP = 330;
 

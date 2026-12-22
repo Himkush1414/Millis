@@ -37,7 +37,7 @@ export default function Menu() {
       ? TITLES['millis-legend'].name
       : null;
   const cw = contentWidth(width);
-  const mascot = Math.min(cw * 0.52, height * 0.26, 220);
+  const mascot = Math.min(cw * 0.66, height * 0.32, 280);
   // Phones keep Play low, where the thumb is. Tablets keep the whole group together.
   const wide = Math.min(width, height) >= 600;
 

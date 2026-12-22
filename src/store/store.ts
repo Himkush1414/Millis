@@ -6,7 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
-import { defaultSave, parseSave, SAVE_KEY, type SaveData } from '@/engine/save';
+import { defaultSave, isReadableSave, parseSave, SAVE_BACKUP_KEY, SAVE_KEY, type SaveData } from '@/engine/save';
 
 let state: SaveData = defaultSave();
 let loaded = false;
@@ -33,6 +33,9 @@ export function isSaveLoaded(): boolean {
 }
 
 export async function flushSave(): Promise<void> {
+  // Until the stored save has been read, `state` is only the defaults. Writing it (for
+  // example when the app is backgrounded during launch) would wipe the player's progress.
+  if (!loaded) return;
   if (writeTimer) {
     clearTimeout(writeTimer);
     writeTimer = null;
@@ -65,6 +68,8 @@ export async function loadSave(): Promise<SaveData> {
   try {
     const json = await AsyncStorage.getItem(SAVE_KEY);
     state = parseSave(json);
+    // Unreadable data starts a fresh save, but the original is kept so it is never lost.
+    if (json && !isReadableSave(json)) await AsyncStorage.setItem(SAVE_BACKUP_KEY, json);
   } catch (e) {
     console.warn('Millis: could not read save, starting fresh', e);
     state = defaultSave();

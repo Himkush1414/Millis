@@ -11,7 +11,7 @@ import { clamp } from '../kit/geometry';
 import { Backdrop, Glyph, Mover } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
-const ACCENT = '#FFD45E';
+const ACCENT = '#E9FF7A';
 const GOOD = '#7CF7FF';
 const BAD = '#FF5D73';
 const CATCH_Y = 1150;

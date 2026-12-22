@@ -6,10 +6,9 @@ import { memo, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Circle, Defs, G, Line, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Mask, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { fonts, palette, withAlpha } from '@/theme/tokens';
 import { useClock } from './context';
-import { easeOutBack } from './geometry';
 import { STAGE_H, STAGE_W } from './types';
 
 // ─────────────────────────────── Glyphs ───────────────────────────────
@@ -124,20 +123,40 @@ export interface SpriteProps {
   style?: ViewStyle;
 }
 
-/** A positioned element that pops in (and optionally fades) on the game clock. */
-export function Sprite({ x, y, size, t0, appear = 200, fadeAt, fadeDur = 200, children, style }: SpriteProps) {
+/**
+ * A positioned element with a clean lifecycle on the game clock:
+ *  - spawn: a thin ring closes onto it while it scales in from 60% (120 ms, ease-out, no
+ *    overshoot), so the eye is pulled to it the moment it exists;
+ *  - exit: optional fade with a slight shrink from `fadeAt`.
+ */
+export function Sprite({ x, y, size, t0, appear = 120, fadeAt, fadeDur = 160, children, style }: SpriteProps) {
   const clock = useClock();
+  const dur = appear > 0 ? Math.min(appear, 140) : 0;
   const anim = useAnimatedStyle(() => {
     const age = clock.value - t0;
-    const k = appear > 0 ? Math.min(1, Math.max(0, age / appear)) : 1;
-    let opacity = Math.min(1, k * 2);
-    if (fadeAt !== undefined && clock.value > fadeAt) opacity *= Math.max(0, 1 - (clock.value - fadeAt) / fadeDur);
-    return { opacity, transform: [{ scale: appear > 0 ? Math.max(0.01, easeOutBack(k)) : 1 }] };
+    const k = dur > 0 ? Math.min(1, Math.max(0, age / dur)) : 1;
+    const e = 1 - (1 - k) * (1 - k) * (1 - k);
+    let opacity = Math.min(1, k * 1.6);
+    let out = 0;
+    if (fadeAt !== undefined && clock.value > fadeAt) {
+      out = Math.min(1, (clock.value - fadeAt) / fadeDur);
+      opacity *= 1 - out;
+    }
+    return { opacity, transform: [{ scale: (dur > 0 ? 0.6 + 0.4 * e : 1) * (1 - 0.12 * out) }] };
+  });
+  const tele = useAnimatedStyle(() => {
+    const k = dur > 0 ? Math.min(1, Math.max(0, (clock.value - t0) / (dur + 60))) : 1;
+    return { opacity: k > 0 && k < 1 ? 0.55 * (1 - k) : 0, transform: [{ scale: 1.5 - 0.5 * (1 - (1 - k) * (1 - k)) }] };
   });
   return (
-    <Animated.View style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style, anim]}>
-      {children}
-    </Animated.View>
+    <>
+      {dur > 0 ? (
+        <Animated.View testID="fx" pointerEvents="none" style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: 'rgba(255,255,255,0.8)' }, tele]} />
+      ) : null}
+      <Animated.View style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style, anim]}>
+        {children}
+      </Animated.View>
+    </>
   );
 }
 
@@ -199,17 +218,34 @@ export function StageText({ x, y, width = 600, size = 40, color = palette.text, 
 
 export type Motif = 'grid' | 'dots' | 'rings' | 'rays' | 'hex' | 'waves' | 'stars' | 'lanes' | 'circuit' | 'none';
 
-/** A quiet, static background motif so every game has its own look. */
+/**
+ * Each game's atmosphere, static so it costs nothing per frame: a field tinted with the
+ * game's own accent (strong at the top, falling to black), a soft focal glow where play
+ * happens, and the game's motif. No hard edges, so the field blends into the screen.
+ */
 export const Backdrop = memo(function Backdrop({ motif, color, lanes = 3 }: { motif: Motif; color: string; lanes?: number }) {
-  const c = withAlpha(color, 0.09);
-  const c2 = withAlpha(color, 0.18);
+  const c = withAlpha(color, 0.11);
+  const c2 = withAlpha(color, 0.22);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg width={STAGE_W} height={STAGE_H}>
         <Defs>
-          <RadialGradient id="vig" cx="50%" cy="45%" r="70%">
-            <Stop offset="0" stopColor={color} stopOpacity={0.1} />
-            <Stop offset="1" stopColor="#000" stopOpacity={0} />
+          <LinearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={color} stopOpacity={0} />
+            <Stop offset="0.2" stopColor={color} stopOpacity={0.15} />
+            <Stop offset="0.6" stopColor={color} stopOpacity={0.05} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </LinearGradient>
+          <RadialGradient id="fadeGrad" cx="50%" cy="50%" r="60%">
+            <Stop offset="0.55" stopColor="#fff" stopOpacity={1} />
+            <Stop offset="1" stopColor="#fff" stopOpacity={0} />
+          </RadialGradient>
+          <Mask id="fade" x="0" y="0" width={STAGE_W} height={STAGE_H} maskUnits="userSpaceOnUse">
+            <Rect width={STAGE_W} height={STAGE_H} fill="url(#fadeGrad)" />
+          </Mask>
+          <RadialGradient id="focus" cx="50%" cy="52%" r="48%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.16} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
           </RadialGradient>
           <Pattern id="grid" width={75} height={75} patternUnits="userSpaceOnUse">
             <Path d="M75 0 H0 V75" fill="none" stroke={c} strokeWidth={2} />
@@ -226,7 +262,9 @@ export const Backdrop = memo(function Backdrop({ motif, color, lanes = 3 }: { mo
             <Circle cx={60} cy={80} r={5} fill={c2} />
           </Pattern>
         </Defs>
-        <Rect width={STAGE_W} height={STAGE_H} fill="url(#vig)" />
+        <Rect width={STAGE_W} height={STAGE_H} fill="url(#field)" />
+        <Rect width={STAGE_W} height={STAGE_H} fill="url(#focus)" />
+        <G mask="url(#fade)">
         {motif === 'grid' && <Rect width={STAGE_W} height={STAGE_H} fill="url(#grid)" />}
         {motif === 'dots' && <Rect width={STAGE_W} height={STAGE_H} fill="url(#dots)" />}
         {motif === 'hex' && <Rect width={STAGE_W} height={STAGE_H} fill="url(#hex)" />}
@@ -269,6 +307,7 @@ export const Backdrop = memo(function Backdrop({ motif, color, lanes = 3 }: { mo
             ))}
           </G>
         )}
+        </G>
       </Svg>
     </View>
   );
