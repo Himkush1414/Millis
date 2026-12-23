@@ -18,6 +18,11 @@ window(level) = rtBase(game) × factor(level) + LATENCY_ALLOWANCE (60 ms)
   tuned without touching any game.
 - **`LATENCY_ALLOWANCE`** covers the device (touch sensing + frame + display ≈ 50–100 ms).
 
+### Levels that breathe out
+
+The first level after each checkpoint from 5 on (6, 11, 16, … 46) gets a window 12% wider and 15% fewer hits. The curve is
+a saw blade: climb, checkpoint, breath, higher climb. Along the climb itself windows only shrink. Tests check both.
+
 ### The factor table
 
 | Level | Factor | Simple tap window (rtBase 230 ms) | Feel |

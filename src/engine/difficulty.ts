@@ -52,12 +52,22 @@ export interface Difficulty {
   complexity: number;
 }
 
+/**
+ * The first level after each checkpoint breathes out: a wider window and fewer hits, so the climb
+ * is a saw blade and not a ramp. A new tier starts with one too (31). Level 1 needs none.
+ */
+export const RELIEF = { window: 1.12, target: 0.85 } as const;
+export function isRelief(level: number): boolean {
+  return level > 5 && level % 5 === 1;
+}
+
 export function getDifficulty(level: number): Difficulty {
   const l = clampLevel(level);
+  const relief = isRelief(l);
   return {
     level: l,
-    factor: interpolate(FACTOR_KNOTS, l),
-    target: Math.round(interpolate(TARGET_KNOTS, l)),
+    factor: interpolate(FACTOR_KNOTS, l) * (relief ? RELIEF.window : 1),
+    target: Math.round(interpolate(TARGET_KNOTS, l) * (relief ? RELIEF.target : 1)),
     pace: interpolate(PACE_KNOTS, l),
     speed: interpolate(SPEED_KNOTS, l),
     complexity: interpolate(COMPLEXITY_KNOTS, l),
