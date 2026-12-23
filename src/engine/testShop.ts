@@ -6,7 +6,7 @@ import type { KeyProduct, PurchaseResult, PurchaseService } from './purchase';
 
 export const KEY_PRODUCTS: readonly KeyProduct[] = [
   { id: 'keys_1', keys: 1, price: '$0.99', label: 'Single Key' },
-  { id: 'keys_5', keys: 5, price: '$3.99', label: 'Key Ring', badge: 'Popular' },
+  { id: 'keys_5', keys: 5, price: '$3.99', label: 'Key Ring' },
   { id: 'keys_12', keys: 12, price: '$7.99', label: 'Key Vault', badge: 'Best value' },
 ];
 
