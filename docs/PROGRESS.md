@@ -25,6 +25,7 @@ export on its own first.
 | [14](https://github.com/Himkush1414/Millis/pull/14) | `polish/tall-phones` | MIT license, games use the whole height of tall phones | merged 2026-12-23 |
 | [15](https://github.com/Himkush1414/Millis/pull/15) | `fix/worklet-warnings` | Phone warnings: no objects in worklets, exits get their own view, guards | merged 2026-12-23 |
 | [16](https://github.com/Himkush1414/Millis/pull/16) | `design/motion` | Professional motion: spec, light instead of bounce, every animation reworked | merged 2026-12-23 |
+| 17 | `design/characters` | The cast as lit portraits, new icon, splash and wordmark | open |
 
 ## Polish round 2 (from the owner's phone test)
 
@@ -32,7 +33,7 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 - [x] A Warnings fixed at the cause, with lint rules, a runtime guard and a test of every screen. Why: `docs/DECISIONS.md` §25.
 - [x] B Motion: spec, one system, light instead of bounce, no Skia. Why: `docs/DECISIONS.md` §26.
-- [ ] C Characters (`design/characters`)
+- [ ] C Characters (`design/characters`). NOW: art generator in; screens next
 - [ ] D Levels and progress (`design/progress`)
 - [ ] E Sound (`design/audio`)
 
