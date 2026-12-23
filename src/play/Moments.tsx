@@ -15,9 +15,8 @@ import { CAST_ORDER, type Expression } from '@/characters/cast';
 import { Character } from '@/characters/Character';
 import { SpeechBubble } from '@/characters/SpeechBubble';
 import { plural } from '@/engine/plural';
-import { isCheckpoint, type CastId } from '@/engine/progress';
+import { type CastId } from '@/engine/progress';
 import { BREATHER_SECONDS, type TierInfo } from '@/engine/tiers';
-import { compareRt } from '@/engine/timing';
 import { Halo, Light, Motes } from '@/fx/Light';
 import type { GameDef } from '@/games/kit/types';
 import { contentWidth } from '@/stage/layout';
@@ -27,7 +26,9 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { GameCard, InputChips } from '@/ui/GameCard';
 import { Icon } from '@/ui/Icon';
+import { Chapters, Facts, Hits, HumanScale, Journey, Stretch, type Fact } from '@/ui/Progress';
 import { AppText } from '@/ui/Text';
+import { PROGRESS } from './Hud';
 import { Scrim } from './Overlays';
 
 export interface Talk {
@@ -89,10 +90,8 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const cmp = avgMs !== null && showComparison ? compareRt(avgMs) : null;
   const beastNext = nextTier.id !== tier.id && nextTier.id === 'beast';
   const cw = Math.min(contentWidth(width), 480);
-  const over = `Level ${cleared} clear`;
 
   return (
     <Scrim>
@@ -100,15 +99,22 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
       <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
         <View style={[styles.col, { width: cw, gap: height < 700 ? 10 : 16 }]}>
           <Appear>
-            <Sign over={over} title={avgMs !== null ? `${Math.round(avgMs)} ms` : 'Nicely done'} />
-            {cmp ? <AppText variant="body" sign align="center">{cmp.label}</AppText> : null}
+            <AppText variant="heading" sign align="center">Level {cleared} clear</AppText>
+            {avgMs !== null ? (
+              <>
+                {/* The clear beat has just counted up to it, so here it stands. */}
+                <AppText sign align="center" style={{ fontFamily: fonts.monoBold, fontSize: 38, lineHeight: 46, letterSpacing: -0.5 }}>{Math.round(avgMs)}<AppText sign style={{ fontFamily: fonts.mono, fontSize: 18 }}> ms</AppText></AppText>
+                {showComparison ? <HumanScale ms={avgMs} color={theme.primary} /> : null}
+              </>
+            ) : <AppText variant="display" sign align="center">Nicely done</AppText>}
           </Appear>
           <Appear delay={MOTION.stagger * 2}>
             <Says talk={talk} size={Math.min(height * 0.27, 270)} />
           </Appear>
           <Appear delay={MOTION.stagger * 4}>
-            <GameCard def={nextDef} width={cw} kicker={`Next, level ${next}`} bannerHeight={84} right={isCheckpoint(next) ? <Icon name="flag" size={24} color={palette.gold} /> : null}>
+            <GameCard def={nextDef} width={cw} kicker={`Next, level ${next}`} bannerHeight={84}>
               <InputChips def={nextDef} />
+              <Stretch level={next} color={theme.primary} />
               {beastNext ? <AppText variant="body" color="#FF9C8A" style={{ fontFamily: fonts.bodyBold }}>Beast Mode starts here. No more breaks.</AppText> : null}
             </GameCard>
           </Appear>
@@ -150,6 +156,9 @@ export function TierStinger({ tier, talk, onDone, reduceFlashing }: { tier: Tier
       </Animated.View>
       <View style={[styles.col, styles.inset, { gap: 26 }]}>
         <Appear>
+          <Halo color={theme.primary} size={480} strength={0.5} />
+          <Chapters level={tier.firstLevel} />
+          <View style={{ height: 14 }} />
           <Sign over={`Levels ${tier.firstLevel} to ${tier.lastLevel}`} title={tier.name} size={44} />
         </Appear>
         <Appear delay={MOTION.stagger * 6}>
@@ -179,6 +188,9 @@ export function Milestone({ level, theme, talk, major, checkpoint, onDone, reduc
           <Halo color={theme.primary} size={520} />
           <Sign over={checkpoint ? 'Checkpoint cleared' : 'Milestone'} title={`Level ${level}`} size={major ? 50 : 44} />
         </Celebrate>
+        <Appear delay={MOTION.stagger * 3}>
+          <Journey cleared={level} here={level + 1} />
+        </Appear>
         <Appear delay={MOTION.stagger * 6}>
           <Says talk={talk} size={size} />
         </Appear>
@@ -200,7 +212,11 @@ export function FailPanel({ level, def, reason, lateByMs, avgMs, progress, targe
   const close = left <= 3 && progress > 0;
   const retryLabel = retryLevel === level ? `Try level ${level} again` : `Restart from level ${retryLevel}`;
   const cw = Math.min(contentWidth(width), 440);
-  const facts = [avgMs !== null ? `${Math.round(avgMs)} ms average` : null, late ? `${late} ms late` : null].filter(Boolean).join(', ');
+  const facts: Fact[] = [
+    { label: 'Done', value: `${progress}`, unit: `of ${target}` },
+    ...(avgMs !== null ? [{ label: 'Average', value: `${Math.round(avgMs)}`, unit: 'ms' }] : []),
+    ...(late ? [{ label: 'Late by', value: `${late}`, unit: 'ms', color: palette.bad }] : []),
+  ];
   return (
     <Scrim>
       <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
@@ -213,16 +229,9 @@ export function FailPanel({ level, def, reason, lateByMs, avgMs, progress, targe
           <Appear delay={MOTION.stagger}>
             <Card style={{ gap: 12, padding: 18 }}>
               <AppText variant="title" align="center">{reason}</AppText>
-              <View style={{ gap: 7 }}>
-                <View style={styles.track} accessible accessibilityLabel={`${progress} of ${target} done`}>
-                  <View style={[styles.fill, { width: `${Math.max(3, (progress / Math.max(1, target)) * 100)}%` }]} />
-                </View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                  <AppText variant="small" style={{ fontFamily: fonts.bodyBold }} numberOfLines={1}>Level {level}, {def.title}</AppText>
-                  <AppText variant="small" style={{ fontFamily: fonts.bodyBold }} color={close ? palette.gold : palette.text}>{close ? `Only ${left} to go!` : `${progress} of ${target}`}</AppText>
-                </View>
-              </View>
-              {facts ? <AppText variant="small" align="center" color={palette.textDim}>{facts}</AppText> : null}
+              <Hits progress={progress} target={target} color={PROGRESS} height={8} missed />
+              <Facts items={facts} />
+              <AppText variant="small" align="center" color={close ? palette.gold : palette.textDim} style={{ fontFamily: fonts.bodyBold }}>{close ? `Only ${left} to go!` : `Level ${level}, ${def.title}`}</AppText>
             </Card>
           </Appear>
           <Appear delay={MOTION.stagger * 3} style={{ gap: 10 }}>
@@ -269,6 +278,7 @@ export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone:
           <Halo color={t.primary} size={520} />
           <Sign over="Level 30 cleared" title="Beyond Human" size={31} />
         </Celebrate>
+        <Journey cleared={30} here={31} />
         <View style={{ height: size, alignItems: 'center' }}>
           {step >= 1 ? (
             <Celebrate>
@@ -311,6 +321,7 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
             <Halo color={t.primary} size={520} />
             <Sign over="All 50 levels cleared" title="You reached the limit" size={34} />
           </Celebrate>
+          <Journey cleared={50} here={50} />
           <View style={{ flexDirection: 'row', justifyContent: 'center', height: each }}>
             {step >= 1
               ? CAST_ORDER.map((id, i) => (
@@ -328,9 +339,11 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
           {step >= 3 ? (
             <Appear style={{ gap: 16 }}>
               <TitleCard label="The last title" title="One Human Limit" />
-              <AppText variant="body" sign align="center">
-                {plural(stats.reactions, 'reaction')} in {plural(stats.runs, 'run')}{stats.bestMs !== null ? `, best ${Math.round(stats.bestMs)} ms` : ''}
-              </AppText>
+              <Facts items={[
+                { label: 'Reactions', value: stats.reactions.toLocaleString() },
+                { label: 'Runs', value: stats.runs.toLocaleString() },
+                ...(stats.bestMs !== null ? [{ label: 'Best', value: `${Math.round(stats.bestMs)}`, unit: 'ms' }] : []),
+              ]} />
               <Button label="Take a bow" icon="star" variant="gold" size="lg" onPress={onDone} />
             </Appear>
           ) : null}
@@ -358,6 +371,4 @@ const styles = StyleSheet.create({
   /** For moments that do not scroll, so nothing touches the screen's edges. */
   inset: { paddingHorizontal: 16, maxWidth: 512 },
   cover: { left: 0, top: 0, width: '100%', height: '100%' },
-  track: { height: 8, borderRadius: 4, backgroundColor: palette.lip, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4, backgroundColor: '#FFE066' },
 });

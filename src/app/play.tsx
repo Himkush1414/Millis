@@ -365,7 +365,7 @@ export default function Play() {
         {step === 'reviveCount' && !paused ? (
           <Countdown label="You're back in" onDone={() => { dispatch({ type: 'resume' }); setStep('play'); }} />
         ) : null}
-        {step === 'clear' ? <ClearBanner avgMs={avgMs} bestMs={newBest} showComparison={settings.showRtComparison} /> : null}
+        {step === 'clear' ? <ClearBanner level={level} theme={theme} avgMs={avgMs} bestMs={newBest} showComparison={settings.showRtComparison} /> : null}
 
         {step === 'breather' && talk && !paused ? (
           <Breather
