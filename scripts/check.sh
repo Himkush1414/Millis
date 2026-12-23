@@ -30,5 +30,8 @@ if [[ "${1:-}" == "--full" ]]; then
   run export node node_modules/expo/bin/cli export -p web --max-workers 4 --output-dir "${EXPORT_DIR:-dist}" & d=$!
   run doctor npx --yes expo-doctor & e=$!
   wait_all $d $e
+  # What a player would download: no debug, test shop, unfinished text or secrets, within budget.
+  run production node scripts/check-production.mjs "${EXPORT_DIR:-dist}" || fail=1
+  tail -n 1 "$LOG/production.log"
 fi
 exit $fail

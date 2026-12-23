@@ -18,7 +18,8 @@ export on its own first.
 | [7](https://github.com/Himkush1414/Millis/pull/7) | `polish/p4-audio` | New sound engine and mix | merged |
 | [8](https://github.com/Himkush1414/Millis/pull/8) | `polish/p7-ui` | Every screen, icon, logo, splash, game copy | merged |
 | [9](https://github.com/Himkush1414/Millis/pull/9) | `polish/p7-review` | Third review round, contrast tests, faster checks, screenshot tool | merged 2026-12-23 |
-| 10 | `polish/p5-notices` | Toast rules, save warning, error screen, research page | open |
+| [10](https://github.com/Himkush1414/Millis/pull/10) | `polish/p5-notices` | Toast rules, save warning, error screen, research page | merged 2026-12-23 |
+| 11 | `polish/p6-p8-motion` | Timings, interruptions, back button, production gate | open |
 
 ## Phases
 
@@ -30,17 +31,15 @@ export on its own first.
   HUD, fail, endings, tablet and desktop scale, app icon, wordmark, splash, two review rounds at six
   screen sizes, shorter copy for all fifty games.
 - [x] 5 Notices: toast rules and tests, save warning, error screen. Review: `docs/screens/after/p5/README.md`.
-- [ ] 6 Animations: motion tokens everywhere, screen transitions, endings, audit of every animation.
-- [ ] 8 Performance: bundle and startup budgets, backgrounding, save migration, a check that fails on debug or
-  placeholder elements in production screens.
+- [x] 6 and 8 Timing, interruptions, production gate and size budget. Review: `docs/screens/after/p8/README.md`.
+- [ ] 9 Design: plan in `docs/RESEARCH-FINAL.md`.
 - [ ] At the end: README (audio, screens), CREDITS, the "In Millis" column of RESEARCH-POLISH, final report.
 
 ## Exact next step
 
-1. Phase 6 and 8 on `polish/p6-p8-motion`: motion tokens everywhere, leaving the app during a countdown, the Android back
-   button, a check that fails on debug or placeholder text in the production build, a size budget.
-2. Then the design phase from `docs/RESEARCH-FINAL.md`: one verb per game, relief levels, tier finales, the story, and
-   the weakest games first.
+The design phase on `design/journey`, from the plan in `docs/RESEARCH-FINAL.md`: one verb per game, relief levels, tier
+finales, the story, retry without the intro card, and the weakest games first. Update bots, scenes, sounds and
+`docs/GAMES.md` with every game that changes.
 
 ## Working rules
 
@@ -63,4 +62,5 @@ Nothing here has been tested on a real phone, and nobody has listened to the sou
 
 - Play a full run in Expo Go, then an installed APK (`eas build -p android --profile preview`).
 - Rotate the GitHub token that was shared during development, then update `.env`.
-- Later: real Google Play Billing in place of the mock shop (`docs/DECISIONS.md` §8).
+- Later: real Google Play Billing. Until then a production build sells nothing; the preview APK has a test shop
+  (`docs/DECISIONS.md` §8).

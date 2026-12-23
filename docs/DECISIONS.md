@@ -40,7 +40,7 @@ Short records of choices that shape the code, and why. Newest last.
 
 ## 8. Mock purchases only
 
-- **Choice:** the shop uses `MockPurchaseService` (`src/engine/purchase.ts`). It never charges anyone and never contacts a store. The UI labels it as a mock.
+- **Choice:** development and preview builds have a test shop (`src/engine/testShop.ts`). It never charges anyone, never contacts a store, and says so. A production build has nothing to sell: it must not show prices it does not charge or give keys away. `EXPO_PUBLIC_TEST_SHOP` in `eas.json` turns the test shop on for previews.
 - **Why:** real billing needs a Play Console app, products and a backend check of receipts. The `PurchaseService` interface is the seam for that.
 - **To go live:** implement `PurchaseService` with Google Play Billing (for example `react-native-iap`, which needs a development build, not Expo Go), verify purchases on a server, then replace the `purchaseService` export at the bottom of `src/engine/purchase.ts`.
 

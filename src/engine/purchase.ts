@@ -1,9 +1,6 @@
 /**
- * PurchaseService — the seam where real Google Play Billing will plug in later.
- *
- * ⚠️  MOCK ONLY. `MockPurchaseService` never charges anyone and never talks to a store.
- * It simulates a short delay and then "succeeds". Replace it with a real
- * implementation (e.g. react-native-iap / Play Billing) — see docs/DECISIONS.md.
+ * PurchaseService: the seam where real Google Play Billing will plug in later.
+ * The only seller today is the test shop (./testShop.ts). See docs/DECISIONS.md §8.
  */
 export interface KeyProduct {
   id: string;
@@ -20,32 +17,26 @@ export type PurchaseResult =
 
 export interface PurchaseService {
   readonly isMock: boolean;
+  /** Shown under the products. */
+  readonly notice?: string;
   listProducts(): Promise<KeyProduct[]>;
   purchase(productId: string): Promise<PurchaseResult>;
 }
 
-export const KEY_PRODUCTS: readonly KeyProduct[] = [
-  { id: 'keys_1', keys: 1, price: '$0.99', label: 'Single Key' },
-  { id: 'keys_5', keys: 5, price: '$3.99', label: 'Key Ring', badge: 'Popular' },
-  { id: 'keys_12', keys: 12, price: '$7.99', label: 'Key Vault', badge: 'Best value' },
-];
+/**
+ * The test shop exists in development and in preview builds (EXPO_PUBLIC_TEST_SHOP=1 in eas.json).
+ * A production build has nothing to sell until real billing is in: it must never show a price it
+ * does not charge, or hand out keys for free.
+ */
+const closedShop: PurchaseService = {
+  isMock: false,
+  listProducts: async () => [],
+  purchase: async () => ({ ok: false, reason: 'unavailable', message: 'Nothing for sale' }),
+};
 
-export class MockPurchaseService implements PurchaseService {
-  readonly isMock = true;
-  private counter = 0;
-  constructor(private readonly delayMs = 900) {}
-
-  async listProducts(): Promise<KeyProduct[]> {
-    return KEY_PRODUCTS.slice();
-  }
-
-  async purchase(productId: string): Promise<PurchaseResult> {
-    const product = KEY_PRODUCTS.find((p) => p.id === productId);
-    if (!product) return { ok: false, reason: 'unavailable', message: 'Unknown product' };
-    await new Promise((r) => setTimeout(r, this.delayMs));
-    this.counter += 1;
-    return { ok: true, productId, keys: product.keys, transactionId: `MOCK-${Date.now()}-${this.counter}` };
-  }
-}
-
-export const purchaseService: PurchaseService = new MockPurchaseService();
+// The require sits behind the condition, so a production bundle leaves the test shop out completely.
+export const purchaseService: PurchaseService =
+  __DEV__ || process.env.EXPO_PUBLIC_TEST_SHOP === '1'
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+      new (require('./testShop') as typeof import('./testShop')).MockPurchaseService()
+    : closedShop;

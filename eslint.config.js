@@ -30,6 +30,17 @@ module.exports = defineConfig([
     },
   },
   {
+    // Screens and overlays share one set of timings, so nothing feels like it came from another app.
+    files: ['src/play/**/*.tsx', 'src/ui/**/*.tsx', 'src/app/**/*.tsx'],
+    ignores: ['src/app/index.tsx'], // the splash is timed to the hit in its sound
+    rules: {
+      'no-restricted-syntax': ['error',
+        { selector: "CallExpression[callee.name='withTiming'] Property[key.name='duration'] > Literal", message: 'Use a timing from MOTION (src/anim/motion.tsx).' },
+        { selector: "CallExpression[callee.property.name='duration'] > Literal", message: 'Use a timing from MOTION (src/anim/motion.tsx).' },
+      ],
+    },
+  },
+  {
     // Command-line tools: they run in Node and talk through the console.
     files: ['scripts/**/*.mjs'],
     languageOptions: { globals: { Buffer: 'readonly', process: 'readonly', console: 'readonly', URL: 'readonly', WebSocket: 'readonly', fetch: 'readonly', setTimeout: 'readonly' } },
