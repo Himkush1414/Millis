@@ -141,6 +141,7 @@ export default defineGame({
   id: 'meteor-shield',
   level: 43,
   title: 'Meteor Shield',
+  verb: 'Shield up',
   rule: 'Drag around the core to block the meteors.',
   hint: 'The shield points at your finger. Be there before each one lands.',
   category: 'track',

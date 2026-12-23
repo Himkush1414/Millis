@@ -105,6 +105,7 @@ export default defineGame({
   id: 'word-clash',
   level: 10,
   title: 'Word Clash',
+  verb: 'Read the frame',
   rule: 'Tap the shape of the FRAME, not the word.',
   hint: "Your brain will want to read the word. Don't let it.",
   category: 'choice',

@@ -163,6 +163,7 @@ export default defineGame({
   id: 'tunnel-weave',
   level: 39,
   title: 'Tunnel Weave',
+  verb: 'Steer',
   rule: 'Steer through the winding tunnel.',
   hint: 'Touch to start, then slide. The ship follows your finger. A brief scrape is forgiven.',
   category: 'track',

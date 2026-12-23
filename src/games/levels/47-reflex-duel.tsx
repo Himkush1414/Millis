@@ -142,6 +142,7 @@ export default defineGame({
   id: 'reflex-duel',
   level: 47,
   title: 'Reflex Duel',
+  verb: 'Steady',
   rule: 'Tap only when your rival really draws.',
   hint: 'Twitches and half-raised arms are feints. Arm up and a burst means DRAW.',
   category: 'fake-out',

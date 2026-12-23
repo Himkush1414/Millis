@@ -105,7 +105,7 @@ export const scenesB: Record<string, Scene> = {
     ),
   },
   // Open sea off a beach.
-  'safe-zone': {
+  'sand-tower': {
     sky: ['#1583B8', '#0F6AA6'],
     Art: () => (
       <>
@@ -113,7 +113,9 @@ export const scenesB: Record<string, Scene> = {
         <Hills y={1230} amp={30} fill="#5CC0D6" shift={3} />
         <Hills y={1275} amp={30} fill="#D9F1EE" shift={3} />
         <Hills y={1310} amp={30} fill="#F0D79A" shift={3} />
-        <Path d="M760 1400l40-46 60 10 6-60 56 26 40-48 14 60 60-6-24 54 50 34-58 24z" fill="#E88A5C" />
+        <Path d="M40 1330h120l-18 110H58z" fill="#E8574A" />
+        <Path d="M36 1318h128v26H36z" fill="#FF8A72" />
+        <Path d="M46 1318a54 60 0 0 1 108 0" stroke="#FFF1D6" strokeWidth={10} fill="none" />
       </>
     ),
   },
@@ -174,16 +176,19 @@ export const scenesB: Record<string, Scene> = {
     ),
   },
   // A volcano about to go.
-  'limit-break': {
-    sky: ['#4A1A3A', '#A6322E'],
+  // The summit: Zenith's own terrace, under a moon as big as the crown deserves.
+  'zeniths-trial': {
+    sky: ['#24145E', '#6B3AA0'],
     Art: () => (
       <>
-        <Path d={disc(300, 240, 120) + disc(470, 160, 150) + disc(640, 250, 130) + disc(210, 90, 130) + disc(720, 70, 160)} fill="#5E2446" />
-        <Path d={`M330 420h240L1250 1400H-350Z`} fill="#5C1C34" />
-        <Path d="M330 420h240l40 60-60 40-30 130-50-100-40 190-50-170-50 40-40-130z" fill="#F0642E" />
-        <Path d="M400 420h100l-10 70-40 60-30-70z" fill="#FFC24A" />
-        <Hills y={1290} amp={36} fill="#3A1028" shift={2} />
-        <Specks n={46} y0={80} y1={900} x0={-300} x1={1200} fill="#FF9A4A" r={5} vary={7} seed={5} />
+        <Sun x={450} y={640} r={330} fill="#8E5CC4" halo="#C9A0F0" />
+        <Specks n={44} y0={60} y1={620} x0={-500} x1={1400} fill="#FFE9B0" r={4} vary={4} seed={30} />
+        <Path d="M-400 1010L-120 640L40 860L150 740L300 1010ZM600 1010L760 700L880 880L1060 620L1300 1010Z" fill="#4A2A86" />
+        <Path d="M-120 640L-176 714L-116 700L-74 742L-40 750ZM1060 620L998 710L1050 694L1100 730L1134 740Z" fill="#B79AE8" />
+        <Path d={box(-700, 960, 2300, 60)} fill="#F3C65A" />
+        <Path d={box(-700, 1006, 2300, 900)} fill="#331A6B" />
+        <Path d={box(-700, 1120, 2300, 14) + box(-700, 1270, 2300, 14)} fill="#472A8A" />
+        <Path d={box(90, 1020, 14, 100) + box(796, 1020, 14, 100) + box(440, 1134, 14, 136) + box(-60, 1134, 14, 136) + box(946, 1134, 14, 136)} fill="#472A8A" />
       </>
     ),
   },

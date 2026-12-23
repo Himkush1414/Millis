@@ -157,6 +157,7 @@ export default defineGame({
   id: 'ghost-tracking',
   level: 18,
   title: 'Ghost Tracking',
+  verb: 'Track it',
   rule: 'Follow the marked ghost, then tap it.',
   hint: 'It loses its star and mixes with the others. Keep your eyes on it.',
   category: 'track',

@@ -75,7 +75,7 @@ function HotSwarm({ api }: GameProps) {
     const plain = sim.dots.map((d, i) => ({ d, i })).filter(({ d, i }) => d.kind === 'plain' && i !== sim.lastHot);
     if (!plain.length) return;
     const pick = api.rng.pick(plain);
-    const decoy = api.rng.chance(decoyRate);
+    const decoy = sim.lastHot >= 0 && api.rng.chance(decoyRate); // a star comes first
     pick.d.kind = decoy ? 'decoy' : 'hot';
     pick.d.since = t;
     pick.d.win = decoy ? api.window() + 200 : api.window();
@@ -130,6 +130,7 @@ export default defineGame({
   id: 'hot-swarm',
   level: 46,
   title: 'Hot Swarm',
+  verb: 'Stars only',
   rule: 'Tap the dots that turn into stars.',
   hint: 'Be quick, stars cool off. Diamonds are decoys, and plain dots are not ready.',
   category: 'go-no-go',

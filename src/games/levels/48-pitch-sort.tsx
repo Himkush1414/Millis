@@ -31,7 +31,7 @@ function PitchSort({ api }: GameProps) {
     const tn = sim.tone;
     if (!tn && t >= sim.nextAt && api.isActive()) {
       const high = api.rng.chance(0.5);
-      const arrowUp = api.rng.chance(lieRate) ? !high : high;
+      const arrowUp = sim.id > 0 && api.rng.chance(lieRate) ? !high : high;
       sim.tone = { id: ++sim.id, high, arrowUp, t0: t, win: api.window() };
       api.play(high ? 'g_pitch-sort_high' : 'g_pitch-sort_low', 1);
       rerender();
@@ -83,6 +83,7 @@ export default defineGame({
   id: 'pitch-sort',
   level: 48,
   title: 'Pitch Sort',
+  verb: 'Use your ears',
   rule: 'High tone: tap the top. Low: the bottom.',
   hint: 'Sound on! The arrow often lies, so trust your ears.',
   category: 'audio',

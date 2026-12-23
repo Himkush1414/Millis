@@ -111,6 +111,7 @@ export default defineGame({
   id: 'clock-stop',
   level: 32,
   title: 'Clock Stop',
+  verb: 'Hit the mark',
   rule: 'Tap as the hand crosses the mark.',
   hint: 'The hand may change direction after a hit.',
   category: 'timing',

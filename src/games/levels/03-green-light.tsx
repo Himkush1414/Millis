@@ -127,6 +127,7 @@ export default defineGame({
   id: 'green-light',
   level: 3,
   title: 'Green Light',
+  verb: 'Wait for go',
   rule: 'Tap on GO. Freeze on STOP.',
   hint: 'GO is round. STOP is an octagon with a hand. Tapping while you wait is free.',
   category: 'go-no-go',

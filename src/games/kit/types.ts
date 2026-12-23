@@ -80,6 +80,8 @@ export interface GameDef {
   id: string;
   level: number;
   title: string;
+  /** What to do, in a word or two. Shown big for the moment before the first event. */
+  verb: string;
   rule: string;
   /** One or two sentences shown on the intro card. */
   hint: string;

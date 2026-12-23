@@ -103,6 +103,7 @@ export default defineGame({
   id: 'hold-rings',
   level: 35,
   title: 'Hold Rings',
+  verb: 'Hold, let go',
   rule: 'Hold the ring. Let go when it is full.',
   hint: 'Press before the outer circle closes, then wait for the last sliver.',
   category: 'timing',

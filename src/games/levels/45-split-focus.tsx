@@ -30,14 +30,14 @@ interface Spark extends Point {
 
 function SplitFocus({ api }: GameProps) {
   const rerender = useRerender();
-  const sim = useSim(() => ({ sig: null as Signal | null, sigNext: api.firstEventAt + 300, spark: null as Spark | null, sparkNext: api.firstEventAt + 900, id: 0 }));
+  const sim = useSim(() => ({ sig: null as Signal | null, sigNext: api.firstEventAt + 300, spark: null as Spark | null, sparkNext: api.firstEventAt + 900, id: 0, sigs: 0 }));
   const stopRate = 0.3 + 0.15 * api.d.complexity;
 
   useTicker((t) => {
     if (!api.isActive()) return;
     const s = sim.sig;
     if (!s && t >= sim.sigNext) {
-      sim.sig = { id: ++sim.id, go: !api.rng.chance(stopRate), t0: t, win: api.window() };
+      sim.sig = { id: ++sim.id, go: sim.sigs++ === 0 || !api.rng.chance(stopRate), t0: t, win: api.window() };
       api.sfx('cue', 0.5, 0.9);
       rerender();
     } else if (s) {
@@ -123,6 +123,7 @@ export default defineGame({
   id: 'split-focus',
   level: 45,
   title: 'Split Focus',
+  verb: 'Watch both',
   rule: 'Left: tap on GO. Right: tap the sparks.',
   hint: 'Both at once, one hand each. And never tap STOP.',
   category: 'multi-touch',

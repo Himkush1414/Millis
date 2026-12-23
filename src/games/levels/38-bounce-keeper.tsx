@@ -102,6 +102,7 @@ export default defineGame({
   id: 'bounce-keeper',
   level: 38,
   title: 'Bounce Keeper',
+  verb: 'Bounce',
   rule: 'Tap when the ball drops into the band.',
   hint: 'Tap anywhere to knock it back up. Outside the band is a miss.',
   category: 'timing',

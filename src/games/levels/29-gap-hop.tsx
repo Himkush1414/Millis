@@ -156,6 +156,7 @@ export default defineGame({
   id: 'gap-hop',
   level: 29,
   title: 'Gap Hop',
+  verb: 'Hop out',
   rule: 'Hop out through the gap in the ring.',
   hint: 'You always hop straight up. Tap as the gap passes the top.',
   category: 'timing',

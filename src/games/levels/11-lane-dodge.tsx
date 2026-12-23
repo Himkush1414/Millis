@@ -157,6 +157,7 @@ export default defineGame({
   id: 'lane-dodge',
   level: 11,
   title: 'Lane Dodge',
+  verb: 'Dodge',
   rule: 'Tap a lane to dodge the walls.',
   hint: 'Your car jumps to the lane you tap. There is always at least one way through.',
   category: 'dodge',

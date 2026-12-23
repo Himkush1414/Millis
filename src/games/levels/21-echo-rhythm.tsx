@@ -130,6 +130,7 @@ export default defineGame({
   id: 'echo-rhythm',
   level: 21,
   title: 'Echo Rhythm',
+  verb: 'Copy the beat',
   rule: 'Watch the beat, then tap it back.',
   hint: 'Your first tap starts the clock, so take a breath. Then match the rhythm.',
   category: 'rhythm',

@@ -123,6 +123,7 @@ export default defineGame({
   id: 'beat-lanes',
   level: 44,
   title: 'Beat Lanes',
+  verb: 'Play the notes',
   rule: 'Tap each lane as its note hits the line.',
   hint: 'Right on the line. Two notes together need two fingers.',
   category: 'rhythm',

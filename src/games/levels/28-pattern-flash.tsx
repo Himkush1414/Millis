@@ -114,6 +114,7 @@ export default defineGame({
   id: 'pattern-flash',
   level: 28,
   title: 'Pattern Flash',
+  verb: 'Remember',
   rule: 'Remember the cells that flash. Tap them all.',
   hint: 'Any order is fine. One wrong cell ends it.',
   category: 'memory',

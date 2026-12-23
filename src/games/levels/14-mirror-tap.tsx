@@ -109,6 +109,7 @@ export default defineGame({
   id: 'mirror-tap',
   level: 14,
   title: 'Mirror Tap',
+  verb: 'Mirror it',
   rule: 'Tap where the mirror twin would be.',
   hint: 'Picture the reflection across the line and tap there. Never tap the star itself.',
   category: 'choice',

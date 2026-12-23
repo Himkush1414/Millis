@@ -158,6 +158,7 @@ export default defineGame({
   id: 'wire-defuse',
   level: 22,
   title: 'Wire Defuse',
+  verb: 'Swipe the wire',
   rule: 'Swipe across the wire the bomb shows.',
   hint: 'Match the symbol to the tag. The first wire you cross gets cut.',
   category: 'choice',

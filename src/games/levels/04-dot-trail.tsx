@@ -131,6 +131,7 @@ export default defineGame({
   id: 'dot-trail',
   level: 4,
   title: 'Dot Trail',
+  verb: 'Follow',
   rule: 'Keep your finger on the gliding dot.',
   hint: 'Hold the dot to start, then stay with it. A tiny slip is forgiven.',
   category: 'track',
