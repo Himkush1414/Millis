@@ -3,13 +3,17 @@
 # on slow drives).
 #   scripts/check.sh          fast checks
 #   scripts/check.sh --full   also the production web export and expo-doctor
+# CHECK_JOBS=3 runs at most three at a time, for a computer that is busy with other work.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 # Millis's own caches live on the Linux disk: on a Windows drive under WSL they cost half the run.
 CACHE="${MILLIS_CACHE:-$HOME/.millis-check}"; mkdir -p "$CACHE"
 LOG="${CHECK_LOG_DIR:-.expo/check}"; mkdir -p "$LOG"
 fail=0
-run() { local name=$1; shift; local t0=$SECONDS; if "$@" > "$LOG/$name.log" 2>&1; then echo "ok    $name ($((SECONDS - t0))s)"; else echo "FAIL  $name ($((SECONDS - t0))s), see $LOG/$name.log"; tail -n 40 "$LOG/$name.log"; return 1; fi; }
+# A slot is one byte in a pipe: a check takes one before it starts and puts it back when it ends.
+JOBS="${CHECK_JOBS:-16}"; exec 9<> <(:); for ((i = 0; i < JOBS; i++)); do printf . >&9; done
+run() { local slot; read -r -n1 -u9 slot; check "$@"; local code=$?; printf . >&9; return $code; }
+check() { local name=$1; shift; local t0=$SECONDS; if "$@" > "$LOG/$name.log" 2>&1; then echo "ok    $name ($((SECONDS - t0))s)"; else echo "FAIL  $name ($((SECONDS - t0))s), see $LOG/$name.log"; tail -n 40 "$LOG/$name.log"; return 1; fi; }
 wait_all() { for p in "$@"; do wait "$p" || fail=1; done; }
 run tsc node node_modules/typescript/bin/tsc --noEmit --incremental --tsBuildInfoFile "$CACHE/tsbuildinfo" & a=$!
 lint() { node node_modules/eslint/bin/eslint.js "$1" --max-warnings 0 --cache --cache-strategy content --cache-location "$CACHE/eslint-$1"; }
