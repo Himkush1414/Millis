@@ -20,9 +20,9 @@ const TRACKS: { label: string; track: MusicTrack; layer?: boolean }[] = [
 const HAPTICS: HapticEvent[] = ['tap', 'close', 'hit', 'streak', 'fail', 'clear'];
 const GROUPS: { title: string; names: SoundName[] }[] = [
   { title: 'Interface', names: NAMES.filter((n) => /^(ui|countdown|breather)_/.test(n)) },
-  { title: 'Hits and streak', names: NAMES.filter((n) => /^(streak_|near_miss|blazing)/.test(n)) },
+  { title: 'Hits and streak', names: NAMES.filter((n) => /^(streak_|near_miss|miss_)/.test(n)) },
   { title: 'Voices', names: NAMES.filter((n) => n.startsWith('voice_')) },
-  { title: 'Moments', names: NAMES.filter((n) => !/^(ui|countdown|breather|streak|near|blazing|voice|g|music)(_|$)/.test(n)) },
+  { title: 'Moments', names: NAMES.filter((n) => !/^(ui|countdown|breather|streak|near|miss|voice|g|music)(_|$)/.test(n)) },
 ];
 
 function Chip({ label, onPress, on }: { label: string; onPress: () => void; on?: boolean }) {
@@ -42,7 +42,7 @@ export default function AuditionScreen() {
   };
   useEffect(() => clear, []);
 
-  /** Eight hits, one near miss, one blazing, then a mistake. */
+  /** Eight hits, one near miss, one blazing, then a mistake, at the volumes the game uses. */
   const round = (id: string) => {
     clear();
     const at = (ms: number, name: string, gain = 1) => {
@@ -51,11 +51,10 @@ export default function AuditionScreen() {
     for (let i = 0; i < 8; i++) {
       at(i * 650, `g_${id}_cue`, 0.7);
       at(i * 650 + 300, `g_${id}_ok`, i === 3 ? 0.6 : 0.9);
-      at(i * 650 + 300, i === 3 ? 'near_miss' : `streak_${i}`, 0.45 + i * 0.07);
-      if (i === 6) at(i * 650 + 300, 'blazing');
+      at(i * 650 + 300, i === 3 ? 'near_miss' : `streak_${i}`, i === 6 ? 0.8 : 0.35 + i * 0.03);
     }
     at(8 * 650, `g_${id}_cue`, 0.7);
-    at(8 * 650 + 400, `g_${id}_miss`);
+    at(8 * 650 + 400, `miss_${tierFor(GAMES.find((g) => g.id === id)?.level ?? 1).id}`);
   };
 
   return (
