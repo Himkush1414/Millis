@@ -1,9 +1,11 @@
 import {
-  COMPLEXITY_KNOTS, FACTOR_KNOTS, getDifficulty, interpolate, LATENCY_ALLOWANCE_MS,
+  COMPLEXITY_KNOTS, FACTOR_KNOTS, getDifficulty, interpolate, isRelief, LATENCY_ALLOWANCE_MS,
   MAX_LEVEL, PACE_KNOTS, SPEED_KNOTS, targetFor, TARGET_KNOTS, windowFor,
 } from '../difficulty';
 
 const levels = Array.from({ length: MAX_LEVEL }, (_, i) => i + 1);
+/** The climb itself, without the levels that breathe out. */
+const climb = levels.filter((l) => !isRelief(l));
 
 describe('difficulty curve', () => {
   it('interpolates between knots and clamps at the ends', () => {
@@ -18,14 +20,24 @@ describe('difficulty curve', () => {
     }
   });
 
-  it('windows only ever shrink as levels rise', () => {
-    for (const l of levels.slice(1)) expect(windowFor(230, l)).toBeLessThanOrEqual(windowFor(230, l - 1));
+  it('windows only ever shrink along the climb', () => {
+    climb.slice(1).forEach((l, i) => expect(windowFor(230, l)).toBeLessThanOrEqual(windowFor(230, climb[i]!)));
+  });
+
+  it('the level after every checkpoint is easier than the checkpoint, and never as easy as five levels before', () => {
+    const relief = levels.filter(isRelief);
+    expect(relief).toEqual([6, 11, 16, 21, 26, 31, 36, 41, 46]);
+    for (const l of relief) {
+      expect(windowFor(400, l)).toBeGreaterThan(windowFor(400, l - 1));
+      expect(windowFor(400, l)).toBeLessThanOrEqual(windowFor(400, Math.max(1, l - 5)));
+      expect(getDifficulty(l).target).toBeLessThanOrEqual(getDifficulty(l - 1).target);
+    }
   });
 
   it('targets, speed and complexity never decrease; pace never increases', () => {
-    for (const l of levels.slice(1)) {
-      const a = getDifficulty(l - 1);
-      const b = getDifficulty(l);
+    for (let i = 1; i < climb.length; i++) {
+      const a = getDifficulty(climb[i - 1]!);
+      const b = getDifficulty(climb[i]!);
       expect(b.target).toBeGreaterThanOrEqual(a.target);
       expect(b.speed).toBeGreaterThanOrEqual(a.speed);
       expect(b.complexity).toBeGreaterThanOrEqual(a.complexity);

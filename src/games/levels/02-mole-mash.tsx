@@ -177,6 +177,7 @@ export default defineGame({
   id: 'mole-mash',
   level: 2,
   title: 'Mole Mash',
+  verb: 'Whack',
   rule: 'Whack every mole. Never whack a bomb.',
   hint: 'Catch them before they duck. Bombs are the spiky ones with crossed eyes.',
   category: 'tap',

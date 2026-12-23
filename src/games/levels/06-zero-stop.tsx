@@ -109,6 +109,7 @@ export default defineGame({
   id: 'zero-stop',
   level: 6,
   title: 'Zero Stop',
+  verb: 'Stop at zero',
   rule: 'Stop the countdown on 0.00.',
   hint: 'Tap as the marker reaches the bright middle. Early counts as wrong too.',
   category: 'timing',

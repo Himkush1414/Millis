@@ -116,6 +116,7 @@ export default defineGame({
   id: 'number-rush',
   level: 17,
   title: 'Number Rush',
+  verb: 'Count up',
   rule: 'Tap the numbers from low to high.',
   hint: 'They skip around, so read carefully. Clear them all before the bar runs out.',
   category: 'choice',

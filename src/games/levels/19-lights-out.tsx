@@ -142,6 +142,7 @@ export default defineGame({
   id: 'lights-out',
   level: 19,
   title: 'Lights Out',
+  verb: 'Wait',
   rule: 'Tap the moment the lights go out.',
   hint: "Not before! And if it says ABORT, don't move at all.",
   category: 'fake-out',

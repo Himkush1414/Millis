@@ -106,6 +106,7 @@ export default defineGame({
   id: 'blackout-arrival',
   level: 34,
   title: 'Blackout Arrival',
+  verb: 'Guess when',
   rule: 'The comet goes dark. Tap when it arrives.',
   hint: 'Watch its speed, then keep the beat in your head until it reaches the gate.',
   category: 'estimate',

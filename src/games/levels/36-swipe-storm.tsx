@@ -99,6 +99,7 @@ export default defineGame({
   id: 'swipe-storm',
   level: 36,
   title: 'Swipe Storm',
+  verb: 'Swipe',
   rule: 'Swipe with solid arrows, against hollow ones.',
   hint: 'Solid: go with it. Hollow: go the other way. Swipe anywhere.',
   category: 'choice',

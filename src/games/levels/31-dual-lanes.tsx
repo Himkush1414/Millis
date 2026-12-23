@@ -158,6 +158,7 @@ export default defineGame({
   id: 'dual-lanes',
   level: 31,
   title: 'Dual Lanes',
+  verb: 'Dodge twice',
   rule: 'Two ships. Tap a side to switch its lane.',
   hint: 'Left thumb for the left ship, right thumb for the right one. Keep both alive.',
   category: 'multi-touch',

@@ -228,6 +228,7 @@ export default defineGame({
   id: 'final-pulse',
   level: 50,
   title: 'One Human Limit',
+  verb: 'All of it',
   rule: 'Every kind of reaction, one last time.',
   hint: 'Sparks, GO and STOP, arrows, lights out, then the core. A chime marks each change.',
   category: 'finale',

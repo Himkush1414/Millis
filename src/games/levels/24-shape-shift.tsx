@@ -125,6 +125,7 @@ export default defineGame({
   id: 'shape-shift',
   level: 24,
   title: 'Shape Shift',
+  verb: 'Match it',
   rule: 'Tap when it becomes the target shape.',
   hint: 'The target is shown above. Watch out for lookalikes.',
   category: 'timing',

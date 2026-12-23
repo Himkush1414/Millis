@@ -207,6 +207,7 @@ export default defineGame({
   id: 'laser-gate',
   level: 15,
   title: 'Laser Gate',
+  verb: 'Hold',
   rule: 'Hold to shield. Let go when the gate opens.',
   hint: 'Then hold again before the laser sweeps back. A twitching door is a fake.',
   category: 'go-no-go',

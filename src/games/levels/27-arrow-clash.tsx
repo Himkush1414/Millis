@@ -77,6 +77,7 @@ export default defineGame({
   id: 'arrow-clash',
   level: 27,
   title: 'Arrow Clash',
+  verb: 'Read the arrow',
   rule: 'Tap the side the arrow POINTS to.',
   hint: 'Where the arrow sits is a trick. Only its direction matters.',
   category: 'choice',

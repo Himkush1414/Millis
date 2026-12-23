@@ -123,6 +123,7 @@ export default defineGame({
   id: 'quick-count',
   level: 33,
   title: 'Quick Count',
+  verb: 'Count',
   rule: 'Count the fireflies. Tap the number.',
   hint: 'You only get a blink. Trust your first guess.',
   category: 'estimate',

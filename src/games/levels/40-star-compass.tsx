@@ -100,6 +100,7 @@ export default defineGame({
   id: 'star-compass',
   level: 40,
   title: 'Star Compass',
+  verb: 'Find the star',
   rule: 'Swipe toward the star at the edge.',
   hint: 'Keep your eyes on the middle and let the corner of your eye find it.',
   category: 'peripheral',

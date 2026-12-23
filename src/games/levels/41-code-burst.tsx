@@ -110,6 +110,7 @@ export default defineGame({
   id: 'code-burst',
   level: 41,
   title: 'Code Burst',
+  verb: 'Memorise',
   rule: 'Remember the digits. Type the code.',
   hint: 'They flash one at a time. Say them in your head.',
   category: 'memory',

@@ -292,7 +292,7 @@ export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone:
       <Confetti colors={[t.primary, t.secondary, '#FFFFFF']} count={40} reduceMotion={reduceMotion} />
       <View style={[styles.col, styles.inset, { gap: 20 }]}>
         <Celebrate>
-          <Sign over="Level 30 cleared" title="Beyond Human" size={36} />
+          <Sign over="Level 30 cleared" title="Beyond Human" size={31} />
         </Celebrate>
         <View style={{ height: size, alignItems: 'center' }}>
           {step >= 1 ? (
@@ -302,14 +302,15 @@ export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone:
           ) : null}
         </View>
         {step >= 2 ? (
-          <Appear>
+          <Appear style={{ gap: 14 }}>
+            <SpeechBubble speaker="zenith" text="You passed me. Go on. I want to see this." align="center" />
             <TitleCard label="You earned a title" title="Millis Legend" />
           </Appear>
         ) : null}
         {step >= 3 ? (
           <Appear style={{ gap: 14 }}>
             <AppText variant="body" sign align="center">
-              Most people never get here.{bestMs !== null ? ` Your fastest reaction is ${Math.round(bestMs)} ms.` : ''}
+              {bestMs !== null ? `Your fastest reaction is ${Math.round(bestMs)} ms.` : 'Most people never get here.'}
             </AppText>
             <Button label="Go beyond" icon="bolt" variant="gold" size="lg" onPress={onDone} />
           </Appear>
@@ -345,7 +346,7 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
           </View>
           {step >= 2 ? (
             <Appear>
-              <SpeechBubble speaker="zenith" text="Fifty trials. One human. You." align="center" />
+              <SpeechBubble speaker="zenith" text="I lost my bet. I have never been so glad." align="center" />
             </Appear>
           ) : null}
           {step >= 3 ? (

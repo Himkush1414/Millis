@@ -111,6 +111,7 @@ export default defineGame({
   id: 'peripheral-ping',
   level: 16,
   title: 'Peripheral Ping',
+  verb: 'Eyes centre',
   rule: 'Tap the pings, but only while you see ◯.',
   hint: 'Eyes on the middle. ◯ means tap, ✕ means let it fade.',
   category: 'peripheral',

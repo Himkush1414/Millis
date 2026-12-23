@@ -17,17 +17,21 @@ import { STAGE_W, type GameProps, type Point } from '../kit/types';
 const ACCENT = '#FFB14A';
 const R = 70;
 
+/** Stretches drawn ahead of the dot. The whole path at once is only a tangle. */
+const AHEAD = 3;
+
 function Trail({ xs, ys, from }: { xs: number[]; ys: number[]; from: number }) {
+  const end = Math.min(xs.length - 1, from + AHEAD);
   const d = useMemo(() => {
     let s = `M${xs[from]} ${ys[from]}`;
-    for (let i = from + 1; i < xs.length; i++) s += ` L${xs[i]} ${ys[i]}`;
+    for (let i = from + 1; i <= end; i++) s += ` L${xs[i]} ${ys[i]}`;
     return s;
-  }, [xs, ys, from]);
+  }, [xs, ys, from, end]);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: 1400 }}>
       <Svg width={STAGE_W} height={1400}>
         <Path d={d} stroke={ACCENT} strokeOpacity={0.55} strokeWidth={12} strokeDasharray="4 22" strokeLinecap="round" fill="none" />
-        {xs.map((x, i) => (i > from ? <Circle key={i} cx={x} cy={ys[i]} r={18} fill="#0E5A70" stroke={ACCENT} strokeOpacity={i === from + 1 ? 1 : 0.5} strokeWidth={6} /> : null))}
+        {xs.map((x, i) => (i > from && i <= end ? <Circle key={i} cx={x} cy={ys[i]} r={18} fill="#0E5A70" stroke={ACCENT} strokeOpacity={i === from + 1 ? 1 : 0.5} strokeWidth={6} /> : null))}
       </Svg>
     </View>
   );
@@ -131,6 +135,7 @@ export default defineGame({
   id: 'dot-trail',
   level: 4,
   title: 'Dot Trail',
+  verb: 'Follow',
   rule: 'Keep your finger on the gliding dot.',
   hint: 'Hold the dot to start, then stay with it. A tiny slip is forgiven.',
   category: 'track',

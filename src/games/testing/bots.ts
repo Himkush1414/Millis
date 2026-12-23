@@ -77,7 +77,11 @@ export const BOTS: Record<string, Play> = {
   },
   'dot-trail': (b) => follow(b, 900),
   'light-chain': (b) => {
-    for (const l of b.sim.lit) b.at(l.id, l.t0 + HUMAN.simple, () => b.tap(210 + 240 * (l.lamp % 3), 330 + 240 * Math.floor(l.lamp / 3)));
+    const c = b.sim.chain;
+    if (!c || c.doneAt >= 0) return b.lift();
+    if (b.t < c.t0 + HUMAN.choose) return;
+    const next = c.lamps.find((i: number) => !c.lit.has(i));
+    b.hold(210 + 240 * (next % 3), 330 + 240 * Math.floor(next / 3));
   },
   'zero-stop': (b) => {
     const r = b.sim.round;
@@ -88,12 +92,9 @@ export const BOTS: Record<string, Play> = {
     if (i >= 2 && b.sim.beats[i] !== undefined) b.at(i, b.sim.beats[i], () => b.tap(MID.x, MID.y));
   },
   orbit: (b) => {
-    const s = b.sim;
-    if (s.start < 0) b.at('touch', 900, () => b.hold(450, 420, true));
-    else {
-      const a = turning(s.st, s.a0, s.w, Math.max(0, b.t - s.start - HUMAN.lag));
-      b.hold(450 + Math.cos(a) * 300, 720 + Math.sin(a) * 300);
-    }
+    // Press or let go toward the next star, changing its mind at most eight times a second.
+    const g = b.sim.goals[0];
+    if (g) b.at(Math.floor(b.t / 125), 0, () => (b.sim.r + b.sim.vr * 60 < g.r ? b.hold(MID.x, 1100, true) : b.lift()));
   },
   'twin-taps': (b) => {
     const p = b.sim.pair;
@@ -182,7 +183,14 @@ export const BOTS: Record<string, Play> = {
     const s = b.sim.steps.at(-1);
     if (s?.target) b.at(s.at, s.at + HUMAN.decide, () => b.tap(450, 760));
   },
-  'safe-zone': (b) => follow(b, 900),
+  'sand-tower': (b) => {
+    const s = b.sim.swing;
+    if (!s) return;
+    // From its end the block reaches the top after this long. Too soon to judge? Take the next pass.
+    const first = Math.abs(b.sim.top - (s.from === 0 ? 190 : 710)) / b.sim.v;
+    const back = (2 * 520) / b.sim.v - first;
+    b.at(s.id, s.t0 + (first >= HUMAN.decide ? first : back), () => b.tap(MID.x, MID.y));
+  },
   'orb-catcher': (b) => {
     // Plan a second ahead: be under every glowing orb as it lands and clear of every spiked one,
     // moving as little as possible. If no plan exists, the game asked for something impossible.
@@ -231,9 +239,11 @@ export const BOTS: Record<string, Play> = {
     const off = angleDiff(turning(r.st, r.a0, r.w, b.t - r.t0), -Math.PI / 2);
     if (Math.abs(off) < r.gap * 0.22) b.at(r.id, 0, () => b.tap(MID.x, MID.y));
   },
-  'limit-break': (b) => {
-    const r = b.sim.r;
-    if (r) b.at(r.id, r.igniteAt + HUMAN.simple, () => b.tap(MID.x, MID.y));
+  'zeniths-trial': (b) => {
+    const r = b.sim.tr;
+    if (!r || r.kind === 'moon') return;
+    const left = (r.side === 'L') !== (r.kind === 'hollow');
+    b.at(r.id, r.t0 + HUMAN.choose, () => b.tap(left ? 150 : 750, 830));
   },
   'dual-lanes': (b) => {
     for (const h of [0, 1]) {

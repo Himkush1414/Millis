@@ -111,6 +111,7 @@ export default defineGame({
   id: 'odd-one-out',
   level: 12,
   title: 'Odd One Out',
+  verb: 'Find it',
   rule: 'Find the one tile that is different.',
   hint: 'A different shape, or the same shape turned. Beat the bar.',
   category: 'search',

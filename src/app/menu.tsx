@@ -74,7 +74,7 @@ function Front() {
         </View>
 
         <View style={[styles.top, { paddingTop: insets.top + 10, paddingLeft: insets.left + 14, paddingRight: insets.right + 14 }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${plural(progress.keys, 'key')}. Open shop`} onPress={() => { Audio.play('ui_tap'); router.push('/shop'); }} hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${plural(progress.keys, 'key')}. Open shop`} onPress={() => { Audio.play('ui_tap'); router.push('/shop'); }} hitSlop={8} style={{ minHeight: 48, minWidth: 48, justifyContent: 'center' }}>
             <KeyCount keys={progress.keys} />
           </Pressable>
           <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
@@ -102,7 +102,7 @@ function Front() {
             <Button
               testID="play"
               label={fresh ? 'Play' : `Play level ${checkpoint}`}
-              sublabel={fresh ? 'Level 1: First Spark' : gameForLevel(checkpoint).title}
+              sublabel={fresh ? 'Level 1: First Spark' : checkpoint < progress.highestReached ? `Your last checkpoint. Best: level ${progress.highestReached}` : gameForLevel(checkpoint).title}
               icon="play"
               variant="gold"
               size="lg"

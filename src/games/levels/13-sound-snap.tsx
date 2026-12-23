@@ -129,6 +129,7 @@ export default defineGame({
   id: 'sound-snap',
   level: 13,
   title: 'Sound Snap',
+  verb: 'Listen',
   rule: 'Tap only when you HEAR the snap.',
   hint: 'Sound on! Silent flashes are traps. Playing quietly? Turn on visual sound cues in Settings.',
   category: 'audio',

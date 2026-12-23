@@ -56,7 +56,6 @@ export function currentStreak() {
   return runStreak;
 }
 
-/** Spark shape per kind of game, so effects match the mechanic. */
 function GameHostImpl(props: GameHostProps) {
   const { def, level, seed, target, scale, running } = props;
   const propsRef = useRef(props);
@@ -79,6 +78,9 @@ function GameHostImpl(props: GameHostProps) {
   const progress = useRef(props.progressStart);
   const tickers = useRef(new Set<(t: number, dt: number) => void>());
   const pointers = useRef(new Set<PointerHandlers>());
+  /** Fingers on the glass, and the ones the game has been told about. */
+  const pressed = useRef(new Map<number, RawPointer>());
+  const known = useRef(new Set<number>());
 
   const runtime: GameRuntime = useMemo(() => {
     const tier = tierFor(level);
@@ -207,7 +209,11 @@ function GameHostImpl(props: GameHostProps) {
   // ── input ──
   const dispatch = useCallback(
     (kind: 'down' | 'move' | 'up', raw: RawPointer) => {
+      if (kind === 'up') pressed.current.delete(raw.id);
+      else pressed.current.set(raw.id, raw);
       if (!propsRef.current.running || !live.current) return;
+      if (kind === 'down') known.current.add(raw.id);
+      if (kind === 'up') known.current.delete(raw.id);
       const p: Pointer = { id: raw.id, x: raw.x, y: raw.y, t: gameTimeAt(raw.perf) };
       for (const h of Array.from(pointers.current)) {
         h[kind]?.(p);
@@ -216,6 +222,17 @@ function GameHostImpl(props: GameHostProps) {
     },
     [gameTimeAt],
   );
+
+  // A finger may lift or land while the clock stands still. When it starts again, tell the game
+  // which fingers left. Games about holding also learn which ones are already down, so resting a
+  // thumb during the countdown works. Nowhere else: there it would count as a tap.
+  useEffect(() => {
+    if (!running) return;
+    const perf = perfNow();
+    for (const id of Array.from(known.current)) if (!pressed.current.has(id)) dispatch('up', { id, x: -1, y: -1, perf });
+    if (!def.inputs.every((i) => i === 'hold' || i === 'drag')) return;
+    for (const raw of Array.from(pressed.current.values())) if (!known.current.has(raw.id)) dispatch('down', { ...raw, perf });
+  }, [running, def, dispatch]);
 
   // Dev-only test hook (web): lets automated browser checks drive level flow without
   // hand-playing every game. Compiled out of production bundles via __DEV__.

@@ -114,6 +114,7 @@ export default defineGame({
   id: 'pulse-sync',
   level: 7,
   title: 'Pulse Sync',
+  verb: 'Feel the beat',
   rule: 'Tap when the ring meets the circle.',
   hint: 'The first two beats are free. Then tap every one. The tempo may drift.',
   category: 'rhythm',

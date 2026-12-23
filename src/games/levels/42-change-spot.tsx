@@ -132,6 +132,7 @@ export default defineGame({
   id: 'change-spot',
   level: 42,
   title: 'Change Spot',
+  verb: 'Spot it',
   rule: 'One shape changes. Tap it.',
   hint: 'Look at them all. After the blink, one has a new shape or a new angle.',
   category: 'search',

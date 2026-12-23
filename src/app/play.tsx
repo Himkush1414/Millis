@@ -18,6 +18,7 @@ import { haptic } from '@/audio/haptics';
 import { CAST } from '@/characters/cast';
 import { pickLine } from '@/characters/director';
 import type { Situation } from '@/characters/dialogue';
+import { storyBeat, type Beat } from '@/characters/story';
 import { clampLevel, targetFor } from '@/engine/difficulty';
 import { isCheckpoint, retryLevelFor, unlockedCheckpoints, type CastId } from '@/engine/progress';
 import { attemptSeed, hashSeed } from '@/engine/rng';
@@ -29,7 +30,7 @@ import { gameForLevel } from '@/games/registry';
 import { SceneView } from '@/games/scenes';
 import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic, type Talk } from '@/play/Moments';
-import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts } from '@/play/Overlays';
+import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, VerbPop } from '@/play/Overlays';
 import { backAction, canPause, needsCountdown, type Step } from '@/play/interrupt';
 import { dropToast, pushToast, type ToastItem } from '@/play/toastQueue';
 import { playLayout } from '@/stage/layout';
@@ -76,6 +77,7 @@ export default function Play() {
   const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
   const [newBest, setNewBest] = useState<number | null>(null);
+  const beat = useRef<Beat | null>(null);
   const stingerNext = useRef<() => void>(() => undefined);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const runStart = useRef(Date.now());
@@ -172,10 +174,10 @@ export default function Play() {
       const run5 = currentStreak();
       const situation: Situation = ms !== 'none' ? 'milestone' : run5 >= 15 && cleared % 2 === 0 ? 'streak' : avg !== null && avg < 300 ? 'fast' : 'cheer';
       const t = say(situation, cleared, { streak: run5, ms: avg !== null ? Math.round(avg) : undefined, game: gameForLevel(cleared + 1).title });
-      setTalk(t);
+      setTalk(beat.current ?? t);
       setStep('breather');
     } else if (ms === 'minor' || ms === 'major') {
-      setTalk(say('milestone', cleared));
+      setTalk(beat.current ?? say('milestone', cleared));
       setStep('milestone');
     } else {
       goNext(cleared);
@@ -186,6 +188,7 @@ export default function Play() {
   useEffect(() => {
     if (run.phase === 'cleared' && step === 'play') {
       setStep('clear');
+      beat.current = storyBeat(run.level, getSave().progress.highestCleared < run.level);
       onLevelClear(run.level, def.id);
       if (run.level < 50) announce(onLevelReached(run.level + 1), run.level + 1);
       Audio.play('level_complete');
@@ -282,7 +285,8 @@ export default function Play() {
     resetStreak();
     setStreak(0);
     runStart.current = Date.now();
-    enterLevel(lvl, 'intro');
+    // You just asked to go again, so no card stands in the way. A game played by ear still warns.
+    enterLevel(lvl, gameForLevel(lvl).needsSound && Audio.isMuted() ? 'intro' : 'countdown');
   }, [endRun, enterLevel]);
 
   const revive = useCallback(() => {
@@ -342,11 +346,12 @@ export default function Play() {
           <IntroCard level={level} def={def} tier={tier} theme={theme} needsSoundWarning={needsSoundWarning} onReady={() => setStep('countdown')} />
         ) : null}
         {step === 'countdown' && !paused ? (
-          <Countdown label={def.title} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
+          <Countdown label={def.title} rule={def.rule} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
         ) : null}
         {step === 'flash' && !paused ? (
           <NextFlash level={level} def={def} theme={theme} reduceFlashing={settings.reduceFlashing} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
         ) : null}
+        {step === 'play' && run.phase === 'playing' && !justRevived ? <VerbPop key={`v${level}-${seed}-${run.mountKey}`} verb={def.verb} /> : null}
         {resuming ? <Countdown label="Get ready" onDone={() => setResuming(false)} /> : null}
         {step === 'reviveCount' && !paused ? (
           <Countdown label="You're back in" onDone={() => { dispatch({ type: 'resume' }); setStep('play'); }} />

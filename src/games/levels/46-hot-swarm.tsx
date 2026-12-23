@@ -1,6 +1,6 @@
 /**
- * Level 46 — Hot Swarm. A swarm of dots drifts around. When one turns into a STAR, tap it
- * before it cools. Dots that turn into DIAMONDS are decoys — leave them. Plain dots are off-limits.
+ * Level 46 — Hot Swarm. A swarm of balls drifts over the fire. When one turns into a STAR, tap it
+ * before it cools. Balls that turn into DIAMONDS are decoys: leave them. Plain balls are off-limits.
  */
 import { useMemo } from 'react';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
@@ -75,7 +75,7 @@ function HotSwarm({ api }: GameProps) {
     const plain = sim.dots.map((d, i) => ({ d, i })).filter(({ d, i }) => d.kind === 'plain' && i !== sim.lastHot);
     if (!plain.length) return;
     const pick = api.rng.pick(plain);
-    const decoy = api.rng.chance(decoyRate);
+    const decoy = sim.lastHot >= 0 && api.rng.chance(decoyRate); // a star comes first
     pick.d.kind = decoy ? 'decoy' : 'hot';
     pick.d.since = t;
     pick.d.win = decoy ? api.window() + 200 : api.window();
@@ -104,7 +104,7 @@ function HotSwarm({ api }: GameProps) {
         return;
       }
       if (best.kind === 'plain') {
-        api.fail('That dot was not hot', { x, y });
+        api.fail('That ball was not hot yet', { x, y });
         return;
       }
       if (p.t > best.since + best.win) {
@@ -130,8 +130,9 @@ export default defineGame({
   id: 'hot-swarm',
   level: 46,
   title: 'Hot Swarm',
-  rule: 'Tap the dots that turn into stars.',
-  hint: 'Be quick, stars cool off. Diamonds are decoys, and plain dots are not ready.',
+  verb: 'Stars only',
+  rule: 'Tap the balls that turn into stars.',
+  hint: 'Be quick, stars cool off. Diamonds are decoys, and plain balls are not ready.',
   category: 'go-no-go',
   inputs: ['tap'],
   rtBase: 420,

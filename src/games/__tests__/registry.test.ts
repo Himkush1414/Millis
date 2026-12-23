@@ -53,4 +53,12 @@ describe('game registry', () => {
     expect(gameById('first-spark')?.level).toBe(1);
     expect(gameById('final-pulse')?.level).toBe(50);
   });
+
+  it('every game has one short verb of its own', () => {
+    for (const g of GAMES) {
+      expect(g.verb.length).toBeGreaterThan(0);
+      expect(g.verb.length).toBeLessThanOrEqual(14);
+    }
+    expect(new Set(GAMES.map((g) => g.verb)).size).toBe(GAMES.length);
+  });
 });

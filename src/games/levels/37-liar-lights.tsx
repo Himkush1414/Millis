@@ -53,7 +53,7 @@ function LiarLights({ api }: GameProps) {
     const s = sim.s;
     if (!s && t >= sim.nextAt && api.isActive()) {
       const flipped = sim.id > 0 && api.rng.chance(lieRate);
-      const go = api.rng.chance(0.55);
+      const go = sim.id === 0 || api.rng.chance(0.55); // the first sign is a plain NOW
       const word: Sign['word'] = go !== flipped ? 'NOW' : 'WAIT';
       sim.s = { id: ++sim.id, word, flipped, t0: t, win: api.window() + spin };
       api.sfx('cue', 0.6);
@@ -101,6 +101,7 @@ export default defineGame({
   id: 'liar-lights',
   level: 37,
   title: 'Liar Lights',
+  verb: 'Spot the lie',
   rule: 'Tap on NOW, wait on WAIT. Flipped signs lie.',
   hint: 'An upside-down WAIT means tap. An upside-down NOW means hold still.',
   category: 'fake-out',
