@@ -9,7 +9,11 @@
  *
  * jobs.json is a list of { name, size, path, save?, steps? }. `save` is merged into the saved
  * progress. Steps run in order: { wait: ms } | { tap: "button label" } | { js: "code" } |
- * { shot: "suffix" }. Without a shot step, one picture is taken at the end.
+ * { shot: "suffix" } | { audit: true }. Without a shot step, one picture is taken at the end.
+ *
+ * An audit measures the screen as drawn: every button at least 44 px each way and named, no text
+ * under 12 px, and with Reduce motion on, nothing that moves. scripts/a11y-jobs.json audits every
+ * screen:  node scripts/shots.mjs scripts/a11y-jobs.json out/
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -70,6 +74,50 @@ const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
   ws.send(JSON.stringify({ id, method, params, sessionId }));
 });
 
+/** Runs inside the page. Returns a list of problems in plain words. */
+async function audit(reduced) {
+  const wrong = [];
+  const seen = (e) => {
+    const b = e.getBoundingClientRect();
+    if (b.width < 1 || b.bottom <= 0 || b.top >= innerHeight || b.right <= 0 || b.left >= innerWidth) return null;
+    for (let n = e; n && n !== document.body; n = n.parentElement) if (Number(getComputedStyle(n).opacity) < 0.05) return null;
+    return b;
+  };
+  let buttons = 0;
+  for (const e of document.querySelectorAll('[role=button],[role=switch],[role=slider],[role=tab]')) {
+    const b = seen(e);
+    if (!b) continue;
+    buttons += 1;
+    const name = (e.getAttribute('aria-label') ?? e.textContent).trim();
+    if (!name) wrong.push(`a button without a name at ${Math.round(b.x)},${Math.round(b.y)}`);
+    if (b.width < 43.5 || b.height < 43.5) wrong.push(`"${name.slice(0, 40)}" is only ${Math.round(b.width)} x ${Math.round(b.height)}`);
+  }
+  if (!buttons) wrong.push('no buttons found, so nothing was measured');
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const e = n.parentElement;
+    if (!n.data.trim() || ['SCRIPT', 'STYLE'].includes(e.tagName) || !seen(e)) continue;
+    let k = 1;
+    for (let q = e; q; q = q.parentElement) k *= new DOMMatrix(getComputedStyle(q).transform === 'none' ? undefined : getComputedStyle(q).transform).a || 1;
+    const px = parseFloat(getComputedStyle(e).fontSize) * Math.abs(k);
+    if (px < 11.5) wrong.push(`text "${n.data.trim().slice(0, 30)}" is ${px.toFixed(1)} px`);
+  }
+  if (reduced) {
+    const first = new Map([...document.querySelectorAll('*')].map((e) => [e, getComputedStyle(e).transform]));
+    const moved = new Set();
+    for (let i = 0; i < 8; i++) {
+      await new Promise((ok) => setTimeout(ok, 130));
+      for (const [e, t] of first) if (e.isConnected && getComputedStyle(e).transform !== t) moved.add(e);
+    }
+    const names = [...moved].map((e) => (e.closest('[aria-label]')?.getAttribute('aria-label') ?? e.textContent.trim().slice(0, 30)) || `an unnamed part, ${Math.round(e.getBoundingClientRect().width)} px wide`);
+    for (const n of new Set(names)) wrong.push(`moves with Reduce motion on: ${n}`);
+  }
+  return wrong;
+}
+
+const queue = [...jobs];
+let failed = 0;
+
 async function run(job) {
   const [width, height] = SIZES[job.size ?? 'tall'];
   const { browserContextId } = await send('Target.createBrowserContext');
@@ -106,14 +154,18 @@ async function run(job) {
       await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
     if (step.js) await js(step.js);
+    if (step.audit) {
+      const wrong = await js(`(${audit})(${!!save.settings?.reduceMotion})`);
+      for (const w of wrong ?? ['the audit did not run']) console.error(`${job.name}: ${w}`);
+      if (!wrong || wrong.length) failed += 1;
+    }
     if (step.shot !== undefined) await shot(step.shot);
   }
   if (!steps.some((x) => x.shot !== undefined)) await shot();
   await send('Target.disposeBrowserContext', { browserContextId });
 }
 
-const queue = [...jobs];
-let failed = 0;
+
 await Promise.all(Array.from({ length: Math.min(TABS, jobs.length) }, async () => {
   for (let job = queue.shift(); job; job = queue.shift()) {
     try {
