@@ -27,6 +27,7 @@ export on its own first.
 | [16](https://github.com/Himkush1414/Millis/pull/16) | `design/motion` | Professional motion: spec, light instead of bounce, every animation reworked | merged 2026-12-23 |
 | [17](https://github.com/Himkush1414/Millis/pull/17) | `design/characters` | The cast as lit portraits, new icon, splash and wordmark | merged 2026-12-23 |
 | [18](https://github.com/Himkush1414/Millis/pull/18) | `design/progress` | Levels and progress: ticks, checkpoint stretches, chapter map, clear summaries | merged 2026-12-23 |
+| 19 | `design/audio` | Sound planned and measured: new synthesis, one key and tempo, LUFS targets, fewer sounds | open |
 
 ## Polish round 2 (from the owner's phone test)
 
@@ -36,7 +37,7 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 - [x] B Motion: spec, one system, light instead of bounce, no Skia. Why: `docs/DECISIONS.md` §26.
 - [x] C Characters: PR 17. Four lit portraits, six expressions, breath and blink, new icon and splash. DECISIONS §27.
 - [x] D Levels and progress: PR 18. Ticks in the HUD and summaries, a map of five chapters, a scale for your time. DECISIONS §28.
-- [ ] E Sound (`design/audio`)
+- [ ] E Sound (`design/audio`). NOW: plan in; synthesis engine next
 
 ## Phases
 
