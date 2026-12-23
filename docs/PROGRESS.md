@@ -19,7 +19,8 @@ export on its own first.
 | [8](https://github.com/Himkush1414/Millis/pull/8) | `polish/p7-ui` | Every screen, icon, logo, splash, game copy | merged |
 | [9](https://github.com/Himkush1414/Millis/pull/9) | `polish/p7-review` | Third review round, contrast tests, faster checks, screenshot tool | merged 2026-12-23 |
 | [10](https://github.com/Himkush1414/Millis/pull/10) | `polish/p5-notices` | Toast rules, save warning, error screen, research page | merged 2026-12-23 |
-| 11 | `polish/p6-p8-motion` | Timings, interruptions, back button, production gate | open |
+| [11](https://github.com/Himkush1414/Millis/pull/11) | `polish/p6-p8-motion` | Timings, interruptions, back button, production gate | merged 2026-12-23 |
+| 12 | `design/journey` | Four new mechanics, verbs, story, relief levels, retry | open |
 
 ## Phases
 

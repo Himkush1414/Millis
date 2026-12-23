@@ -185,3 +185,15 @@ These were removed because they looked like a chat UI, an AI badge or a watermar
   app does not flash. The wordmark lands on the hit in the logo sound. It lasts 2 s and a tap skips it.
 - `assets/brand/milli.svg` is exported from the character code. If Milli's drawing changes, export it again
   and run `node scripts/generate-assets.mjs`.
+
+## 23. What the shop will never do
+
+No timed offers. No second currency that hides a price. No revive that costs more each time. No reminder, streak or
+notification that leans on fear of losing something. No "Popular" tag we cannot back up. "So close" is only said when three hits
+or fewer were left. Keys earned by playing are explained above anything with a price.
+
+## 24. Four mechanics replaced (2026-12-23)
+
+Reading all fifty side by side found four that repeated another game: Light Chain (5) was First Spark on a board, Orbit (8)
+and Safe Zone (25) were Dot Trail again, Limit Break (30) was Lights Out again. Levels 5 and 8 keep their name and world and
+got a new mechanic; 25 is now Sand Tower and 30 is Zenith's Trial. Old saves are safe: progress is stored by level.

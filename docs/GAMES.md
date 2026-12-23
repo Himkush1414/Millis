@@ -16,7 +16,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | 2 | **Mole Mash** | Whack every mole. Never whack a bomb. | tap | A mole escapes, or you hit a bomb (empty holes are harmless) | up-time, simultaneous moles, bomb ratio | tap / go-no-go |
 | 3 | **Green Light** | Tap on GO. Freeze on STOP. | tap | Tapping a STOP, or missing a GO | window, STOP ratio, foreperiod jitter | go/no-go |
 | 4 | **Dot Trail** | Keep your finger on the gliding dot. | drag | Lifting, or straying off the dot longer than the grace time | speed, turn sharpness, dot size, grace | track |
-| 5 | **Light Chain** | Tap each lamp while it glows. | tap | Tapping a dark lamp, or a lit lamp goes dark | lamp lit time, chain speed, lamp count | tap / sequence |
+| 5 | **Light Chain** | Draw through the chain in one stroke. | drag | The chain goes cold (lifting early only restarts it) | time, chain length 3 to 5 | track |
 | 6 | **Zero Stop** | Stop the countdown on 0.00. | tap | Stopping outside the zero zone, or letting it fall past | tolerance, countdown speed | timing |
 | 7 | **Pulse Sync** | Tap when the ring meets the circle. | tap (rhythm) | Tapping off-beat, or missing a beat | tolerance, tempo, tempo changes | rhythm |
 
@@ -24,7 +24,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 
 | # | Game | One-line rule | Input | Mistake | Difficulty levers | Category |
 |---|---|---|---|---|---|---|
-| 8 | **Orbit** | Ride the planet around its ring. | drag | Lifting, or losing the planet | angular speed, direction reversals, grace | track |
+| 8 | **Orbit** | Hold to swing out. Let go to come in. | hold | Flying past a star | orbit speed, where the stars sit | track |
 | 9 | **Twin Taps** | Two sparks, two taps — get both. | multi-touch | Either spark fades | window, distance between twins, size | multi-touch |
 | 10 | **Word Clash** | Tap the shape of the FRAME, not the word. | tap (choice) | Wrong shape, or too slow | window, congruent ratio, option count | Stroop / choice |
 | 11 | **Lane Dodge** | Tap left or right to dodge the falling walls. | tap | Colliding with a wall | fall speed, wave spacing, double walls | dodge |
@@ -51,12 +51,12 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | 22 | **Wire Defuse** | Swipe across the wire the detonator shows. | swipe | Cutting the wrong wire, or the fuse runs out | fuse time, wire count, look-alike symbols | swipe / choice |
 | 23 | **Magnet Core** | Flick away spiky orbs. Let the smooth ones in. | tap (go/no-go) | A spiky orb reaches the core, or tapping a smooth one | orb speed, spawn rate, smooth ratio | go/no-go / track |
 | 24 | **Shape Shift** | Tap the instant it becomes the target shape. | tap (timing) | Tapping on the wrong shape, or letting the target pass | morph speed, shape count, near-miss shapes | timing / choice |
-| 25 | **Safe Zone** | Keep your finger inside the shrinking safe zone. | drag | Leaving the zone, or lifting | drift speed, shrink rate, jumps | track |
+| 25 | **Sand Tower** | Drop each block right on top of the tower. | tap | Dropping it too soon or too late, or never | swing speed, tolerance, the tower's lean | timing |
 | 26 | **Orb Catcher** | Catch the glowing orbs. Dodge the spiked ones. | drag | Missing a glowing orb, or catching a spiked one | fall speed, spawn rate, spike ratio | track / dodge |
 | 27 | **Arrow Clash** | Tap the side the arrow POINTS to, wherever it appears. | tap (choice) | Wrong side, or too slow | window, incongruent ratio | Simon effect |
 | 28 | **Pattern Flash** | Memorise the flashed cells, then tap them all. | tap (memory) | Tapping a cell that was not lit, or too slow | cells lit, flash time, grid size | memory flash |
 | 29 | **Gap Hop** | Tap to hop out through the spinning ring's gap. | tap (timing) | Hitting a ring wall, or hesitating too long | ring speed, gap size, reversals | timing |
-| 30 | **Limit Break** | Pure reaction. Tap the instant the core ignites. | tap | Tapping on a pre-pulse or before ignition, or too slow | window at the human edge, fake pre-pulses | simple RT / fake-out |
+| 30 | **Zenith's Trial** | Tap the star's side. Moons mean wait. | tap | Wrong side, tapping a moon, or too slow | three acts, one announced rule each | finale |
 
 ## Beyond Human (levels 31–50) · prismatic legendary · the cast's mythic forms
 
@@ -88,7 +88,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | Category | Games |
 |---|---|
 | Tap | 1, 2, 5, 9 |
-| Track / follow | 4, 8, 25, 26, 39, 43 |
+| Track / follow | 4, 5, 8, 26, 39, 43 |
 | Timing / stop | 6, 24, 29, 32, 35, 38 |
 | Memory flash | 21, 28, 41 |
 | Go/no-go & choice | 3, 10, 16, 17, 23, 27, 36, 49 |
@@ -98,7 +98,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | Dodge | 11, 20, 31 |
 | Estimate | 33, 34 |
 | Peripheral | 16, 40 |
-| Fake-out / misdirection | 13, 19, 30, 37, 47 |
+| Fake-out / misdirection | 13, 19, 37, 47 |
 | Visual search / tracking | 12, 14, 18, 42, 46 |
 
 ## Audio-only games and accessibility
