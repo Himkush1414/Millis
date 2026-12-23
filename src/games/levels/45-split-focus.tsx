@@ -13,7 +13,7 @@ const GO = '#7CF29A';
 const STOP = '#FF5D73';
 const SPARK = '#FFE066';
 const HALF = STAGE_W / 2;
-const SIG = { x: HALF / 2, y: 700 };
+const SIG_AT = { x: HALF / 2, y: 700 };
 const R = 60;
 
 interface Signal {
@@ -30,6 +30,7 @@ interface Spark extends Point {
 
 function SplitFocus({ api }: GameProps) {
   const rerender = useRerender();
+  const SIG = { x: SIG_AT.x, y: SIG_AT.y + api.extra / 2 };
   const sim = useSim(() => ({ sig: null as Signal | null, sigNext: api.firstEventAt + 300, spark: null as Spark | null, sparkNext: api.firstEventAt + 900, id: 0, sigs: 0 }));
   const stopRate = 0.3 + 0.15 * api.d.complexity;
 
@@ -53,7 +54,7 @@ function SplitFocus({ api }: GameProps) {
     }
     const k = sim.spark;
     if (!k && t >= sim.sparkNext) {
-      const p = { x: api.rng.range(HALF + R + 30, STAGE_W - R - 40), y: api.rng.range(260 + R, STAGE_H - 200 - R) };
+      const p = { x: api.rng.range(HALF + R + 30, STAGE_W - R - 40), y: api.rng.range(260 + R, STAGE_H + api.extra - 200 - R) };
       sim.spark = { ...p, id: ++sim.id, t0: t, win: api.window() };
       api.sfx('cue', 0.5, 1.3);
       rerender();
@@ -97,7 +98,7 @@ function SplitFocus({ api }: GameProps) {
   const k = sim.spark;
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: HALF - 3, top: 160, width: 8, borderRadius: 4, height: STAGE_H - 320, backgroundColor: 'rgba(255,255,255,0.7)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: HALF - 3, top: 160, width: 8, borderRadius: 4, height: STAGE_H + api.extra - 320, backgroundColor: 'rgba(255,255,255,0.7)' }} />
       <StageText x={HALF / 2} y={250} size={30} color="rgba(255,255,255,0.88)">GO / STOP</StageText>
       <StageText x={HALF * 1.5} y={250} size={30} color="rgba(255,255,255,0.88)">SPARKS</StageText>
       <View pointerEvents="none" style={{ position: 'absolute', left: SIG.x - 150, top: SIG.y - 150, width: 300, height: 300, borderRadius: 60, borderWidth: 12, borderColor: '#5A60B8', backgroundColor: '#1C1F54' }} />
@@ -130,6 +131,7 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 420,
   accent: SPARK,
+  tall: { spread: 0.5 },
   burst: 'dot',
   Component: SplitFocus,
 });

@@ -148,6 +148,7 @@ export default defineGame({
   inputs: ['hold'],
   rtBase: 260,
   accent: ACCENT,
+  tall: { area: [780, 330, 1110] },
   burst: 'shard',
   Component: OrbitGame,
 });

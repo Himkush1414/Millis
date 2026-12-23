@@ -29,12 +29,12 @@ interface Note {
   hit: boolean;
 }
 
-function NoteView({ n, travel }: { n: Note; travel: number }) {
+function NoteView({ n, travel, lineY }: { n: Note; travel: number; lineY: number }) {
   const clock = useClock();
   const at = n.at; // capture the number, not the note: captured objects are frozen on native
   const st = useAnimatedStyle(() => {
     const k = (clock.value - (at - travel)) / travel;
-    return { opacity: k < -0.02 ? 0 : 1, transform: [{ translateY: TOP_Y + (LINE_Y - TOP_Y) * k - NOTE / 2 }] };
+    return { opacity: k < -0.02 ? 0 : 1, transform: [{ translateY: TOP_Y + (lineY - TOP_Y) * k - NOTE / 2 }] };
   });
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: LANE_W * n.lane + LANE_W / 2 - NOTE / 2, top: 0, width: NOTE, height: NOTE }, st]}>
@@ -45,6 +45,7 @@ function NoteView({ n, travel }: { n: Note; travel: number }) {
 
 function BeatLanes({ api }: GameProps) {
   const rerender = useRerender();
+  const lineY = LINE_Y + api.extra * 0.85; // a taller screen is a longer run-up, in the same time
   const tol = Math.round(35 + 25 * api.d.factor);
   const travel = 1150 / Math.sqrt(api.d.speed) + 200;
   const sim = useSim(() => {
@@ -71,7 +72,7 @@ function BeatLanes({ api }: GameProps) {
     if (!api.isActive()) return;
     for (const n of sim.notes) {
       if (!n.hit && t > n.at + tol + EXPIRY_GRACE_MS) {
-        api.fail('Missed a note', { x: LANE_W * n.lane + LANE_W / 2, y: LINE_Y });
+        api.fail('Missed a note', { x: LANE_W * n.lane + LANE_W / 2, y: lineY });
         return;
       }
     }
@@ -80,7 +81,7 @@ function BeatLanes({ api }: GameProps) {
   usePointer({
     down: (p) => {
       const lane = Math.max(0, Math.min(LANES - 1, Math.floor(p.x / LANE_W)));
-      const at = { x: LANE_W * lane + LANE_W / 2, y: LINE_Y };
+      const at = { x: LANE_W * lane + LANE_W / 2, y: lineY };
       let best: Note | null = null;
       for (const n of sim.notes) {
         if (n.hit || n.lane !== lane) continue;
@@ -104,16 +105,16 @@ function BeatLanes({ api }: GameProps) {
 
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: LINE_Y - 14, width: STAGE_W, height: 28, backgroundColor: 'rgba(20,16,46,0.55)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: lineY - 14, width: STAGE_W, height: 28, backgroundColor: 'rgba(20,16,46,0.55)' }} />
       {COLORS.map((c, i) => (
-        <View key={i} pointerEvents="none" style={{ position: 'absolute', left: LANE_W * i + LANE_W / 2 - PAD / 2, top: LINE_Y - PAD / 2, width: PAD, height: PAD + 16, borderRadius: 40, backgroundColor: mix(c, INK, 0.72) }}>
+        <View key={i} pointerEvents="none" style={{ position: 'absolute', left: LANE_W * i + LANE_W / 2 - PAD / 2, top: lineY - PAD / 2, width: PAD, height: PAD + 16, borderRadius: 40, backgroundColor: mix(c, INK, 0.72) }}>
           <View style={{ width: PAD, height: PAD, borderRadius: 40, borderWidth: 14, borderColor: c, backgroundColor: mix(c, INK, 0.55), alignItems: 'center', justifyContent: 'center' }}>
             <Glyph shape={SHAPES[i] as Shape} size={NOTE} color={mix(c, INK, 0.25)} outline strokeWidth={9} />
           </View>
         </View>
       ))}
       {sim.notes.filter((n) => !n.hit).map((n) => (
-        <NoteView key={n.id} n={n} travel={travel} />
+        <NoteView key={n.id} n={n} travel={travel} lineY={lineY} />
       ))}
     </>
   );
@@ -130,6 +131,7 @@ export default defineGame({
   inputs: ['tap', 'multi-touch'],
   rtBase: 260,
   accent: '#7CF7FF',
+  tall: { spread: 0.85 },
   burst: 'dot',
   extraSounds: ['g_beat-lanes_lane0', 'g_beat-lanes_lane1', 'g_beat-lanes_lane2', 'g_beat-lanes_lane3'],
   Component: BeatLanes,

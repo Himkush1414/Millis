@@ -108,6 +108,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 480,
   accent: ACCENT,
+  tall: { area: [560, 480, 1120] },
   burst: 'chip',
   Component: LiarLights,
 });

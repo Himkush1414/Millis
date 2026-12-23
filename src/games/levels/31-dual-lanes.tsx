@@ -64,8 +64,9 @@ function ShipArt({ color }: { color: string }) {
 
 function DualLanes({ api }: GameProps) {
   const rerender = useRerender();
+  const floorY = SHIP_Y + api.extra * 0.85; // a taller screen is a longer run-up, in the same time
   const fall = api.window(470) + 380;
-  const v = (SHIP_Y - SPAWN_Y) / fall;
+  const v = (floorY - SPAWN_Y) / fall;
   const sim = useSim(() => ({
     waves: [] as Wave[],
     next: [api.firstEventAt, api.firstEventAt + 500] as number[],
@@ -81,18 +82,18 @@ function DualLanes({ api }: GameProps) {
     for (const w of sim.waves) {
       if (w.passed) continue;
       const y = yOf(w, t);
-      const depth = y - (SHIP_Y - HIT);
-      if (depth > 0 && y < SHIP_Y + HIT && sim.lane[w.half] === w.lane && depth / v > EXPIRY_GRACE_MS) {
-        api.fail(w.half === 0 ? 'Left ship hit a wall' : 'Right ship hit a wall', { x: laneX(w.lane), y: SHIP_Y });
+      const depth = y - (floorY - HIT);
+      if (depth > 0 && y < floorY + HIT && sim.lane[w.half] === w.lane && depth / v > EXPIRY_GRACE_MS) {
+        api.fail(w.half === 0 ? 'Left ship hit a wall' : 'Right ship hit a wall', { x: laneX(w.lane), y: floorY });
         return;
       }
-      if (y >= SHIP_Y + HIT) {
+      if (y >= floorY + HIT) {
         w.passed = true;
-        api.success(undefined, { x: laneX(sim.lane[w.half] as number), y: SHIP_Y - 120 }, w.close);
+        api.success(undefined, { x: laneX(sim.lane[w.half] as number), y: floorY - 120 }, w.close);
       }
     }
     const before = sim.waves.length;
-    sim.waves = sim.waves.filter((w) => yOf(w, t) < 1500);
+    sim.waves = sim.waves.filter((w) => yOf(w, t) < 1500 + api.extra);
     let changed = before !== sim.waves.length;
     if (api.isActive()) {
       for (const h of [0, 1] as const) {
@@ -112,14 +113,14 @@ function DualLanes({ api }: GameProps) {
       const h = p.x < STAGE_W / 2 ? 0 : 1;
       const cur = sim.lane[h] as number;
       const to = cur === h * 2 ? h * 2 + 1 : h * 2;
-      const blocking = sim.waves.find((w) => !w.passed && w.lane === to && Math.abs(yOf(w, p.t) - SHIP_Y) < HIT);
+      const blocking = sim.waves.find((w) => !w.passed && w.lane === to && Math.abs(yOf(w, p.t) - floorY) < HIT);
       const escaped = sim.waves.find((w) => !w.passed && w.lane === cur);
-      if (escaped) escaped.close = (SHIP_Y - HIT - yOf(escaped, p.t)) / v < CLOSE_MS;
+      if (escaped) escaped.close = (floorY - HIT - yOf(escaped, p.t)) / v < CLOSE_MS;
       sim.from[h] = cur;
       sim.lane[h] = to;
       sim.moveT[h] = p.t;
       if (blocking) {
-        api.fail('Switched straight into a wall', { x: laneX(to), y: SHIP_Y });
+        api.fail('Switched straight into a wall', { x: laneX(to), y: floorY });
         return;
       }
       api.sfx('cue', 0.3, h === 0 ? 1.4 : 1.6);
@@ -134,7 +135,7 @@ function DualLanes({ api }: GameProps) {
     return (t: number): [number, number] => {
       'worklet';
       const k = Math.min(1, Math.max(0, (t - mt) / 80));
-      return [from + (to - from) * k, SHIP_Y];
+      return [from + (to - from) * k, floorY];
     };
   };
 
@@ -165,6 +166,7 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 470,
   accent: ACCENT,
+  tall: { spread: 0 },
   burst: 'drop',
   Component: DualLanes,
 });

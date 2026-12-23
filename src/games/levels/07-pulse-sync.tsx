@@ -121,6 +121,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  tall: { area: [640, 350, 1060] },
   burst: 'dot',
   extraSounds: ['g_pulse-sync_beat'],
   Component: PulseSync,

@@ -68,8 +68,9 @@ function Ship() {
 
 function LaneDodge({ api }: GameProps) {
   const rerender = useRerender();
+  const floorY = SHIP_Y + api.extra * 0.85; // a taller screen is a longer run-up, in the same time
   const fall = api.window(420) + 250;
-  const v = (SHIP_Y - SPAWN_Y) / fall;
+  const v = (floorY - SPAWN_Y) / fall;
   const sim = useSim(() => ({ waves: [] as Wave[], nextAt: api.firstEventAt, id: 0, lane: 1, from: 1, moveT: -1000, spawned: 0 }));
   const doubleRate = 0.2 + 0.6 * api.d.complexity;
 
@@ -78,18 +79,18 @@ function LaneDodge({ api }: GameProps) {
   useTicker((t) => {
     for (const w of sim.waves) {
       const y = yOf(w, t);
-      const depth = y - (SHIP_Y - HIT);
-      if (!w.passed && depth > 0 && y < SHIP_Y + HIT && w.blocked.includes(sim.lane) && depth / v > EXPIRY_GRACE_MS) {
-        api.fail('Hit a wall', { x: laneX(sim.lane), y: SHIP_Y });
+      const depth = y - (floorY - HIT);
+      if (!w.passed && depth > 0 && y < floorY + HIT && w.blocked.includes(sim.lane) && depth / v > EXPIRY_GRACE_MS) {
+        api.fail('Hit a wall', { x: laneX(sim.lane), y: floorY });
         return;
       }
-      if (!w.passed && y >= SHIP_Y + HIT) {
+      if (!w.passed && y >= floorY + HIT) {
         w.passed = true;
-        api.success(undefined, { x: laneX(sim.lane), y: SHIP_Y - 120 }, w.close);
+        api.success(undefined, { x: laneX(sim.lane), y: floorY - 120 }, w.close);
       }
     }
     const before = sim.waves.length;
-    sim.waves = sim.waves.filter((w) => yOf(w, t) < 1500);
+    sim.waves = sim.waves.filter((w) => yOf(w, t) < 1500 + api.extra);
     let changed = before !== sim.waves.length;
     if (api.isActive() && t >= sim.nextAt && sim.spawned < api.target + 3) {
       const two = sim.spawned > 1 && api.rng.chance(doubleRate);
@@ -111,20 +112,20 @@ function LaneDodge({ api }: GameProps) {
       // moving sideways into a wall that is already level with the ship
       const blocking = sim.waves.find((w) => {
         const y = yOf(w, p.t);
-        return !w.passed && Math.abs(y - SHIP_Y) < HIT && w.blocked.includes(lane);
+        return !w.passed && Math.abs(y - floorY) < HIT && w.blocked.includes(lane);
       });
       sim.from = sim.lane;
       sim.lane = lane;
       sim.moveT = p.t;
       if (blocking) {
-        api.fail('Steered into a wall', { x: laneX(lane), y: SHIP_Y });
+        api.fail('Steered into a wall', { x: laneX(lane), y: floorY });
         return;
       }
       // reaction time: from the wave that forced this move
       const forcing = sim.waves.find((w) => !w.passed && w.needMove && w.blocked.includes(sim.from));
       if (forcing) {
         forcing.needMove = false;
-        forcing.close = (SHIP_Y - HIT - yOf(forcing, p.t)) / v < CLOSE_MS;
+        forcing.close = (floorY - HIT - yOf(forcing, p.t)) / v < CLOSE_MS;
         api.haptic('tap');
       }
       api.sfx('cue', 0.3, 1.6);
@@ -138,7 +139,7 @@ function LaneDodge({ api }: GameProps) {
   const shipPos = (t: number): [number, number] => {
     'worklet';
     const k = Math.min(1, Math.max(0, (t - mt) / 80));
-    return [from + (to - from) * k, SHIP_Y];
+    return [from + (to - from) * k, floorY];
   };
 
   return (
@@ -164,6 +165,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  tall: { spread: 0 },
   burst: 'dot',
   Component: LaneDodge,
 });

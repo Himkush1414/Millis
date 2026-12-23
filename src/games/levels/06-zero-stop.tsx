@@ -116,6 +116,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  tall: { area: [740, 300, 1050] },
   burst: 'pixel',
   Component: ZeroStop,
 });

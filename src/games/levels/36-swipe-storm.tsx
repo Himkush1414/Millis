@@ -106,6 +106,7 @@ export default defineGame({
   inputs: ['swipe'],
   rtBase: 520,
   accent: ACCENT,
+  tall: { area: [620, 380, 1170] },
   burst: 'leaf',
   Component: SwipeStorm,
 });

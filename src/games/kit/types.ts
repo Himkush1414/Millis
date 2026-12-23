@@ -6,6 +6,7 @@ import type { HapticEvent } from '@/audio/haptics';
 import type { Difficulty } from '@/engine/difficulty';
 import type { Rng } from '@/engine/rng';
 import type { TierId } from '@/engine/tiers';
+import type { TallFit } from '@/stage/layout';
 import type { TierTheme } from '@/theme/tokens';
 
 /** Logical stage size. Every game draws in these units; the stage scales to the screen. */
@@ -46,6 +47,8 @@ export interface GameApi {
   readonly target: number;
   /** Game time when the first event should happen (longer right after a revive). */
   readonly firstEventAt: number;
+  /** Stage units free below 1400 on a tall screen, for games that spread. Zero elsewhere. */
+  readonly extra: number;
   readonly reduceMotion: boolean;
   readonly reduceFlashing: boolean;
   readonly visualSoundCues: boolean;
@@ -97,6 +100,8 @@ export interface GameDef {
   extraSounds?: SoundName[];
   /** Signature color of the game (blended with the tier theme). */
   accent: string;
+  /** How the game uses a screen taller than the stage. */
+  tall: TallFit;
   /** What flies out of a hit in this game's world. */
   burst: BurstKind;
   Component: ComponentType<GameProps>;

@@ -41,8 +41,9 @@ function DropView({ d, v }: { d: Drop; v: number }) {
 
 function OrbCatcher({ api }: GameProps) {
   const rerender = useRerender();
+  const floorY = CATCH_Y + api.extra * 0.85; // a taller screen is a longer run-up, in the same time
   const fall = api.window(380) + 420;
-  const v = (CATCH_Y - SPAWN_Y) / fall;
+  const v = (floorY - SPAWN_Y) / fall;
   const sim = useSim(() => ({ drops: [] as Drop[], nextAt: api.firstEventAt, id: 0, x: STAGE_W / 2, lastGood: STAGE_W / 2, finger: -1 }));
   const badRate = 0.25 + 0.25 * api.d.complexity;
   const cx = useSharedValue(STAGE_W / 2);
@@ -55,7 +56,7 @@ function OrbCatcher({ api }: GameProps) {
       const inside = Math.abs(d.x - sim.x) <= HALF + R * 0.4;
       if (d.bad) {
         if (inside && t < arrive + 60) {
-          api.fail('Caught a spiked orb', { x: d.x, y: CATCH_Y });
+          api.fail('Caught a spiked orb', { x: d.x, y: floorY });
           return;
         }
         if (t >= arrive + 60) d.done = true; // fell past
@@ -63,10 +64,10 @@ function OrbCatcher({ api }: GameProps) {
       }
       if (inside) {
         d.done = true;
-        api.success(undefined, { x: d.x, y: CATCH_Y - 60 });
+        api.success(undefined, { x: d.x, y: floorY - 60 });
         rerender();
       } else if (t > arrive + EXPIRY_GRACE_MS) {
-        api.fail('Missed a glowing orb', { x: d.x, y: CATCH_Y });
+        api.fail('Missed a glowing orb', { x: d.x, y: floorY });
         return;
       }
     }
@@ -121,7 +122,7 @@ function OrbCatcher({ api }: GameProps) {
 
   const pos = (): [number, number] => {
     'worklet';
-    return [cx.value, CATCH_Y + 30];
+    return [cx.value, floorY + 30];
   };
   return (
     <>
@@ -151,6 +152,7 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 380,
   accent: ACCENT,
+  tall: { spread: 0.85 },
   burst: 'leaf',
   Component: OrbCatcher,
 });

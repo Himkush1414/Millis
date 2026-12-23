@@ -45,14 +45,15 @@ function DotView({ path, kind }: { path: TimedPath; kind: Dot['kind'] }) {
 
 function HotSwarm({ api }: GameProps) {
   const rerender = useRerender();
+  const cellH = CELL_H + api.extra / ROWS;
   const n = 7 + Math.round(api.d.complexity * 4);
   const sim = useSim(() => {
     // Each ball simmers in its own cell of a 3 × 4 grid, so two never overlap and a tap is never a guess.
     const cells = api.rng.shuffle(Array.from({ length: COLS * ROWS }, (_, i) => i)).slice(0, n);
     const dots: Dot[] = cells.map((cell) => {
       const cx = PLAY.left + CELL_W * ((cell % COLS) + 0.5);
-      const cy = TOP + CELL_H * (Math.floor(cell / COLS) + 0.5);
-      const pts: Point[] = Array.from({ length: 90 }, () => ({ x: cx + api.rng.range(-1, 1) * (CELL_W / 2 - R), y: cy + api.rng.range(-1, 1) * (CELL_H / 2 - R) }));
+      const cy = TOP + cellH * (Math.floor(cell / COLS) + 0.5);
+      const pts: Point[] = Array.from({ length: 90 }, () => ({ x: cx + api.rng.range(-1, 1) * (CELL_W / 2 - R), y: cy + api.rng.range(-1, 1) * (cellH / 2 - R) }));
       return { path: buildPath(pts, 55 * api.d.speed), kind: 'plain' as const, since: 0, win: 0 };
     });
     return { dots, nextAt: api.firstEventAt + 300, lastHot: -1 };
@@ -137,6 +138,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  tall: { spread: 1 },
   burst: 'spark',
   Component: HotSwarm,
 });

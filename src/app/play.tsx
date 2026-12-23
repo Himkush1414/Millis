@@ -33,7 +33,7 @@ import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, Ulti
 import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, VerbPop } from '@/play/Overlays';
 import { backAction, canPause, needsCountdown, type Step } from '@/play/interrupt';
 import { dropToast, pushToast, type ToastItem } from '@/play/toastQueue';
-import { playLayout } from '@/stage/layout';
+import { placeGame, playLayout } from '@/stage/layout';
 import { nextAttempt, onFail, onLevelClear, onLevelReached, onLevelStart, onReaction, onRunEnd, onRunStart, spendKeyForRevive, type LevelStartEvents } from '@/store/actions';
 import { getSave, useSave, useSaveProblem } from '@/store/store';
 import { palette, tierThemes } from '@/theme/tokens';
@@ -93,6 +93,7 @@ export default function Play() {
   const tier = tierFor(level);
   const theme = tierThemes[tier.id];
   const layout = playLayout(width, height, insets);
+  const place = placeGame(layout, def.tall);
 
   const toast = useCallback((t: Omit<ToastItem, 'id'>) => setToasts((l) => pushToast(l, { ...t, id: toastId.current++ })), []);
   const toastDone = useCallback((id: number) => setToasts((l) => dropToast(l, id)), []);
@@ -317,8 +318,9 @@ export default function Play() {
         {tierVisible ? <Background theme={theme} dim={step === 'stinger' ? 0 : 0.3} /> : null}
 
         <Animated.View pointerEvents={covered ? 'none' : 'box-none'} style={[StyleSheet.absoluteFill, gameLayerStyle]}>
-          <SceneView id={def.id} width={width} height={height} stageX={layout.stageX} stageY={layout.stageY} scale={layout.fit.scale} />
-          <View style={{ position: 'absolute', left: layout.stageX, top: layout.stageY, width: layout.fit.width, height: layout.fit.height }}>
+          <SceneView id={def.id} width={width} height={height} stageX={place.x} stageY={place.y + place.sceneDrop * place.scale} scale={place.scale} />
+          {/* The whole screen under the HUD takes touches, not only the stage. */}
+          <View style={{ position: 'absolute', left: 0, right: 0, top: layout.hudTop, bottom: 0 }}>
             <GameHost
               key={`${level}-${seed}-${run.mountKey}`}
               def={def}
@@ -328,7 +330,9 @@ export default function Play() {
               progressStart={run.progress}
               running={running}
               revived={justRevived}
-              scale={layout.fit.scale}
+              scale={place.scale}
+              frame={{ width, height: height - layout.hudTop, x: place.x, y: place.y - layout.hudTop }}
+              extra={place.extra}
               reduceMotion={settings.reduceMotion}
               reduceFlashing={settings.reduceFlashing}
               visualSoundCues={settings.visualSoundCues}

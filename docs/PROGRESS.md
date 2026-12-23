@@ -22,6 +22,7 @@ export on its own first.
 | [11](https://github.com/Himkush1414/Millis/pull/11) | `polish/p6-p8-motion` | Timings, interruptions, back button, production gate | merged 2026-12-23 |
 | [12](https://github.com/Himkush1414/Millis/pull/12) | `design/journey` | Four new mechanics, verbs, story, relief levels, retry | merged 2026-12-23 |
 | [13](https://github.com/Himkush1414/Millis/pull/13) | `polish/final` | Saves that cannot be read are never overwritten, docs | merged 2026-12-23 |
+| [14](https://github.com/Himkush1414/Millis/pull/14) | `polish/tall-phones` | MIT license, games use the whole height of tall phones | merged 2026-12-23 |
 
 ## Phases
 
@@ -36,6 +37,7 @@ export on its own first.
 - [x] 6 and 8 Timing, interruptions, production gate and size budget. Review: `docs/screens/after/p8/README.md`.
 - [x] 9 Design, from `docs/RESEARCH-FINAL.md`. Review: `docs/screens/after/p9/README.md`.
 - [x] 10 Accessibility audit (`scripts/a11y-jobs.json`), save safety, README.
+- [x] 11 `LICENSE`, tall phones: every game uses the height (`placeGame`, `tall`, `api.extra`). Review: `docs/screens/after/p11/README.md`.
 
 ## Exact next step
 

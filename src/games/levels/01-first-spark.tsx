@@ -26,7 +26,7 @@ function FirstSpark({ api }: GameProps) {
   useTicker((t) => {
     const s = sim.spark;
     if (!s && t >= sim.nextAt) {
-      const p = spawnPoint(api.rng, sim.last, 260, r);
+      const p = spawnPoint(api.rng, sim.last, 260, r, api.extra);
       sim.spark = { ...p, id: ++sim.id, t0: t, win: api.window(), r };
       sim.last = [p];
       api.sfx('cue', 0.7);
@@ -81,6 +81,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 240,
   accent: ACCENT,
+  tall: { spread: 0.7 },
   burst: 'spark',
   Component: FirstSpark,
 });

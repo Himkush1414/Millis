@@ -9,6 +9,10 @@ import { GAMES } from '../registry';
 import { BOTS, HUMAN, type Bot } from './bots';
 
 const FRAME = 16;
+/** A stage drawn at half size and off the corner of the touch area, as on a tall phone. */
+const SCALE = 0.5;
+const FRAME_AT = { width: 412, height: 819, x: -30, y: 64 };
+const raw = (p: RawPointer): RawPointer => ({ ...p, x: p.x + FRAME_AT.x / SCALE, y: p.y + FRAME_AT.y / SCALE });
 const LIMIT_MS = 110_000;
 
 export interface Outcome {
@@ -26,7 +30,7 @@ export interface Outcome {
 /** jest.setup.js marks every animated style, so the native views that carry one can be counted. */
 const isAnimated = (n: ReactTestInstance) => typeof n.type === 'string' && [n.props.style].flat(3).some((s) => s?.__animated === true);
 
-export function playWithBot(level: number, seed: number): Outcome {
+export function playWithBot(level: number, seed: number, extra = 0): Outcome {
   const game = GAMES[level - 1]!;
   const bot = BOTS[game.id]!;
   const target = targetFor(level, game.targetScale);
@@ -60,7 +64,9 @@ export function playWithBot(level: number, seed: number): Outcome {
         progressStart={0}
         running
         revived={false}
-        scale={1}
+        scale={SCALE}
+        frame={FRAME_AT}
+        extra={extra}
         reduceMotion={false}
         reduceFlashing={false}
         visualSoundCues
@@ -74,7 +80,8 @@ export function playWithBot(level: number, seed: number): Outcome {
       />,
     );
   });
-  const input = tree.root.findByType(InputSurface).props as { onDown(p: RawPointer): void; onMove(p: RawPointer): void; onUp(p: RawPointer): void };
+  const surface = tree.root.findByType(InputSurface).props as { onDown(p: RawPointer): void; onMove(p: RawPointer): void; onUp(p: RawPointer): void };
+  const input = { onDown: (p: RawPointer) => surface.onDown(raw(p)), onMove: (p: RawPointer) => surface.onMove(raw(p)), onUp: (p: RawPointer) => surface.onUp(raw(p)) };
 
   const done = new Set<string | number>();
   const queue: { after: number; run: () => void }[] = [];
@@ -84,6 +91,7 @@ export function playWithBot(level: number, seed: number): Outcome {
   const b: Bot = {
     t: 0,
     level,
+    extra,
     sim,
     held: false,
     at(key, time, fn) {

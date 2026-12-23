@@ -118,6 +118,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 700,
   accent: ACCENT,
+  tall: { area: [860, 250, 1140] },
   burst: 'shard',
   Component: OddOneOut,
 });

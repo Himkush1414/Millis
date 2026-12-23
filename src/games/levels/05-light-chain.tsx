@@ -20,7 +20,8 @@ const LAMP_R = 82;
 /** How near the stroke must pass. Wider than the glass, so a quick finger is enough. */
 const REACH = 92;
 
-const lampAt = (i: number): Point => ({ x: LEFT + CELL * (i % COLS), y: TOP + CELL * Math.floor(i / COLS) });
+/** On a tall screen (`extra`) the rows move apart, so the wall fills it. */
+const lampOn = (i: number, extra: number): Point => ({ x: LEFT + CELL * (i % COLS), y: TOP + extra * 0.1 + (CELL + extra * 0.28) * Math.floor(i / COLS) });
 const neighbours = (i: number) => [i % COLS ? i - 1 : -1, i % COLS < COLS - 1 ? i + 1 : -1, i - COLS, i + COLS].filter((n) => n >= 0 && n < COLS * ROWS);
 
 /** Distance from a point to the stretch the finger just crossed, so a fast stroke skips nothing. */
@@ -63,6 +64,7 @@ interface Chain {
 
 function LightChain({ api }: GameProps) {
   const rerender = useRerender();
+  const lampAt = (i: number) => lampOn(i, api.extra);
   const sim = useSim(() => ({ chain: null as Chain | null, nextAt: api.firstEventAt, id: 0, finger: null as null | (Point & { id: number }) }));
 
   const grow = (n: number): number[] => {
@@ -141,7 +143,7 @@ function LightChain({ api }: GameProps) {
   return (
     <>
       {c ? (
-        <Svg pointerEvents="none" width={STAGE_W} height={STAGE_H} style={{ position: 'absolute', left: 0, top: 0 }}>
+        <Svg pointerEvents="none" width={STAGE_W} height={STAGE_H + api.extra} style={{ position: 'absolute', left: 0, top: 0 }}>
           <Path d={wire} stroke="#35142A" strokeWidth={34} strokeLinejoin="round" strokeLinecap="round" fill="none" />
           <Path d={wire} stroke={ACCENT} strokeWidth={16} strokeLinejoin="round" strokeLinecap="round" fill="none" opacity={c.doneAt >= 0 ? 1 : 0.75} />
         </Svg>
@@ -182,6 +184,7 @@ export default defineGame({
   rtBase: 530,
   targetScale: 0.75,
   accent: ACCENT,
+  tall: { spread: 1 },
   burst: 'spark',
   Component: LightChain,
 });

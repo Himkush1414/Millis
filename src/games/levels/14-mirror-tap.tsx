@@ -13,7 +13,7 @@ import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '.
 const ACCENT = '#FFE066';
 const R = 70;
 const MID_X = STAGE_W / 2;
-const MID_Y = (PLAY.top + PLAY.bottom) / 2;
+const midY = (extra: number) => (PLAY.top + PLAY.bottom + extra) / 2;
 
 interface Spark extends Point {
   id: number;
@@ -22,13 +22,13 @@ interface Spark extends Point {
   axis: 'v' | 'h';
 }
 
-const mirrorOf = (s: Spark): Point => (s.axis === 'v' ? { x: 2 * MID_X - s.x, y: s.y } : { x: s.x, y: 2 * MID_Y - s.y });
+const mirrorOf = (s: Spark, extra: number): Point => (s.axis === 'v' ? { x: 2 * MID_X - s.x, y: s.y } : { x: s.x, y: 2 * midY(extra) - s.y });
 
-function Mirror({ axis }: { axis: 'v' | 'h' }) {
+function Mirror({ axis, extra }: { axis: 'v' | 'h'; extra: number }) {
   return axis === 'v' ? (
-    <View pointerEvents="none" style={{ position: 'absolute', left: MID_X - 7, top: PLAY.top - 40, width: 14, height: PLAY.bottom - PLAY.top + 80, borderRadius: 7, backgroundColor: '#D6F2FF' }} />
+    <View pointerEvents="none" style={{ position: 'absolute', left: MID_X - 7, top: PLAY.top - 40, width: 14, height: PLAY.bottom + extra - PLAY.top + 80, borderRadius: 7, backgroundColor: '#D6F2FF' }} />
   ) : (
-    <View pointerEvents="none" style={{ position: 'absolute', left: PLAY.left - 40, top: MID_Y - 7, width: PLAY.right - PLAY.left + 80, height: 14, borderRadius: 7, backgroundColor: '#D6F2FF' }} />
+    <View pointerEvents="none" style={{ position: 'absolute', left: PLAY.left - 40, top: midY(extra) - 7, width: PLAY.right - PLAY.left + 80, height: 14, borderRadius: 7, backgroundColor: '#D6F2FF' }} />
   );
 }
 
@@ -46,8 +46,8 @@ function MirrorTap({ api }: GameProps) {
       const minOff = 150;
       const p =
         axis === 'v'
-          ? { x: api.rng.chance(0.5) ? api.rng.range(PLAY.left + R, MID_X - minOff) : api.rng.range(MID_X + minOff, PLAY.right - R), y: api.rng.range(PLAY.top + R, PLAY.bottom - R) }
-          : { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.chance(0.5) ? api.rng.range(PLAY.top + R, MID_Y - minOff) : api.rng.range(MID_Y + minOff, PLAY.bottom - R) };
+          ? { x: api.rng.chance(0.5) ? api.rng.range(PLAY.left + R, MID_X - minOff) : api.rng.range(MID_X + minOff, PLAY.right - R), y: api.rng.range(PLAY.top + R, PLAY.bottom + api.extra - R) }
+          : { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.chance(0.5) ? api.rng.range(PLAY.top + R, midY(api.extra) - minOff) : api.rng.range(midY(api.extra) + minOff, PLAY.bottom + api.extra - R) };
       if (axis !== sim.axis) {
         sim.axis = axis;
         api.callout(axis === 'v' ? 'Mirror: vertical' : 'Mirror: horizontal', 'info');
@@ -59,7 +59,7 @@ function MirrorTap({ api }: GameProps) {
       api.sfx('cue', 0.7);
       rerender();
     } else if (s && t > s.t0 + s.win + EXPIRY_GRACE_MS) {
-      api.fail('The reflection faded', mirrorOf(s));
+      api.fail('The reflection faded', mirrorOf(s, api.extra));
     }
   });
 
@@ -67,7 +67,7 @@ function MirrorTap({ api }: GameProps) {
     down: (p) => {
       const s = sim.spark;
       if (!s) return;
-      const m = mirrorOf(s);
+      const m = mirrorOf(s, api.extra);
       if (dist(p, s) <= R * 1.3) {
         api.fail('You tapped the spark. Tap its reflection', s);
         return;
@@ -90,7 +90,7 @@ function MirrorTap({ api }: GameProps) {
   const s = sim.spark;
   return (
     <>
-      <Mirror axis={sim.axis} />
+      <Mirror axis={sim.axis} extra={api.extra} />
       {s ? (
         <>
           <Sprite key={s.id} x={s.x} y={s.y} size={R * 2.4} t0={s.t0}>
@@ -100,7 +100,7 @@ function MirrorTap({ api }: GameProps) {
           <ApproachRing key={`r${s.id}`} x={s.x} y={s.y} size={R * 2} t0={s.t0} window={s.win} color="#D6F2FF" />
         </>
       ) : null}
-      <StageText x={STAGE_W / 2} y={STAGE_H - 70} size={30} color="rgba(255,255,255,0.88)">Tap the reflection, not the star</StageText>
+      <StageText x={STAGE_W / 2} y={STAGE_H + api.extra - 70} size={30} color="rgba(255,255,255,0.88)">Tap the reflection, not the star</StageText>
     </>
   );
 }
@@ -116,6 +116,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 520,
   accent: ACCENT,
+  tall: { spread: 0.5 },
   burst: 'drop',
   Component: MirrorTap,
 });

@@ -56,8 +56,56 @@ export function playLayout(w: number, h: number, insets: Insets) {
   const hudBottom = insets.bottom + 4;
   const availW = w - insets.left - insets.right;
   const availH = Math.max(100, h - hudTop - hudBottom);
-  const fit = fitStage(availW, availH, w > 700 ? 12 : 4);
-  return { hudTop, hudBottom, availW, availH, fit, stageX: insets.left + fit.left, stageY: hudTop + fit.top };
+  const pad = w > 700 ? 12 : 4;
+  const fit = fitStage(availW, availH, pad);
+  return { hudTop, hudBottom, availW, availH, pad, fit, stageX: insets.left + fit.left, stageY: hudTop + fit.top };
+}
+
+/**
+ * How a game uses a screen taller than the stage.
+ *  - `area`: what the game really draws, as a width (about the middle) and a top and bottom. It
+ *    grows until it meets the sides, then sits a little below the middle, where thumbs are.
+ *  - `spread`: the game itself fills the extra height (`api.extra`). The number is how much of
+ *    that height its painted world slides down by.
+ */
+export type TallFit = { area: readonly [w: number, top: number, bottom: number] } | { spread: number };
+
+/** No game grows more than this: past it, looking and reaching take longer than the rules allow for. */
+const MAX_GROW = 1.25;
+const MAX_EXTRA = 420;
+/** Share of the free height that goes above the game. */
+const ABOVE = 0.66;
+
+export interface GamePlace {
+  scale: number;
+  /** Top-left of the stage on screen. */
+  x: number;
+  y: number;
+  /** Stage units below 1400 the game may use. Zero unless it spreads. */
+  extra: number;
+  /** Stage units the painted world slides down. */
+  sceneDrop: number;
+}
+
+/** Where one game's stage goes. On screens no taller than the stage this is plain `playLayout`. */
+export function placeGame(l: ReturnType<typeof playLayout>, tall: TallFit): GamePlace {
+  const { scale } = l.fit;
+  const height = l.availH - l.pad * 2;
+  const top0 = l.hudTop + l.pad;
+  const room = height / (STAGE_H * scale);
+  if (room <= 1.02) return { scale, x: l.stageX, y: l.stageY, extra: 0, sceneDrop: 0 };
+  if ('spread' in tall) {
+    const extra = Math.min(MAX_EXTRA, height / scale - STAGE_H);
+    return { scale, x: l.stageX, y: top0 + (height - (STAGE_H + extra) * scale) / 2, extra, sceneDrop: extra * tall.spread };
+  }
+  const [w, top, bottom] = tall.area;
+  const grown = scale * Math.min(room, STAGE_W / w, MAX_GROW);
+  const free = height - (bottom - top) * grown;
+  // Never higher than it would have been without this rule.
+  const low = Math.max(top0 + free * ABOVE - top * grown, l.stageY + bottom * (scale - grown));
+  // Eases in, so a screen barely taller than the stage looks barely different.
+  const k = Math.min(1, (room - 1.02) / 0.1);
+  return { scale: grown, x: l.stageX + (l.fit.width - STAGE_W * grown) / 2, y: l.stageY + (low - l.stageY) * k, extra: 0, sceneDrop: 0 };
 }
 
 /** Max width for menu content, so tablets and desktops keep a pleasant column. */

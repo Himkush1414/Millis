@@ -150,6 +150,7 @@ export default defineGame({
   rtBase: 230,
   targetScale: 0.65,
   accent: ACCENT,
+  tall: { area: [890, 480, 900] },
   burst: 'chip',
   extraSounds: ['g_lights-out_light', 'g_reflex-duel_feint'],
   Component: LightsOut,

@@ -12,7 +12,7 @@ import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/con
 import { defineGame } from '../kit/define';
 import { buildPath, pathPoint, randomWaypoints } from '../kit/path';
 import { Mover, Orb, Pulse, StageText } from '../kit/primitives';
-import { STAGE_W, type GameProps, type Point } from '../kit/types';
+import { STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#FFB14A';
 const R = 70;
@@ -20,7 +20,7 @@ const R = 70;
 /** Stretches drawn ahead of the dot. The whole path at once is only a tangle. */
 const AHEAD = 3;
 
-function Trail({ xs, ys, from }: { xs: number[]; ys: number[]; from: number }) {
+function Trail({ xs, ys, from, h }: { xs: number[]; ys: number[]; from: number; h: number }) {
   const end = Math.min(xs.length - 1, from + AHEAD);
   const d = useMemo(() => {
     let s = `M${xs[from]} ${ys[from]}`;
@@ -28,8 +28,8 @@ function Trail({ xs, ys, from }: { xs: number[]; ys: number[]; from: number }) {
     return s;
   }, [xs, ys, from, end]);
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: 1400 }}>
-      <Svg width={STAGE_W} height={1400}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: STAGE_W, height: h }}>
+      <Svg width={STAGE_W} height={h}>
         <Path d={d} stroke={ACCENT} strokeOpacity={0.55} strokeWidth={12} strokeDasharray="4 22" strokeLinecap="round" fill="none" />
         {xs.map((x, i) => (i > from && i <= end ? <Circle key={i} cx={x} cy={ys[i]} r={18} fill="#0E5A70" stroke={ACCENT} strokeOpacity={i === from + 1 ? 1 : 0.5} strokeWidth={6} /> : null))}
       </Svg>
@@ -53,7 +53,7 @@ function DotTrail({ api }: GameProps) {
   const speed = 230 * api.d.speed;
   const grace = Math.round(140 + 40 * api.d.factor);
   const sim = useSim(() => {
-    const pts = randomWaypoints(api.rng, api.target + 2, R + 30, 300, { x: STAGE_W / 2, y: 980 });
+    const pts = randomWaypoints(api.rng, api.target + 2, R + 30, 300, { x: STAGE_W / 2, y: 980 + api.extra * 0.8 }, api.extra);
     const path = buildPath(pts, speed);
     return { path, start: -1, finger: null as null | (Point & { id: number }), offSince: -1, passed: 0 };
   });
@@ -117,7 +117,7 @@ function DotTrail({ api }: GameProps) {
 
   return (
     <>
-      <Trail xs={xs} ys={ys} from={sim.passed} />
+      <Trail xs={xs} ys={ys} from={sim.passed} h={STAGE_H + api.extra} />
       {sim.start >= 0 ? <Halo pos={pos} off={off} /> : <Pulse x={xs[0] as number} y={ys[0] as number} size={R * 3} color={ACCENT} clock={clock} />}
       <Mover pos={pos} size={R * 2.4}>
         <Orb size={R * 2} color={ACCENT} />
@@ -142,6 +142,7 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 260,
   accent: ACCENT,
+  tall: { spread: 0 },
   burst: 'bubble',
   Component: DotTrail,
 });

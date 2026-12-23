@@ -52,7 +52,7 @@ function NumberRush({ api }: GameProps) {
     if (!c && t >= sim.nextAt && api.isActive()) {
       const nums = api.rng.shuffle(Array.from({ length: 30 }, (_, i) => i + 1)).slice(0, size);
       const pts: Point[] = [];
-      for (let i = 0; i < size; i++) pts.push(spawnPoint(api.rng, pts, R * 2.6, R + 20));
+      for (let i = 0; i < size; i++) pts.push(spawnPoint(api.rng, pts, R * 2.6, R + 20, api.extra));
       sim.c = { id: ++sim.id, t0: t, win: api.window(260 + size * 210), bubbles: pts.map((p, i) => ({ ...p, n: nums[i] as number, done: false })) };
       api.sfx('cue', 0.7);
       rerender();
@@ -124,6 +124,7 @@ export default defineGame({
   rtBase: 300,
   targetScale: 0.55,
   accent: ACCENT,
+  tall: { spread: 0 },
   burst: 'bubble',
   Component: NumberRush,
 });
