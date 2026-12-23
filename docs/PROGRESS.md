@@ -37,7 +37,7 @@ export on its own first.
 - [x] 6 and 8 Timing, interruptions, production gate and size budget. Review: `docs/screens/after/p8/README.md`.
 - [x] 9 Design, from `docs/RESEARCH-FINAL.md`. Review: `docs/screens/after/p9/README.md`.
 - [x] 10 Accessibility audit (`scripts/a11y-jobs.json`), save safety, README.
-- [ ] 11 Tall phones. Done: `LICENSE`, layout rule (`placeGame`, `tall`, `api.extra`), tests at tall size. Next: scenery, screenshots, gate.
+- [ ] 11 Tall phones. Done: `LICENSE`, layout rule (`placeGame`, `tall`, `api.extra`), tests at tall size, scenery. Next: screenshots, gate.
 
 ## Exact next step
 
