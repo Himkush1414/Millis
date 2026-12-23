@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
-import { easeOut, MOTION } from '@/anim/motion';
+import { ease, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import type { GameDef } from '@/games/kit/types';
 import { useScreen, Zoom } from '@/stage/zoom';
@@ -16,7 +16,8 @@ import { Icon } from '@/ui/Icon';
 import { AppText } from '@/ui/Text';
 
 /** A plain number: a worklet must not capture the MOTION object (src/anim/worklets.ts). */
-const BAR_MS = MOTION.exitMs;
+const BAR_MS = MOTION.quickMs;
+const BAR_EASE = ease.enter;
 
 export const PROGRESS = '#FFE066';
 
@@ -24,7 +25,7 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
   level: number; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number;
 }) {
   const k = Math.min(1, progress / Math.max(1, target));
-  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: BAR_MS, easing: easeOut }) }] }));
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: BAR_MS, easing: BAR_EASE }) }] }));
   return (
     <Zoom height={height}>
       <Plate>
@@ -81,7 +82,7 @@ function Plate({ children }: { children: ReactNode }) {
 /** The run streak. Appears at 3 and heats up. It counts across levels and resets on a mistake. */
 function Streak({ n }: { n: number }) {
   const show = n >= 3;
-  const vis = useAnimatedStyle(() => ({ opacity: withTiming(show ? 1 : 0, { duration: BAR_MS, easing: easeOut }) }));
+  const vis = useAnimatedStyle(() => ({ opacity: withTiming(show ? 1 : 0, { duration: BAR_MS, easing: BAR_EASE }) }));
   const hot = n >= 20 ? '#FFFFFF' : n >= 10 ? '#FFB84D' : '#FF8A5C';
   return (
     <Animated.View style={[styles.streak, vis]} accessible={show} accessibilityLabel={`Streak ${n}`}>

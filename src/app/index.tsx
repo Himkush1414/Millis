@@ -5,9 +5,9 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { Appear, easeOut, MOTION, useReduceMotion } from '@/anim/motion';
+import { Appear, ease, MOTION, useReduceMotion } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { Character } from '@/characters/Character';
@@ -48,8 +48,8 @@ export default function Splash() {
 
   useEffect(() => {
     if (!NEEDS_GESTURE) Audio.play('splash_logo');
-    step.value = withTiming(1, { duration: 480, easing: easeOut });
-    stamp.value = withDelay(BEAT - 160, withTiming(1, { duration: 160, easing: Easing.in(Easing.quad) }));
+    step.value = withTiming(1, { duration: MOTION.heroMs, easing: ease.move });
+    stamp.value = withDelay(BEAT - 80, withTiming(1, { duration: MOTION.moveMs, easing: ease.enter }));
     const beat = setTimeout(() => setLanded(true), BEAT);
     const go = NEEDS_GESTURE ? undefined : setTimeout(leave, LEAVE_AT);
     return () => {
@@ -61,8 +61,8 @@ export default function Splash() {
 
   const from = reduce ? 1 : SYSTEM_MILLI / milli;
   const milliStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -up * step.value }, { scale: from + (1 - from) * step.value }] }));
-  const grow = reduce ? 0 : 0.35;
-  const wordStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, stamp.value * 2), transform: [{ scale: 1 + grow * (1 - stamp.value) }] }));
+  const lift = reduce ? 0 : MOTION.slidePx;
+  const wordStyle = useAnimatedStyle(() => ({ opacity: stamp.value, transform: [{ translateY: lift * (1 - stamp.value) }] }));
   const raysStyle = useAnimatedStyle(() => ({ opacity: step.value }));
   const outStyle = useAnimatedStyle(() => ({ opacity: out.value }));
 
