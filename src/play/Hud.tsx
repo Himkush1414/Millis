@@ -1,7 +1,7 @@
 /**
  * In-game HUD: one dark plate at the top, so it reads the same on every world and the
- * bottom of the screen stays free for play. Pause · level, title and rule · count, then a
- * thick progress bar with the streak at its end.
+ * bottom of the screen stays free for play. Pause · level, title and rule · count, then one
+ * tick per hit (src/ui/Progress.tsx) with the streak at its end.
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -13,6 +13,7 @@ import { useScreen, Zoom } from '@/stage/zoom';
 import { fonts, palette, type TierTheme } from '@/theme/tokens';
 import { IconButton } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
+import { Hits } from '@/ui/Progress';
 import { AppText } from '@/ui/Text';
 
 /** A plain number: a worklet must not capture the MOTION object (src/anim/worklets.ts). */
@@ -24,8 +25,6 @@ export const PROGRESS = '#FFE066';
 export function Hud({ level, theme, def, progress, target, streak = 0, onPause, height }: {
   level: number; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number;
 }) {
-  const k = Math.min(1, progress / Math.max(1, target));
-  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: withTiming(Math.max(0.001, k), { duration: BAR_MS, easing: BAR_EASE }) }] }));
   return (
     <Zoom height={height}>
       <Plate>
@@ -42,8 +41,8 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
           </View>
         </View>
         <View style={styles.barRow}>
-          <View style={styles.track}>
-            <Animated.View style={[styles.fill, fill]} />
+          <View style={{ flex: 1 }}>
+            <Hits progress={progress} target={target} color={PROGRESS} height={8} live />
           </View>
           <Streak n={streak} />
         </View>
@@ -59,10 +58,9 @@ function Words({ level, theme, def }: { level: number; theme: TierTheme; def: Ga
   const wide = useScreen().width >= WIDE;
   return (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        <View style={[styles.level, { backgroundColor: theme.primary }]}>
-          <AppText style={styles.levelText} color={theme.onPrimary}>{level}</AppText>
-        </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <AppText style={[styles.level, wide && { fontSize: 20 }]} color={theme.primary}>{level}</AppText>
+        <View style={styles.hair} />
         <AppText numberOfLines={1} style={[styles.title, wide && styles.titleWide]}>{def.title}</AppText>
       </View>
       <AppText numberOfLines={wide ? 1 : 2} style={[styles.rule, wide && styles.ruleWide]}>{def.rule}</AppText>
@@ -95,8 +93,8 @@ function Streak({ n }: { n: number }) {
 const styles = StyleSheet.create({
   plate: { borderRadius: 20, backgroundColor: 'rgba(16,12,40,0.66)', paddingHorizontal: 8, paddingTop: 7, paddingBottom: 8, gap: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 50 },
-  level: { minWidth: 24, height: 20, borderRadius: 7, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
-  levelText: { fontFamily: fonts.monoBold, fontSize: 13, lineHeight: 16 },
+  level: { fontFamily: fonts.monoBold, fontSize: 17, lineHeight: 21 },
+  hair: { width: 1, height: 13, backgroundColor: 'rgba(255,255,255,0.28)' },
   title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, flexShrink: 1 },
   rule: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15 },
   titleWide: { fontSize: 18, lineHeight: 23 },
@@ -104,7 +102,5 @@ const styles = StyleSheet.create({
   count: { fontFamily: fonts.monoBold, fontSize: 22, lineHeight: 26 },
   of: { fontFamily: fonts.monoBold, fontSize: 14 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
-  fill: { height: 10, width: '100%', borderRadius: 5, backgroundColor: PROGRESS, transformOrigin: 'left' },
   streak: { width: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 },
 });

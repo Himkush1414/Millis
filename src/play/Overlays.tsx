@@ -19,11 +19,13 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { InputChips } from '@/ui/GameCard';
 import { Icon } from '@/ui/Icon';
+import { BigTime, Hits, Stretch } from '@/ui/Progress';
 import { AppText } from '@/ui/Text';
+import { PROGRESS } from './Hud';
 import { toastMs, wasRead, type ToastItem } from './toastQueue';
 
-/** soft: the game's world shows through. solid: it does not (pause). none: over tier scenery. */
-const TONE = { none: 'transparent', soft: 'rgba(18,16,58,0.58)', solid: 'rgba(18,16,58,0.95)' } as const;
+/** soft: the game's world shows through. deep: only just. solid: it does not (pause). none: over tier scenery. */
+const TONE = { none: 'transparent', soft: 'rgba(18,16,58,0.58)', deep: 'rgba(18,16,58,0.8)', solid: 'rgba(18,16,58,0.95)' } as const;
 
 export function Scrim({ children, tone = 'none' }: { children: ReactNode; tone?: keyof typeof TONE }) {
   return (
@@ -39,10 +41,15 @@ export function IntroCard({ level, def, tier, theme, onReady, needsSoundWarning 
     <Scrim tone="soft">
       <Appear style={styles.cardWrap}>
         <Card style={{ gap: 14, padding: 22 }}>
-          <View style={{ gap: 2 }}>
-            <AppText variant="heading" color={theme.primary}>Level {level}, {tier.name}</AppText>
-            <AppText variant="display" style={{ fontSize: 28, lineHeight: 34 }}>{def.title}</AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <AppText style={styles.bigLevel} color={theme.primary}>{level}</AppText>
+            <View style={styles.hair} />
+            <View style={{ flex: 1 }}>
+              <AppText variant="small" color={palette.textDim} style={{ fontFamily: fonts.bodyBold }}>{tier.name}</AppText>
+              <AppText variant="display" style={{ fontSize: 26, lineHeight: 32 }}>{def.title}</AppText>
+            </View>
           </View>
+          <Stretch level={level} color={theme.primary} />
           <InputChips def={def} />
           <AppText variant="title" style={{ fontFamily: fonts.bodyBold, fontSize: 20 }}>{def.rule}</AppText>
           <AppText variant="body" color={palette.textDim}>{def.hint}</AppText>
@@ -106,26 +113,30 @@ export function VerbPop({ verb }: { verb: string }) {
   );
 }
 
-/** Short beat after a level is cleared: your time, and a best if you set one. */
-export function ClearBanner({ avgMs, bestMs, showComparison }: { avgMs: number | null; bestMs: number | null; showComparison: boolean }) {
-  const cmp = avgMs !== null ? compareRt(avgMs) : null;
+/** Short beat after a level is cleared: your time, and how far the next checkpoint is. */
+export function ClearBanner({ level, theme, avgMs, bestMs, showComparison }: { level: number; theme: TierTheme; avgMs: number | null; bestMs: number | null; showComparison: boolean }) {
+  const cmp = avgMs !== null && showComparison ? compareRt(avgMs) : null;
   return (
-    <Scrim tone="soft">
-      <Appear style={{ alignItems: 'center', gap: 6 }}>
-        <View style={styles.tick}>
-          <Halo color={palette.good} size={260} strength={0.45} />
-          <Icon name="check" size={34} color={palette.good} strokeWidth={3} />
+    <Scrim tone="deep">
+      <Appear style={styles.beat}>
+        <Halo color={palette.good} size={420} strength={0.3} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Icon name="check" size={20} color={palette.good} strokeWidth={3.4} />
+          <AppText variant="heading" sign>Level {level} clear</AppText>
         </View>
         {/* The time is the prize, so it is the biggest thing here. */}
-        <AppText style={{ fontFamily: fonts.display, fontSize: avgMs !== null ? 46 : 38, lineHeight: 58 }} sign>{avgMs !== null ? `${Math.round(avgMs)} ms` : 'Clear!'}</AppText>
+        {avgMs !== null ? <BigTime ms={avgMs} /> : <AppText variant="display" sign>Every one</AppText>}
         {bestMs !== null ? (
           <View style={styles.best}>
-            <Icon name="star" size={20} color="#3B2500" />
-            <AppText variant="heading" color="#3B2500">New best, {Math.round(bestMs)} ms</AppText>
+            <Icon name="star" size={18} color={palette.gold} />
+            <AppText variant="heading" color={palette.gold}>New best, {Math.round(bestMs)} ms</AppText>
           </View>
-        ) : showComparison && cmp ? (
+        ) : cmp ? (
           <AppText variant="body" sign>{cmp.label}</AppText>
         ) : null}
+        <View style={{ alignSelf: 'stretch', marginTop: 18 }}>
+          <Stretch level={level} cleared color={theme.primary} />
+        </View>
       </Appear>
     </Scrim>
   );
@@ -149,12 +160,13 @@ export function NextFlash({ level, def, theme, reduceFlashing, onDone }: { level
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, flashStyle]}>
         <Light kind="vignette" color={theme.primary} style={styles.fill} />
       </Animated.View>
-      <Appear style={{ alignItems: 'center', paddingHorizontal: 28, gap: 10 }}>
-        <View style={[styles.levelTag, { backgroundColor: theme.primary }]}>
-          <AppText variant="heading" color={theme.onPrimary}>Level {level}</AppText>
-        </View>
+      <Appear style={styles.beat}>
+        <AppText sign style={[styles.bigLevel, { fontSize: 64, lineHeight: 72 }]} color={theme.primary}>{level}</AppText>
         <AppText variant="display" align="center" sign>{def.title}</AppText>
         <AppText variant="title" align="center" sign style={{ fontFamily: fonts.bodyBold, fontSize: 20 }}>{def.rule}</AppText>
+        <View style={{ alignSelf: 'stretch', marginTop: 18 }}>
+          <Stretch level={level} color={theme.primary} />
+        </View>
       </Appear>
     </Scrim>
   );
@@ -209,9 +221,14 @@ export function PauseMenu({ theme, title, progress, target, onResume, onQuit, le
       <Appear style={[styles.cardWrap, { maxWidth: 400 }]}>
         <Card style={{ gap: 14, padding: 22 }}>
           <AppText variant="display" align="center">Paused</AppText>
-          <AppText variant="body" align="center" color={palette.textDim} style={{ marginBottom: 6 }}>
-            Level {level}, {title}. <AppText variant="body" color={theme.primary} style={{ fontFamily: fonts.bodyBold }}>{progress} of {target} done.</AppText>
-          </AppText>
+          <View style={{ gap: 9, marginBottom: 4 }}>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <AppText variant="small" color={theme.primary} style={{ fontFamily: fonts.monoBold }}>{level}</AppText>
+              <AppText variant="small" numberOfLines={1} style={{ fontFamily: fonts.bodyBold, flex: 1 }}>{title}</AppText>
+              <AppText variant="small" color={palette.textDim} style={{ fontFamily: fonts.monoBold }}>{progress}/{target}</AppText>
+            </View>
+            <Hits progress={progress} target={target} color={PROGRESS} />
+          </View>
           <Button label="Resume" icon="play" size="lg" variant="gold" onPress={onResume} />
           <Button label="Quit to menu" sublabel={quitNote} icon="home" variant="secondary" onPress={onQuit} sound="ui_back" />
         </Card>
@@ -227,9 +244,10 @@ const styles = StyleSheet.create({
   countLabel: { marginTop: 14, maxWidth: 340, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 16, backgroundColor: 'rgba(16,12,40,0.72)' },
   verb: { paddingHorizontal: 28, paddingVertical: 12, borderRadius: 20, borderWidth: 1, borderColor: EDGE.panel, backgroundColor: 'rgba(16,12,40,0.86)' },
   fill: { left: 0, top: 0, width: '100%', height: '100%' },
-  tick: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: palette.good, backgroundColor: 'rgba(16,12,40,0.6)', alignItems: 'center', justifyContent: 'center' },
-  best: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, paddingHorizontal: 16, height: 42, borderRadius: 16, backgroundColor: palette.gold },
-  levelTag: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: 13 },
+  best: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  beat: { width: '100%', maxWidth: 380, paddingHorizontal: 28, alignItems: 'center', gap: 8 },
+  bigLevel: { fontFamily: fonts.monoBold, fontSize: 46, lineHeight: 54, letterSpacing: -1 },
+  hair: { width: 1, height: 44, backgroundColor: 'rgba(255,255,255,0.2)' },
   soundWarn: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: palette.lip },
   toasts: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   toast: {

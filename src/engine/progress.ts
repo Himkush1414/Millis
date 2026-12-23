@@ -28,6 +28,12 @@ export function retryLevelFor(failedLevel: number): number {
   return Math.floor(failedLevel / CHECKPOINT_STEP) * CHECKPOINT_STEP;
 }
 
+/** The stretch a level belongs to: from the checkpoint a miss takes you back to, to the next one. */
+export function stretchOf(level: number): { from: number; to: number } {
+  const from = retryLevelFor(level);
+  return { from, to: from === 1 ? CHECKPOINT_STEP : from + CHECKPOINT_STEP };
+}
+
 /**
  * Header shown after clearing `level`. Only real checkpoints (5, 10, 15, …) are
  * called checkpoints; other milestones such as 14 and 19 are not.

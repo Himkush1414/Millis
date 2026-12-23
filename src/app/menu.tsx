@@ -21,6 +21,7 @@ import { fonts, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
 import { Button, IconButton } from '@/ui/Button';
 import { Wordmark } from '@/ui/Logo';
+import { Journey } from '@/ui/Progress';
 import { KeyCount } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 import { TierThemeContext } from '@/ui/ThemeContext';
@@ -52,12 +53,14 @@ function Front() {
     return pickLine(fresh ? 'welcome' : 'greet', { level: p.highestReached, unlocked: p.unlockedCast, seed: Date.now() % 9973, prefer: 'milli', vars: { checkpoint } });
   });
 
+  const journey = !fresh && (height >= 700 || width > height);
+
   // Landscape: the stage on the left, the buttons on the right. Portrait: stacked.
   const side = width > height && height < 600;
   const cw = side ? Math.min(width * 0.42, 420) : contentWidth(width);
   // As large as the room between the name and the buttons allows.
   const mascot = side ? Math.min(height * 0.78, width * 0.4) : Math.min(cw * 1.04, height * 0.46, 520);
-  const foot = side ? 0 : Math.max(insets.bottom, 12) + (height > 1000 ? height * 0.06 : 10) + (bestRt !== null && height >= 700 ? 188 : 152);
+  const foot = side ? 0 : Math.max(insets.bottom, 12) + (height > 1000 ? height * 0.06 : 10) + (journey ? 203 : 152);
   const showLine = height >= 620 && !side;
   const wordH = Math.min(cw * 0.2, height * 0.12, 104);
   const centre = side ? width * 0.27 : width / 2;
@@ -98,10 +101,14 @@ function Front() {
         </Appear>
 
         <View style={[styles.bottom, side ? { right: insets.right + 24, width: cw, top: 0, bottom: 0, justifyContent: 'center' } : { left: (width - cw) / 2, width: cw, bottom: Math.max(insets.bottom, 12) + (height > 1000 ? height * 0.06 : 10) }]}>
-          {bestRt !== null && (height >= 700 || side) ? (
-            <AppText align="center" variant="heading" sign>
-              Best reaction <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18 }} color="#FFE39A">{Math.round(bestRt)} ms</AppText>
-            </AppText>
+          {journey ? (
+            <View style={{ gap: 7 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <AppText variant="heading" sign><AppText sign style={styles.num}>{progress.highestCleared}</AppText> of 50</AppText>
+                {bestRt !== null ? <AppText variant="heading" sign>Best <AppText sign style={styles.num} color="#FFE39A">{Math.round(bestRt)} ms</AppText></AppText> : null}
+              </View>
+              <Journey cleared={progress.highestCleared} here={progress.highestReached} />
+            </View>
           ) : null}
           <Appear delay={MOTION.stagger * 2}>
             <Button
@@ -127,4 +134,5 @@ function Front() {
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bottom: { position: 'absolute', gap: 12 },
+  num: { fontFamily: fonts.monoBold, fontSize: 18 },
 });

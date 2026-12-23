@@ -49,7 +49,7 @@ const VIEWS: Record<string, () => ReactElement> = {
   intro: () => <IntroCard level={1} def={def} tier={tier} theme={theme} onReady={no} needsSoundWarning />,
   countdown: () => <Countdown onDone={no} label="Go" rule="Rule" />,
   verb: () => <VerbPop verb="Tap" />,
-  clear: () => <ClearBanner avgMs={231} bestMs={201} showComparison />,
+  clear: () => <ClearBanner level={4} theme={theme} avgMs={231} bestMs={201} showComparison />,
   'next game': () => <NextFlash level={2} def={def} theme={theme} reduceFlashing={false} onDone={no} />,
   toast: () => <Toasts items={[{ id: 1, icon: 'key', text: 'A key', color: '#FFFFFF' }]} hold={false} onDone={no} />,
   pause: () => <PauseMenu theme={theme} level={3} title="Game" progress={2} target={8} onResume={no} onQuit={no} quitNote="Note" />,

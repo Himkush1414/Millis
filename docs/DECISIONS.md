@@ -249,3 +249,24 @@ like a cartoon. They are now head-and-shoulders portraits. This replaces the cha
 - **Icon, splash and wordmark follow.** Night blue, a ring of light, Milli. The wordmark lost its thick outline; the two dots carry the colour.
 - **Dark corners are gradients, not a tinted picture.** Tinting a soft picture near black shows steps in 8-bit colour.
 - **The slot stays.** Art in `assets/characters/<id>/<expression>` still wins over the built-in portrait.
+
+## 28. Showing levels and progress (2026-12-23)
+
+The owner found the way levels and progress are shown not good enough. The bar said "about a third"; the map was a winding path that hid
+the rules; every summary used its own layout. This replaces the map part of §22 and the bar in the HUD.
+
+- **One picture everywhere: a line of ticks** (`src/ui/Progress.tsx`). In the HUD, pause and fail cards a tick is one hit. In a stretch a
+  tick is one level between two checkpoints. In the journey a tick is one of the fifty levels. Lit is done, white is now, dark is ahead.
+  Targets are 5 to 25 hits, so ticks can be counted, and "two left" is seen without reading.
+- **The checkpoint rule is drawn, not told.** On the map each row is one stretch and the first column is the checkpoints, so a miss visibly
+  takes you back to the start of the row. The same stretch stands on the intro, the clear beat and the next-game card.
+- **Five chapters as cards.** Name, levels cleared, its keeper, "No breaks" where that is so. Under a cleared level stands your best time, so old
+  levels give a reason to return. All fifty rows are light, so the list is a plain scroll view and opens on your row.
+- **Hierarchy.** One big thing per moment: the time after a clear, the level number before a game, the reason after a miss. Numbers are in the
+  mono face, labels are small. Never more than three facts in a row.
+- **Your time on a scale.** After a level in the first two chapters, your average sits between a sprinter at the gun (about 160 ms) and most people (about 220 ms). It replaces a
+  line of praise that said the same thing in words. The setting that hides comparisons still hides it.
+- **The time counts up once,** in 480 ms, in the clear beat only. Everything else stands still. Reduce motion shows the final number.
+- **A miss leaves a red tick** where the run stopped. Close misses still say "Only 2 to go!".
+- **The clear beat covers the game more** (80% dark), so the last hit's own time no longer shows through behind the average.
+- **One light, not twenty-five.** Only one animated view glows over the newest tick, so a long line costs the same as a short one.
