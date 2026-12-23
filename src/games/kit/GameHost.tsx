@@ -221,10 +221,10 @@ function GameHostImpl(props: GameHostProps) {
   // hand-playing every game. Compiled out of production bundles via __DEV__.
   useEffect(() => {
     if (!__DEV__ || Platform.OS !== 'web') return;
-    const g = globalThis as { __millis?: { win: () => void; lose: () => void } };
+    const g = globalThis as { __millis?: { win: () => void; lose: (reason?: string) => void } };
     g.__millis = {
       win: () => runtime.api.success(200, { x: STAGE_W / 2, y: STAGE_H / 2 }),
-      lose: () => runtime.api.fail('Debug fail', { x: STAGE_W / 2, y: STAGE_H / 2 }),
+      lose: (reason = 'Too slow') => runtime.api.fail(reason, { x: STAGE_W / 2, y: STAGE_H / 2 }),
     };
     return () => {
       delete g.__millis;

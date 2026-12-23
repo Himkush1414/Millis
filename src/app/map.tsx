@@ -201,7 +201,7 @@ function Trail() {
         />
 
         {/* the path fades out under the header instead of running through it */}
-        <LinearGradient pointerEvents="none" colors={['rgba(18,16,58,0.96)', 'rgba(18,16,58,0.9)', 'rgba(18,16,58,0)']} locations={[0, 0.64, 1]} style={[styles.top, { height: insets.top + 104 }]} />
+        <LinearGradient pointerEvents="none" colors={['rgb(18,16,58)', 'rgb(18,16,58)', 'rgba(18,16,58,0)']} locations={[0, 0.7, 1]} style={[styles.top, { height: insets.top + 104 }]} />
         <View style={[styles.top, { paddingTop: insets.top }]}>
           <View style={{ width: cw, alignSelf: 'center' }}>
             <Header title="Levels" right={<KeyCount keys={p.keys} />} />
