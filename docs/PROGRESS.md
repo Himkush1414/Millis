@@ -21,7 +21,7 @@ export on its own first.
 | [10](https://github.com/Himkush1414/Millis/pull/10) | `polish/p5-notices` | Toast rules, save warning, error screen, research page | merged 2026-12-23 |
 | [11](https://github.com/Himkush1414/Millis/pull/11) | `polish/p6-p8-motion` | Timings, interruptions, back button, production gate | merged 2026-12-23 |
 | [12](https://github.com/Himkush1414/Millis/pull/12) | `design/journey` | Four new mechanics, verbs, story, relief levels, retry | merged 2026-12-23 |
-| 13 | `polish/final` | Saves that cannot be read are never overwritten, docs | open |
+| [13](https://github.com/Himkush1414/Millis/pull/13) | `polish/final` | Saves that cannot be read are never overwritten, docs | merged 2026-12-23 |
 
 ## Phases
 
