@@ -42,14 +42,15 @@ When the build finishes, EAS prints a download link and a QR code for the `.apk`
 | `src/engine/` | Pure rules: difficulty, tiers, checkpoints, keys, run state, save. Unit-tested. |
 | `src/games/` | The 50 mini-games, the shared game kit and the registry |
 | `src/play/` | In-run overlays: intro, breather, milestones, fail panel, cinematics |
-| `src/characters/` | Cast drawings, faces, dialogue, the line picker and the story (`story.ts`) |
+| `scripts/characters/` | The cast's portraits as code, baked into `assets/cast` by `npm run gen:cast` |
+| `src/characters/` | Staging, expressions, dialogue, the line picker and the story (`story.ts`) |
 | `src/audio/` | Audio engine (native and Web Audio) and the sound manifest |
 | `scripts/` | Asset and audio generators, secret scanner, `push.sh` |
 | `docs/` | Research, game list, difficulty curve, progress |
 
 ## Replacing the characters with drawn art
 
-Drop files into `assets/characters/<id>/<expression>.png` (still) or `.json` (Lottie animation) and restart with `npx expo start -c`. The game uses them at once, with no code changes. Sizes, names and fallbacks are in [assets/characters/README.md](assets/characters/README.md).
+Drop files into `assets/characters/<id>/<expression>.png` (still) or `.json` (Lottie animation) and restart the dev server. The game uses them at once, with no code changes. Sizes, names and fallbacks are in [assets/characters/README.md](assets/characters/README.md).
 
 ## Development notes
 

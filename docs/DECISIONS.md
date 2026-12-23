@@ -230,3 +230,22 @@ The owner's phone test said the motion looked like a cartoon. This replaces "Toy
 - **No Skia.** Its web engine is 2.9 MB gzipped against 624 KB for all our JavaScript. Three small pictures (59 KB together, drawn by
   `scripts/generate-fx.mjs`) give the soft light. No live blur, because it costs a full pass every frame.
 - **Cost.** Four pooled bursts of nine views, moved only by transform and opacity. Frame rate on a real phone is assumed, not measured.
+
+## 27. The cast as portraits (2026-12-23)
+
+The owner found the characters not good enough. They were round mascots with thick outlines, and that alone kept the whole app looking
+like a cartoon. They are now head-and-shoulders portraits. This replaces the character parts of §22.
+
+- **Who they are.** Milli, a young sprinter with ice-blue hair swept by speed. Ohm, a calm scholar with a white beard and gold glasses.
+  Surge, an athlete in dark plate with a red crest. Zenith, regal, pale hair to the waist, a gold circlet. Names, roles and lines stay.
+- **How they are made.** Drawn in code (`scripts/characters`) with real modelling: light from the upper left, planes for cheek, brow and nose, a
+  rim in each one's own colour, cloth and metal that catch it. No outlines. Baked to 60 WebP pictures, about 0.7 MB in all. Drawing this
+  live would need blurs the phone cannot afford.
+- **Why layers.** Body, head and face are separate, so the head can breathe and turn by a degree and only the face changes. A new
+  expression melts in over 120 ms; inside a game it is instant, because there it is information.
+- **Restraint.** Six expressions that differ by brow, lid and mouth, not by popping eyes. Breath, blink, a slight turn toward the last
+  tap. Nothing else. Reduce motion turns it all off.
+- **Staging.** Their own light behind them, speech across the chest where the picture fades, and nothing over the face. Small places use a round portrait.
+- **Icon, splash and wordmark follow.** Night blue, a ring of light, Milli. The wordmark lost its thick outline; the two dots carry the colour.
+- **Dark corners are gradients, not a tinted picture.** Tinting a soft picture near black shows steps in 8-bit colour.
+- **The slot stays.** Art in `assets/characters/<id>/<expression>` still wins over the built-in portrait.
