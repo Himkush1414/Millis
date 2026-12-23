@@ -80,7 +80,7 @@ export default function Splash() {
         </Animated.View>
         <View style={{ position: 'absolute', left: 0, right: 0, top: height / 2 - up + milli * 0.47 + wordH + 14 }}>
           {landed ? (
-            <Appear exit={false}>
+            <Appear>
               <AppText variant="heading" color="#FFFFFF" align="center" style={{ fontSize: Math.max(18, wordH * 0.24), lineHeight: Math.max(24, wordH * 0.32) }}>
                 {NEEDS_GESTURE ? 'Tap to start' : 'How fast are you?'}
               </AppText>

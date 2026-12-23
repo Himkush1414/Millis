@@ -44,8 +44,12 @@ export function useReduceMotion(): boolean {
   return useSave((s) => s.settings.reduceMotion);
 }
 
-/** Wraps a panel, toast, card or dialog in the standard entrance (and exit). */
-export function Appear({ children, delay = 0, from = 'below', style, exit = true }: { children: ReactNode; delay?: number; from?: 'below' | 'above' | 'none'; style?: StyleProp<ViewStyle>; exit?: boolean }) {
+/**
+ * The standard entrance for a panel, card or line of text. It only animates in. The screen it
+ * sits on fades out as a whole (Scrim), so nothing here needs an exit of its own. Something that
+ * leaves by itself goes inside `FadeAway`.
+ */
+export function Appear({ children, delay = 0, from = 'below', style }: { children: ReactNode; delay?: number; from?: 'below' | 'above' | 'none'; style?: StyleProp<ViewStyle> }) {
   const reduce = useReduceMotion();
   const p = useSharedValue(0);
   useEffect(() => {
@@ -58,9 +62,13 @@ export function Appear({ children, delay = 0, from = 'below', style, exit = true
     opacity: p.value,
     transform: [{ translateY: (1 - p.value) * slide }, { scale: scaleFrom + (1 - scaleFrom) * p.value }],
   }));
-  return (
-    <Animated.View exiting={exit ? exitFade : undefined} style={[style, anim]}>
-      {children}
-    </Animated.View>
-  );
+  return <Animated.View style={[style, anim]}>{children}</Animated.View>;
+}
+
+/**
+ * Fades its children out when they are removed. A layout animation takes over opacity, so it
+ * always gets a view to itself, never the one that carries an animated style.
+ */
+export function FadeAway({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <Animated.View exiting={exitFade} style={style}>{children}</Animated.View>;
 }

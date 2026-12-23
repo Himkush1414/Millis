@@ -20,7 +20,7 @@ export default function Warning() {
       <Background theme={tierThemes.warmup} dim={0.35} />
       <Zoom>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 16 }}>
-          <Appear exit={false} style={{ width: '100%', maxWidth: 480, gap: 16 }}>
+          <Appear style={{ width: '100%', maxWidth: 480, gap: 16 }}>
             <Card style={{ gap: 14 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Icon name="warn" size={34} color={palette.gold} />
