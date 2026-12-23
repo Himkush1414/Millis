@@ -24,13 +24,14 @@ export on its own first.
 | [13](https://github.com/Himkush1414/Millis/pull/13) | `polish/final` | Saves that cannot be read are never overwritten, docs | merged 2026-12-23 |
 | [14](https://github.com/Himkush1414/Millis/pull/14) | `polish/tall-phones` | MIT license, games use the whole height of tall phones | merged 2026-12-23 |
 | [15](https://github.com/Himkush1414/Millis/pull/15) | `fix/worklet-warnings` | Phone warnings: no objects in worklets, exits get their own view, guards | merged 2026-12-23 |
+| 16 | `design/motion` | Professional motion: spec, light instead of bounce, every animation reworked | open |
 
 ## Polish round 2 (from the owner's phone test)
 
 Motion too cartoonish, characters not there yet, sound not right, levels and progress not shown well enough, two Metro warnings.
 
 - [x] A Warnings fixed at the cause, with lint rules, a runtime guard and a test of every screen. Why: `docs/DECISIONS.md` §25.
-- [ ] B Motion (`design/motion`)
+- [ ] B Motion (`design/motion`). NOW: research and spec written, next the tokens and light sprites
 - [ ] C Characters (`design/characters`)
 - [ ] D Levels and progress (`design/progress`)
 - [ ] E Sound (`design/audio`)
