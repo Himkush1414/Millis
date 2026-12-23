@@ -31,7 +31,7 @@ export on its own first.
 Motion too cartoonish, characters not there yet, sound not right, levels and progress not shown well enough, two Metro warnings.
 
 - [x] A Warnings fixed at the cause, with lint rules, a runtime guard and a test of every screen. Why: `docs/DECISIONS.md` §25.
-- [ ] B Motion (`design/motion`). NOW: curves, timings and light in place
+- [ ] B Motion (`design/motion`). NOW: hit, miss and game pieces reworked
 - [ ] C Characters (`design/characters`)
 - [ ] D Levels and progress (`design/progress`)
 - [ ] E Sound (`design/audio`)
