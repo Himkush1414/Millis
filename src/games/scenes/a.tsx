@@ -69,7 +69,7 @@ export const scenesA: Record<string, Scene> = {
       <>
         <Tiles w={190} h={84} gap={8} brick fill="#743344" y0={-840} y1={2300} />
         <Tiles w={190} h={84} gap={8} brick every={6} fill="#823D4C" y0={-840} y1={2300} seed={4} />
-        <Path d={`M${L} 150Q-900 260-450 150T450 150 1350 150 2250 150`} stroke="#35142A" strokeWidth={12} fill="none" />
+        <Path d={`M${L} -200Q-900 -90-450 -200T450 -200 1350 -200 2250 -200`} stroke="#35142A" strokeWidth={12} fill="none" />
         <Rect x={L} y={1290} width={R - L} height={B} fill="#3A1730" />
         <Rect x={L} y={1290} width={R - L} height={18} fill="#8E4A55" />
       </>
