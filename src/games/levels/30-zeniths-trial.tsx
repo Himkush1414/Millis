@@ -16,7 +16,7 @@ const MOON = '#C9BCFF';
 const HOLLOW = '#FFFFFF';
 const PAD_X = { L: 150, R: STAGE_W - 150 } as const;
 const PAD_Y = 830;
-const BODY = 430;
+const BODY = 540;
 const ACTS: { says: string; face: Expression }[] = [
   { says: 'Star: tap its side', face: 'idle' },
   { says: 'Moon: do not tap', face: 'determined' },
@@ -107,7 +107,7 @@ function ZenithsTrial({ api }: GameProps) {
   const act = ACTS[sim.act] as (typeof ACTS)[number];
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: (STAGE_W - BODY) / 2, top: 470 }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: (STAGE_W - BODY) / 2, top: 424 }}>
         <Character id="zenith" expression={act.face} size={BODY} still />
       </View>
       {(['L', 'R'] as const).map((s) => (

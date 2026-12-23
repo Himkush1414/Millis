@@ -1,18 +1,18 @@
 /**
- * Splash: picks up exactly where the system splash leaves off (Milli on coral), then Milli
+ * Splash: picks up exactly where the system splash leaves off (Milli on night blue), then Milli
  * steps forward, the wordmark lands on the beat of the logo sound, and Milli cheers.
  */
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 import { Appear, ease, MOTION, useReduceMotion } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { Character } from '@/characters/Character';
 import { getSave } from '@/store/store';
-import { coral } from '@/theme/tokens';
+import { Light } from '@/fx/Light';
+import { brand } from '@/theme/tokens';
 import { Wordmark } from '@/ui/Logo';
 import { AppText } from '@/ui/Text';
 
@@ -69,16 +69,16 @@ export default function Splash() {
   return (
     <Pressable style={styles.root} onPress={leave} accessibilityRole="button" accessibilityLabel="Millis. Tap to start">
       <Animated.View style={[StyleSheet.absoluteFill, raysStyle]}>
-        <Backdrop width={width} height={height} cy={height / 2 - up} ground={height / 2 - up + milli * 0.39} />
+        <Backdrop width={width} cy={height / 2 - up} size={milli} />
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, outStyle]}>
         <Animated.View style={[{ position: 'absolute', left: (width - milli) / 2, top: (height - milli) / 2 }, milliStyle]}>
           <Character id="milli" expression={landed ? 'cheer' : 'idle'} size={milli} still />
         </Animated.View>
-        <Animated.View style={[{ position: 'absolute', left: 0, right: 0, alignItems: 'center', top: height / 2 - up + milli * 0.47 }, wordStyle]}>
+        <Animated.View style={[{ position: 'absolute', left: 0, right: 0, alignItems: 'center', top: height / 2 - up + milli * 0.46 }, wordStyle]}>
           <Wordmark height={wordH} />
         </Animated.View>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: height / 2 - up + milli * 0.47 + wordH + 14 }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: height / 2 - up + milli * 0.46 + wordH + 14 }}>
           {landed ? (
             <Appear>
               <AppText variant="heading" color="#FFFFFF" align="center" style={{ fontSize: Math.max(18, wordH * 0.24), lineHeight: Math.max(24, wordH * 0.32) }}>
@@ -92,25 +92,19 @@ export default function Splash() {
   );
 }
 
-/** Rays from behind Milli and a hill to stand on, the same scene as the app icon. */
-function Backdrop({ width: w, height: h, cy, ground }: { width: number; height: number; cy: number; ground: number }) {
-  const cx = w / 2;
-  const far = Math.hypot(w, h);
-  const count = 12;
-  const rays = Array.from({ length: count }, (_, i) => {
-    const a = (i / count) * Math.PI * 2 + 0.13;
-    const b = a + Math.PI / count;
-    return `M${cx} ${cy}L${cx + Math.cos(a) * far} ${cy + Math.sin(a) * far}L${cx + Math.cos(b) * far} ${cy + Math.sin(b) * far}Z`;
-  }).join('');
+/** The light behind Milli and its fine ring, the same scene as the app icon. */
+function Backdrop({ width, cy, size }: { width: number; cy: number; size: number }) {
+  const glow = size * 2.6;
+  const ring = size * 0.98;
+  const face = cy - size * 0.1;
   return (
-    <Svg width={w} height={h}>
-      <Path d={rays} fill={coral.ray} />
-      <Path d={`M0 ${ground + 34}Q${cx} ${ground - 46} ${w} ${ground + 34}V${h}H0Z`} fill={coral.ground} />
-      <Path d={`M0 ${h * 0.84}Q${w * 0.3} ${h * 0.77} ${w * 0.62} ${h * 0.85}T${w} ${h * 0.82}V${h}H0Z`} fill={coral.near} />
-    </Svg>
+    <>
+      <Light kind="glow" color={brand.light} opacity={0.75} style={{ left: (width - glow) / 2, top: face - glow / 2, width: glow, height: glow }} />
+      <Light kind="halo" color="#BFEFFF" opacity={0.8} style={{ left: (width - ring) / 2, top: face - ring / 2, width: ring, height: ring }} />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: coral.base },
+  root: { flex: 1, backgroundColor: brand.night },
 });

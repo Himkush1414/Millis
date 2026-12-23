@@ -11,7 +11,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Audio } from '@/audio';
-import { Character } from '@/characters/Character';
+import { Portrait } from '@/characters/Character';
 import { isCheckpoint, retryLevelFor } from '@/engine/progress';
 import { TIERS, tierFor, type TierId, type TierInfo } from '@/engine/tiers';
 import { gameForLevel } from '@/games/registry';
@@ -124,8 +124,8 @@ const LevelRow = memo(function LevelRow({ i, level, state, selected, span, onPic
         ) : null}
       </Pressable>
       {state === 'here' ? (
-        <View pointerEvents="none" style={{ position: 'absolute', top: -14, left: '50%', transform: [{ translateX: x + (x > 0 ? -NODE - 62 : NODE / 2 + 2) }] }}>
-          <Character id="milli" expression="determined" size={88} />
+        <View pointerEvents="none" style={{ position: 'absolute', top: ROW / 2 - 27, left: '50%', transform: [{ translateX: x + (x > 0 ? -NODE / 2 - 66 : NODE / 2 + 12) }] }}>
+          <Portrait id="milli" size={54} ring="#FFFFFF" />
         </View>
       ) : null}
     </View>

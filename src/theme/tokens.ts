@@ -4,8 +4,8 @@
  */
 import type { TierId } from '@/engine/tiers';
 
-/** The app icon's colours, shared with the splash (scripts/generate-assets.mjs, app.config.ts). */
-export const coral = { base: '#FF6B57', ray: '#FF8268', ground: '#E0415C', near: '#C42F55' } as const;
+/** The icon and the splash (scripts/generate-assets.mjs, app.config.ts): night, and the light behind Milli. */
+export const brand = { night: '#0D1138', light: '#3F8BFF', dot: '#5EF2FF' } as const;
 
 export const palette = {
   /** The deepest colour in the app: a warm indigo, never black. Also the outline ("lip") ink. */
