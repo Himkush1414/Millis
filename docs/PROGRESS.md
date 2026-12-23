@@ -28,7 +28,7 @@ export on its own first.
 | [17](https://github.com/Himkush1414/Millis/pull/17) | `design/characters` | The cast as lit portraits, new icon, splash and wordmark | merged 2026-12-23 |
 | [18](https://github.com/Himkush1414/Millis/pull/18) | `design/progress` | Levels and progress: ticks, checkpoint stretches, chapter map, clear summaries | merged 2026-12-23 |
 | [19](https://github.com/Himkush1414/Millis/pull/19) | `design/audio` | Sound planned and measured: new synthesis, one key and tempo, LUFS targets, fewer sounds | merged 2026-12-23 |
-| 20 | `docs/round-2-done` | This page: round 2 closed | merged 2026-12-23 |
+| [20](https://github.com/Himkush1414/Millis/pull/20) | `docs/round-2-done` | This page: round 2 closed | merged 2026-12-23 |
 
 ## Polish round 2 (from the owner's phone test)
 
@@ -57,8 +57,17 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 ## Exact next step
 
-Round 2 is done: A to E are merged. Next is the owner's phone test: the warnings, the motion, the cast, the map and the sound.
-Nobody has listened to the sounds yet, and nothing has run on a real phone. Put complaints and screenshots in `docs/feedback/`.
+**Done:** polish round 2, parts A to E, all merged. No pull request is open and nothing is half-done.
+
+**Left:** a real phone test, someone listening to the sounds, an APK build, real payments (the production shop sells nothing yet).
+
+**Tomorrow, in this order:**
+
+1. Phone test: `git pull`, `npm install`, `npx expo start`, scan with Expo Go. Watch Metro for the two old warnings. Look at the menu, map,
+   level intro, fail and level-complete screens. Put complaints and screenshots in `docs/feedback/`.
+2. Listen: long-press the wordmark on the menu, then "Listen to every sound". Phone speaker first, then headphones. Note the names of bad ones.
+3. APK: `npm install -g eas-cli`, `eas login`, `eas build -p android --profile preview`. This build has the test shop, which charges nothing.
+4. Payments: choose a billing service and create the store products, then connect it to the shop.
 
 ## Working rules
 
