@@ -29,7 +29,7 @@ export on its own first.
 
 Motion too cartoonish, characters not there yet, sound not right, levels and progress not shown well enough, two Metro warnings.
 
-- [ ] A Warnings. NOW: layout animations separated
+- [ ] A Warnings. NOW: guards in place, every screen rendered in tests
 - [ ] B Motion (`design/motion`)
 - [ ] C Characters (`design/characters`)
 - [ ] D Levels and progress (`design/progress`)
