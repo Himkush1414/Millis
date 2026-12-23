@@ -25,7 +25,7 @@ export on its own first.
 - [x] 2 Game feel. Review: `docs/screens/after/p2/README.md`.
 - [x] 3 Characters. Review: `docs/screens/after/p3/README.md`.
 - [x] 4 Audio. Gate: `scripts/check-audio.mjs`. Listen: `/audition` in a dev build.
-- [ ] **7 UI (built before 5 and 6 because they sit on it).** Done: painted places, cards, buttons, path map,
+- [x] 7 UI. Review: `docs/screens/after/p7/README.md`. Done: painted places, cards, buttons, path map,
   HUD, fail, endings, tablet and desktop scale, app icon, wordmark, splash, two review rounds at six
   screen sizes, shorter copy for all fifty games.
 - [ ] 5 Notifications: toast queue rules and tests, dialog, errors. The code exists (`Toasts` in
@@ -48,9 +48,11 @@ On `polish/p7-review`:
 - One branch and one pull request per phase, into `main`. Merge one at a time once the full check passes, never force-push, never print the token.
 - One small change per commit. Push with `scripts/push.sh` after every commit, then `git fetch` and
   confirm that local and origin are equal.
+- Under WSL run it as `scripts/fast.sh bash scripts/check.sh --full`: about 35 s instead of minutes. The copy lives in
+  `~/.millis-check` and can be deleted at any time.
 - Before a push: `scripts/check.sh --full` on the tree being pushed. Look at a screenshot of anything visual.
-- `node scripts/shots.mjs jobs.json outdir` photographs the web build. On this drive the dev server does not
-  notice edits: restart it before taking pictures.
+- `node scripts/shots.mjs jobs.json outdir` photographs the web build. Start the dev server from
+  `~/.millis-check/work`: on the Windows drive it does not notice edits.
 - `scripts/pr.sh "Title" body.md` opens the branch's PR, or updates it.
 - Say what was verified and what is assumed.
 - After each phase, clean up: only files inside this folder, or folders made for Millis. Never shared caches,
