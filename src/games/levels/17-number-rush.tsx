@@ -29,11 +29,13 @@ interface Cluster {
 
 function BubbleView({ b, t0, win, cx, cy }: { b: Bubble; t0: number; win: number; cx: number; cy: number }) {
   const clock = useClock();
+  const dx = cx - b.x;
+  const dy = cy - b.y;
   const st = useAnimatedStyle(() => {
     // drift 22% toward the cluster center as time runs out: the "collapse"
     const k = Math.min(1, Math.max(0, (clock.value - t0) / win));
     const pop = Math.min(1, Math.max(0, (clock.value - t0) / 160));
-    return { opacity: pop, transform: [{ translateX: (cx - b.x) * 0.22 * k * k }, { translateY: (cy - b.y) * 0.22 * k * k }, { scale: 0.6 + 0.4 * pop }] };
+    return { opacity: pop, transform: [{ translateX: dx * 0.22 * k * k }, { translateY: dy * 0.22 * k * k }, { scale: 0.6 + 0.4 * pop }] };
   });
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: b.x - R, top: b.y - R, width: R * 2, height: R * 2, borderRadius: R, borderWidth: b.done ? 5 : 0, borderBottomWidth: b.done ? 5 : 14, borderColor: b.done ? 'rgba(255,255,255,0.35)' : '#D9A24A', backgroundColor: b.done ? 'transparent' : '#FFF1D6', alignItems: 'center', justifyContent: 'center' }, st]}>

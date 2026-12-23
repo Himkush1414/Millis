@@ -76,15 +76,15 @@ function BounceKeeper({ api }: GameProps) {
     },
   });
 
-  const l = sim.l;
+  const { t0, x0, y0, vx, vy } = sim.l;
   const lo = 90 + R;
   const span = STAGE_W - 90 - R - lo;
   const pos = (t: number): [number, number] => {
     'worklet';
-    const dt = Math.max(0, t - l.t0);
-    let u = (l.x0 + l.vx * dt - lo) % (2 * span);
+    const dt = Math.max(0, t - t0);
+    let u = (x0 + vx * dt - lo) % (2 * span);
     if (u < 0) u += 2 * span;
-    return [lo + (u > span ? 2 * span - u : u), l.y0 + l.vy * dt + 0.5 * g * dt * dt];
+    return [lo + (u > span ? 2 * span - u : u), y0 + vy * dt + 0.5 * g * dt * dt];
   };
 
   return (

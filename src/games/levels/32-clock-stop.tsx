@@ -23,9 +23,9 @@ interface Seg {
   w: number; // rad/ms, signed
 }
 
-function Hand({ seg }: { seg: Seg }) {
+function Hand({ seg: { t0, a0, w } }: { seg: Seg }) {
   const clock = useClock();
-  const st = useAnimatedStyle(() => ({ transform: [{ rotate: `${seg.a0 + seg.w * Math.max(0, clock.value - seg.t0)}rad` }] }));
+  const st = useAnimatedStyle(() => ({ transform: [{ rotate: `${a0 + w * Math.max(0, clock.value - t0)}rad` }] }));
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - R, top: CY - R, width: R * 2, height: R * 2 }, st]}>
       <View style={{ position: 'absolute', left: R, top: R - 7, width: R - 20, height: 14, borderRadius: 7, backgroundColor: '#F2FBFF' }} />
