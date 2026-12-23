@@ -6,7 +6,8 @@ import { memo, type ReactNode } from 'react';
 import { Text, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Stop } from 'react-native-svg';
+import { LinearGradient as LinearGradientView } from 'expo-linear-gradient';
+import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { fonts, mix, palette } from '@/theme/tokens';
 import { useClock } from './context';
 
@@ -72,8 +73,9 @@ export const INK = '#14102E';
 const isHex = (c: string) => /^#[0-9a-f]{6}$/i.test(c);
 
 /**
- * A game piece. Filled glyphs are drawn like moulded plastic: rounded corners, a darker lip
- * below and a soft light from the top. The light and the lip stay put when the piece turns.
+ * A game piece. Filled glyphs look machined: clean edges, light falling from above, a darker foot
+ * and a fine bright rim. The light stays put when the piece turns. The two gradients are plain
+ * white and ink, so every piece on screen can share their names on the web.
  */
 export const Glyph = memo(function Glyph({ shape, size, color, outline, strokeWidth = 7, rotate = 0 }: GlyphProps) {
   const solid = !outline && isHex(color);
@@ -94,57 +96,76 @@ export const Glyph = memo(function Glyph({ shape, size, color, outline, strokeWi
     );
   }
   return (
-    <Svg width={size} height={size} viewBox="-5 -4 110 110">
+    <Svg width={size} height={size} viewBox="-5 -5 110 110">
       <Defs>
         <LinearGradient id="pieceLight" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.55} />
-          <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0.08} />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.34} />
+          <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity={0} />
+        </LinearGradient>
+        <LinearGradient id="pieceShade" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+          <Stop offset="0.45" stopColor={INK} stopOpacity={0} />
+          <Stop offset="1" stopColor={INK} stopOpacity={0.36} />
         </LinearGradient>
       </Defs>
-      <G transform="translate(0 7)">{body(mix(color, INK, 0.5), mix(color, INK, 0.5), 7)}</G>
-      {body(color, color, 7)}
-      {shape === 'circle' ? (
+      <G transform="translate(0 3.5)" opacity={0.55}>{body(INK, INK, 4)}</G>
+      {body(color, color, 4)}
+      {shape === 'ring' ? (
         <>
-          <Circle cx={50} cy={50} r={43} fill="url(#pieceLight)" />
-          <Ellipse cx={36} cy={27} rx={13} ry={8} fill="#FFFFFF" opacity={0.7} transform="rotate(-32 36 27)" />
+          <Circle cx={50} cy={50} r={45} stroke="#FFFFFF" strokeOpacity={0.4} strokeWidth={1.6} fill="none" />
+          <Circle cx={50} cy={50} r={28.5} stroke={INK} strokeOpacity={0.35} strokeWidth={1.6} fill="none" />
         </>
-      ) : shape === 'ring' ? (
-        <Path d="M20 40A32 32 0 0 1 60 20" stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={5} strokeLinecap="round" fill="none" />
-      ) : rotate % 360 === 0 ? (
-        <Path d={PATHS[shape] ?? ''} fill="url(#pieceLight)" />
-      ) : null}
+      ) : (
+        <>
+          {body('url(#pieceShade)', 'none', 0)}
+          {rotate % 360 === 0 || shape === 'circle' ? body('url(#pieceLight)', 'none', 0) : null}
+          <G opacity={0.42}>{body('none', '#FFFFFF', 1.6)}</G>
+        </>
+      )}
     </Svg>
   );
 });
 
 // ─────────────────────────────── Orbs ───────────────────────────────
 
-/** The round spark: a glossy ball with a hot core. */
+/** The round spark: a small light. A soft bloom, a lit body and a bright core. */
 export const Orb = memo(function Orb({ size, color, core = palette.white, glow = true }: { size: number; color: string; core?: string; glow?: boolean }) {
-  const lip = isHex(color) ? mix(color, INK, 0.45) : color;
+  // The gradient's name carries its colours: names are shared by the whole page on the web.
+  const id = `orb${(color + core).replace(/[^a-z0-9]/gi, '')}`;
+  const deep = isHex(color) ? mix(color, INK, 0.42) : color;
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" style={{ overflow: 'visible' }}>
-      {glow ? <Circle cx={50} cy={50} r={64} fill={color} opacity={0.22} /> : null}
-      <Circle cx={50} cy={54} r={46} fill={lip} />
-      <Circle cx={50} cy={48} r={46} fill={color} />
-      <Circle cx={50} cy={50} r={27} fill={core} opacity={0.4} />
-      <Circle cx={50} cy={51} r={16} fill={core} opacity={0.75} />
-      <Ellipse cx={33} cy={24} rx={14} ry={8} fill="#FFFFFF" opacity={0.85} transform="rotate(-34 33 24)" />
+      <Defs>
+        <RadialGradient id={`${id}g`} cx="50" cy="50" r="76" gradientUnits="userSpaceOnUse">
+          <Stop offset="0.5" stopColor={color} stopOpacity={0.42} />
+          <Stop offset="0.75" stopColor={color} stopOpacity={0.12} />
+          <Stop offset="1" stopColor={color} stopOpacity={0} />
+        </RadialGradient>
+        <RadialGradient id={id} cx="50" cy="44" r="52" gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor={core} />
+          <Stop offset="0.24" stopColor={isHex(color) && isHex(core) ? mix(core, color, 0.45) : core} />
+          <Stop offset="0.6" stopColor={color} />
+          <Stop offset="1" stopColor={deep} />
+        </RadialGradient>
+      </Defs>
+      {glow ? <Circle cx={50} cy={50} r={76} fill={`url(#${id}g)`} /> : null}
+      <Circle cx={50} cy={50} r={46} fill={`url(#${id})`} />
+      <Circle cx={50} cy={50} r={45} fill="none" stroke="#FFFFFF" strokeOpacity={0.45} strokeWidth={1.6} />
     </Svg>
   );
 });
 
-/**
- * A solid slab with a lip: keys, tiles, answer buttons. `down` draws it pressed in.
- */
-export function Slab({ w, h = w, color, r = 28, down, lip = 12, children, style }: { w: number; h?: number; color: string; r?: number; down?: boolean; lip?: number; children?: ReactNode; style?: ViewStyle }) {
-  const under = isHex(color) ? mix(color, INK, 0.5) : 'rgba(0,0,0,0.3)';
-  const face = isHex(color) ? mix(color, '#FFFFFF', 0.22) : 'rgba(255,255,255,0.2)';
+/** A solid slab: keys, tiles, answer buttons. Light from above, a fine foot. `down` draws it pressed in. */
+export function Slab({ w, h = w, color, r = 24, down, lip = 6, children, style }: { w: number; h?: number; color: string; r?: number; down?: boolean; lip?: number; children?: ReactNode; style?: ViewStyle }) {
+  const solid = isHex(color);
   const d = down ? lip * 0.7 : 0;
   return (
-    <View style={[{ width: w, height: h, borderRadius: r, backgroundColor: under }, style]}>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: d, height: h - lip, borderRadius: r, backgroundColor: color, borderTopWidth: 5, borderTopColor: face, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
+    <View style={[{ width: w, height: h, borderRadius: r, backgroundColor: solid ? mix(color, INK, 0.62) : 'rgba(0,0,0,0.3)' }, style]}>
+      <LinearGradientView
+        colors={solid ? [mix(color, '#FFFFFF', down ? 0.04 : 0.14), mix(color, INK, down ? 0.2 : 0.12)] : [color, color]}
+        style={{ position: 'absolute', left: 0, right: 0, top: d, height: h - lip, borderRadius: r, borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
+      >
+        {children}
+      </LinearGradientView>
     </View>
   );
 }
@@ -169,9 +190,9 @@ export interface SpriteProps {
 
 /**
  * A positioned element with a clean lifecycle on the game clock:
- *  - spawn: a thin ring closes onto it while it scales in from 60% (120 ms, ease-out, no
- *    overshoot), so the eye is pulled to it the moment it exists;
- *  - exit: optional fade with a slight shrink from `fadeAt`.
+ *  - spawn: it comes up out of light, from 94% to full size in 120 ms, with a fine ring around it,
+ *    so the eye finds it the moment it exists. It is readable from the first frame;
+ *  - exit: optional plain fade from `fadeAt`.
  */
 export function Sprite({ x, y, size, t0, appear = 120, fadeAt, fadeDur = 160, children, style }: SpriteProps) {
   const clock = useClock();
@@ -180,22 +201,18 @@ export function Sprite({ x, y, size, t0, appear = 120, fadeAt, fadeDur = 160, ch
     const age = clock.value - t0;
     const k = dur > 0 ? Math.min(1, Math.max(0, age / dur)) : 1;
     const e = 1 - (1 - k) * (1 - k) * (1 - k);
-    let opacity = Math.min(1, k * 1.6);
-    let out = 0;
-    if (fadeAt !== undefined && clock.value > fadeAt) {
-      out = Math.min(1, (clock.value - fadeAt) / fadeDur);
-      opacity *= 1 - out;
-    }
-    return { opacity, transform: [{ scale: (dur > 0 ? 0.6 + 0.4 * e : 1) * (1 - 0.12 * out) }] };
+    let opacity = Math.min(1, k * 2);
+    if (fadeAt !== undefined && clock.value > fadeAt) opacity *= 1 - Math.min(1, (clock.value - fadeAt) / fadeDur);
+    return { opacity, transform: [{ scale: dur > 0 ? 0.94 + 0.06 * e : 1 }] };
   });
   const tele = useAnimatedStyle(() => {
     const k = dur > 0 ? Math.min(1, Math.max(0, (clock.value - t0) / (dur + 60))) : 1;
-    return { opacity: k > 0 && k < 1 ? 0.55 * (1 - k) : 0, transform: [{ scale: 1.5 - 0.5 * (1 - (1 - k) * (1 - k)) }] };
+    return { opacity: k > 0 && k < 1 ? 0.6 * (1 - k) : 0, transform: [{ scale: 1.16 - 0.14 * (1 - (1 - k) * (1 - k)) }] };
   });
   return (
     <>
       {dur > 0 ? (
-        <Animated.View testID="fx" pointerEvents="none" style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: 'rgba(255,255,255,0.8)' }, tele]} />
+        <Animated.View testID="fx" pointerEvents="none" style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: 'rgba(255,255,255,0.9)' }, tele]} />
       ) : null}
       <Animated.View style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, alignItems: 'center', justifyContent: 'center' }, style, anim]}>
         {children}
@@ -208,7 +225,7 @@ export function Sprite({ x, y, size, t0, appear = 120, fadeAt, fadeDur = 160, ch
  * The approach ring: starts wide and closes onto the target exactly when its window ends.
  * Players read "time left" from it without any numbers.
  */
-export function ApproachRing({ x, y, size, t0, window: win, color, thickness = 10 }: { x: number; y: number; size: number; t0: number; window: number; color: string; thickness?: number }) {
+export function ApproachRing({ x, y, size, t0, window: win, color, thickness = 6 }: { x: number; y: number; size: number; t0: number; window: number; color: string; thickness?: number }) {
   const clock = useClock();
   const anim = useAnimatedStyle(() => {
     const k = Math.min(1, Math.max(0, (clock.value - t0) / win));
@@ -223,7 +240,7 @@ export function ApproachRing({ x, y, size, t0, window: win, color, thickness = 1
 }
 
 /** Horizontal bar that drains from full to empty over [t0, t0 + dur]. */
-export function DrainBar({ x, y, width, height = 26, t0, dur, color, track = 'rgba(12,8,36,0.45)' }: { x: number; y: number; width: number; height?: number; t0: number; dur: number; color: string; track?: string }) {
+export function DrainBar({ x, y, width, height = 18, t0, dur, color, track = 'rgba(12,8,36,0.45)' }: { x: number; y: number; width: number; height?: number; t0: number; dur: number; color: string; track?: string }) {
   const clock = useClock();
   const anim = useAnimatedStyle(() => {
     const k = Math.min(1, Math.max(0, (clock.value - t0) / dur));
@@ -231,7 +248,7 @@ export function DrainBar({ x, y, width, height = 26, t0, dur, color, track = 'rg
   });
   return (
     <View style={{ position: 'absolute', left: x - width / 2, top: y - height / 2, width, height, borderRadius: height / 2, backgroundColor: track, overflow: 'hidden' }}>
-      <Animated.View style={[{ width, height, borderRadius: height / 2, backgroundColor: color, borderTopWidth: 6, borderTopColor: 'rgba(255,255,255,0.45)' }, anim]} />
+      <Animated.View style={[{ width, height, borderRadius: height / 2, backgroundColor: color, borderTopWidth: 2, borderTopColor: 'rgba(255,255,255,0.4)' }, anim]} />
     </View>
   );
 }
@@ -240,9 +257,9 @@ export function DrainBar({ x, y, width, height = 26, t0, dur, color, track = 'rg
 export function Pulse({ x, y, size, color, period = 1200, clock }: { x: number; y: number; size: number; color: string; period?: number; clock: SharedValue<number> }) {
   const anim = useAnimatedStyle(() => {
     const k = (clock.value % period) / period;
-    return { opacity: 0.5 * (1 - k), transform: [{ scale: 0.6 + 0.8 * k }] };
+    return { opacity: 0.4 * (1 - k), transform: [{ scale: 0.8 + 0.4 * k }] };
   });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: size / 2, borderWidth: 4, borderColor: color }, anim]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: color }, anim]} />;
 }
 
 // ─────────────────────────────── Text ───────────────────────────────
@@ -258,7 +275,7 @@ export function StageText({ x, y, width = 820, size = 40, color = palette.text, 
     if (!children) return null;
     return (
       <View pointerEvents="none" style={{ position: 'absolute', left: x - width / 2, top: y - 40, width, alignItems: 'center' }}>
-        <View style={{ backgroundColor: 'rgba(16,12,40,0.62)', borderRadius: 40, paddingHorizontal: 34, paddingVertical: 14 }}>
+        <View style={{ backgroundColor: 'rgba(16,12,40,0.66)', borderRadius: 22, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 30, paddingVertical: 12 }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: Math.max(HINT_MIN, size), lineHeight: Math.max(HINT_MIN, size) * 1.3, color: color.startsWith('rgba(255') ? palette.white : color, textAlign: 'center' }}>{children}</Text>
         </View>
       </View>
