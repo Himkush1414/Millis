@@ -37,7 +37,7 @@ export on its own first.
 - [x] 6 and 8 Timing, interruptions, production gate and size budget. Review: `docs/screens/after/p8/README.md`.
 - [x] 9 Design, from `docs/RESEARCH-FINAL.md`. Review: `docs/screens/after/p9/README.md`.
 - [x] 10 Accessibility audit (`scripts/a11y-jobs.json`), save safety, README.
-- [ ] 11 Tall phones. Done: `LICENSE`. Next: games draw bigger and lower when the screen is taller than the stage.
+- [ ] 11 Tall phones. Done: `LICENSE`, the layout rule (`placeGame`, `tall`, `api.extra`). Next: tests at tall size, scenery check, screenshots, gate.
 
 ## Exact next step
 
