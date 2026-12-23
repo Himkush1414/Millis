@@ -5,6 +5,8 @@
  *   npx expo start --web --port 8097          (a dev build: it can open any level)
  *   node scripts/shots.mjs jobs.json out/     (several jobs run side by side)
  *
+ * Pictures are taken at 2x: at 1x the browser rounds letter positions and closes up word gaps.
+ *
  * jobs.json is a list of { name, size, path, save?, steps? }. `save` is merged into the saved
  * progress. Steps run in order: { wait: ms } | { tap: "button label" } | { js: "code" } |
  * { shot: "suffix" }. Without a shot step, one picture is taken at the end.
@@ -16,6 +18,15 @@ import { join } from 'node:path';
 
 const SIZES = { small: [360, 640], tall: [412, 915], tablet: [820, 1180], wide: [1280, 800], land: [915, 412], fold: [600, 850] };
 const BASE = process.env.SHOTS_URL ?? 'http://localhost:8097';
+
+// Build the bundle once before opening any page, so a cold dev server fails here and not in every tab.
+const home = await (await fetch(BASE, { signal: AbortSignal.timeout(30000) })).text();
+const bundle = /src="([^"]*bundle[^"]*)"/.exec(home)?.[1]?.replaceAll('&amp;', '&');
+if (bundle) {
+  const res = await fetch(new URL(bundle, BASE), { signal: AbortSignal.timeout(90000) });
+  if (!res.ok) throw new Error(`the bundle does not build: ${(await res.text()).slice(0, 600)}`);
+  await res.arrayBuffer();
+}
 const CHROME = process.env.CHROME ?? join(homedir(), '.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell');
 const TABS = Number(process.env.SHOTS_TABS ?? 6);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,18 +80,18 @@ async function run(job) {
   const js = async (expression) => (await s('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
   await s('Page.enable');
   await s('Runtime.enable');
-  await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+  await s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
   await s('Emulation.setTouchEmulationEnabled', { enabled: true });
   const save = { photoWarningAck: true, ...job.save };
   await s('Page.addScriptToEvaluateOnNewDocument', { source: `if (!localStorage.getItem('millis.save.v1')) localStorage.setItem('millis.save.v1', ${JSON.stringify(JSON.stringify(save))});` });
   await s('Page.navigate', { url: BASE + job.path });
-  const until = async (test, what, ms = 90000) => {
+  const until = async (test, what, ms = 20000) => {
     for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) if (await js(test)) return;
     throw new Error(`${job.name}: gave up waiting for ${what}`);
   };
   await until(`document.querySelectorAll('#root *').length > 20`, 'the first screen');
   const shot = async (suffix = '') => {
-    const { data } = await s('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
+    const { data } = await s('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
     writeFileSync(join(out, `${job.name}${suffix}-${job.size ?? 'tall'}.jpg`), Buffer.from(data, 'base64'));
   };
   const steps = job.steps ?? [{ wait: 900 }];
