@@ -43,8 +43,10 @@ export interface GameHostProps {
   onFail(reason: string, lateByMs?: number, at?: Point): void;
 }
 
-/** Eight chimes up the scale: scripts/audio/ui.mjs. */
+/** Eight steps up the scale: scripts/audio/ui.mjs. */
 const RUNGS = Array.from({ length: 8 }, (_, i) => `streak_${i}` as SoundName);
+/** One miss per chapter: the sound a player must know at once. */
+const MISS = { warmup: 'miss_warmup', rising: 'miss_rising', beast: 'miss_beast', legendary: 'miss_legendary', beyond: 'miss_beyond' } as const;
 const rung = (hits: number, target: number) => RUNGS[target < 2 ? 7 : Math.round((7 * (Math.min(hits, target) - 1)) / (target - 1))] as SoundName;
 
 /**
@@ -103,11 +105,10 @@ function GameHostImpl(props: GameHostProps) {
         Audio.play(soundName('ok'), 0.6);
         Audio.play('near_miss');
       } else {
-        // A chime climbs the scale as the level fills up, so the last hit always lands on the
-        // top note. The longer the streak, the louder it rings.
+        // Under the hit a soft note climbs the scale as the level fills up, so the last hit always
+        // lands on the top one. A long streak or a blazing hit brings it forward. Never a third sound.
         Audio.play(soundName('ok'), 0.9);
-        Audio.play(rung(progress.current, target), 0.45 + 0.55 * Math.min(1, n / 12));
-        if (grade === 'Blazing') Audio.play('blazing');
+        Audio.play(rung(progress.current, target), grade === 'Blazing' ? 0.8 : 0.35 + 0.35 * Math.min(1, n / 12));
       }
       haptic(n % 10 === 0 ? 'streak' : grade === 'Close' ? 'close' : 'hit');
       propsRef.current.onSuccess(rt, at);
@@ -139,7 +140,7 @@ function GameHostImpl(props: GameHostProps) {
         runStreak = 0;
         if (at) fx.current?.miss(at);
         fx.current?.flash();
-        Audio.play(soundName('miss'));
+        Audio.play(MISS[tier.id]);
         haptic('fail');
         propsRef.current.onFail(reason, lateByMs, at);
       },
@@ -169,9 +170,9 @@ function GameHostImpl(props: GameHostProps) {
 
   // Preload this game's sounds.
   useEffect(() => {
-    const own = ['cue', 'ok', 'miss'].map((k) => `g_${def.id}_${k}`).filter((n) => n in SOUNDS) as SoundName[];
-    Audio.preload([...own, ...RUNGS, 'near_miss', 'blazing', ...(def.extraSounds ?? [])]);
-  }, [def]);
+    const own = ['cue', 'ok'].map((k) => `g_${def.id}_${k}`).filter((n) => n in SOUNDS) as SoundName[];
+    Audio.preload([...own, ...RUNGS, 'near_miss', MISS[tierFor(level).id], ...(def.extraSounds ?? [])]);
+  }, [def, level]);
 
   // ── pause / resume bookkeeping ──
   useEffect(() => {

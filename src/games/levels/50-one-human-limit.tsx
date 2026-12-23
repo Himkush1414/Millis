@@ -140,7 +140,7 @@ function OneHumanLimit({ api }: GameProps) {
     if (!tr) return;
     if (tr.t0 > tr.preAt && t >= tr.t0 && sim.cued !== tr.id) {
       sim.cued = tr.id;
-      api.sfx(tr.nogo ? 'miss' : 'cue', tr.nogo ? 0.4 : 0.9);
+      api.sfx(tr.nogo ? 'nogo' : 'cue', tr.nogo ? 0.6 : 0.9);
     }
     if (tr.nogo && t > tr.t0 + tr.win) {
       sim.tr = null;
@@ -238,6 +238,6 @@ export default defineGame({
   accent: '#EAF6FF',
   tall: { area: [900, 220, 1300] },
   burst: 'spark',
-  extraSounds: ['g_final-pulse_phase'],
+  extraSounds: ['g_final-pulse_phase', 'g_final-pulse_nogo'],
   Component: OneHumanLimit,
 });
