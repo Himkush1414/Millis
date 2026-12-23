@@ -1,8 +1,8 @@
 import type { ExpoConfig } from 'expo/config';
 
 const BG = '#12103A';
-/** The icon's coral, so the icon opens into the splash. */
-const CORAL = '#FF6B57';
+/** The icon's night blue, so the icon opens into the splash. `brand.night` in src/theme/tokens.ts. */
+const NIGHT = '#0D1138';
 
 const config: ExpoConfig = {
   name: 'Millis',
@@ -20,7 +20,7 @@ const config: ExpoConfig = {
     package: 'com.himkush1414.millis',
     versionCode: 1,
     adaptiveIcon: {
-      backgroundColor: CORAL,
+      backgroundColor: NIGHT,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -48,7 +48,7 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: CORAL,
+        backgroundColor: NIGHT,
         image: './assets/images/splash-icon.png',
         imageWidth: 180,
       },

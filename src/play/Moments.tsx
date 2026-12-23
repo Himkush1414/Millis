@@ -38,12 +38,14 @@ export interface Talk {
 
 // ───────────────────────────── shared pieces ─────────────────────────────
 
-/** The character stands under their own line. */
+/** A portrait with its words across the chest, where the picture melts away. The face stays clear. */
 function Says({ talk, size }: { talk: Talk; size: number }) {
   return (
-    <View style={{ alignItems: 'center', gap: 8 }}>
-      <SpeechBubble speaker={talk.speaker} text={talk.text} align="center" />
+    <View style={{ alignItems: 'center' }}>
       <Character id={talk.speaker} expression={talk.expression} size={size} />
+      <View style={{ marginTop: -size * 0.13, alignSelf: 'stretch' }}>
+        <SpeechBubble speaker={talk.speaker} text={talk.text} align="center" />
+      </View>
     </View>
   );
 }
@@ -61,7 +63,7 @@ function Sign({ over, title, size = 40 }: { over: string; title: string; size?: 
 /** Character size that leaves room for the rest on short phones. */
 function useCastSize(big = 0.26) {
   const { width, height } = useScreen();
-  return Math.min(width * 0.6, height * big, 300);
+  return Math.min(width * 0.86, height * big, 380);
 }
 
 // ───────────────────────────── breather (levels 1–14) ─────────────────────────────
@@ -102,7 +104,7 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
             {cmp ? <AppText variant="body" sign align="center">{cmp.label}</AppText> : null}
           </Appear>
           <Appear delay={MOTION.stagger * 2}>
-            <Says talk={talk} size={Math.min(height * 0.19, 190)} />
+            <Says talk={talk} size={Math.min(height * 0.27, 270)} />
           </Appear>
           <Appear delay={MOTION.stagger * 4}>
             <GameCard def={nextDef} width={cw} kicker={`Next, level ${next}`} bannerHeight={84} right={isCheckpoint(next) ? <Icon name="flag" size={24} color={palette.gold} /> : null}>
@@ -126,7 +128,7 @@ const STINGER: Record<string, 'stinger_rising' | 'stinger_beast' | 'stinger_beyo
 /** A new tier: its place appears, its keeper is standing there. */
 export function TierStinger({ tier, talk, onDone, reduceFlashing }: { tier: TierInfo; talk: Talk; onDone: () => void; reduceFlashing: boolean }) {
   const theme = tierThemes[tier.id];
-  const size = useCastSize(0.34);
+  const size = useCastSize(0.42);
   const flash = useSharedValue(reduceFlashing ? 0 : 0.85);
   useEffect(() => {
     Audio.play(STINGER[tier.id] ?? 'stinger_legendary');
@@ -161,7 +163,7 @@ export function TierStinger({ tier, talk, onDone, reduceFlashing }: { tier: Tier
 // ───────────────────────────── milestone (Beast and above) ─────────────────────────────
 
 export function Milestone({ level, theme, talk, major, checkpoint, onDone, reduceMotion }: { level: number; theme: TierTheme; talk: Talk; major: boolean; checkpoint: boolean; onDone: () => void; reduceMotion: boolean }) {
-  const size = useCastSize(0.28);
+  const size = useCastSize(0.36);
   useEffect(() => {
     Audio.play(major ? 'milestone_major' : 'milestone_minor');
     haptic('clear');
@@ -205,7 +207,7 @@ export function FailPanel({ level, def, reason, lateByMs, avgMs, progress, targe
         <View style={[styles.col, { width: cw, gap: height < 700 ? 10 : 18 }]}>
           {talk ? (
             <Appear>
-              <Says talk={talk} size={Math.min(height * 0.24, 230)} />
+              <Says talk={talk} size={Math.min(height * 0.31, 320)} />
             </Appear>
           ) : null}
           <Appear delay={MOTION.stagger}>
@@ -258,7 +260,7 @@ function useSteps(times: number[], sound: 'beyond_human' | 'ultimate', duck: num
 export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone: () => void; reduceMotion: boolean; bestMs: number | null }) {
   const step = useSteps([1100, 2600, 4000], 'beyond_human', 0.15);
   const t = tierThemes.legendary;
-  const size = useCastSize(0.26);
+  const size = useCastSize(0.3);
   return (
     <Scrim>
       <Motes colors={[t.primary, t.secondary, '#FFFFFF']} count={18} />

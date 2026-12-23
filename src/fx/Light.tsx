@@ -3,6 +3,7 @@
  * (scripts/generate-fx.mjs), tinted to any colour and moved only by transform and opacity, so
  * they cost no more than any other view. Emphasis in Millis is light, not size.
  */
+import { LinearGradient } from 'expo-linear-gradient';
 import { memo, useEffect, useMemo, type ComponentProps, type ComponentType } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -10,6 +11,7 @@ import { ease, MOTION, useReduceMotion } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { createRng } from '@/engine/rng';
 import { useScreen } from '@/stage/zoom';
+import { withAlpha } from '@/theme/tokens';
 
 export const LIGHT = {
   glow: require('../../assets/fx/glow.png'),
@@ -25,6 +27,21 @@ export const LightImage = Animated.Image as unknown as ComponentType<{ source: n
 /** A still light. Give it a size and a place through `style`. */
 export function Light({ kind, color, opacity = 1, style }: { kind: keyof typeof LIGHT; color: string; opacity?: number; style?: ViewStyles }) {
   return <LightImage source={LIGHT[kind]} tintColor={color} resizeMode="stretch" fadeDuration={0} style={[{ position: 'absolute', opacity }, style]} />;
+}
+
+/**
+ * Quiet, darker edges: depth, and the eye stays in the middle. Two plain gradients, because a dark
+ * tint of a soft picture shows steps.
+ */
+export function Corners({ color, strength = 0.45 }: { color: string; strength?: number }) {
+  const edge = withAlpha(color, strength);
+  const none = withAlpha(color, 0);
+  return (
+    <>
+      <LinearGradient pointerEvents="none" colors={[edge, none, none, edge]} locations={[0, 0.3, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient pointerEvents="none" colors={[edge, none, none, edge]} locations={[0, 0.22, 0.72, 1]} style={StyleSheet.absoluteFill} />
+    </>
+  );
 }
 
 /** Light that comes up slowly behind something important, and stays. */

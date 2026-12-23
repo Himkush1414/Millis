@@ -1,88 +1,63 @@
 /**
- * A member of the cast, on stage: spotlight behind, floor shadow below, then the figure
- * (figures.tsx) with its face (face.tsx). If drawn art has been dropped into
- * assets/characters, that is shown instead (art.ts).
+ * A member of the cast, staged like a portrait: their own light behind them, shoulders that melt
+ * into the scene, and a face that changes with the moment. The pictures are painted by
+ * scripts/generate-characters.mjs. Art dropped into assets/characters is shown instead (art.ts).
  *
- * Motion is subtle on purpose: a slow irregular blink, a small float (the floor shadow
- * tightens as it rises), and eyes that glance toward the last tap, then settle. Reduce
- * motion turns all of it off.
+ * Motion is small on purpose: a slow breath, a blink, and a slight turn of the head toward the
+ * last tap. Reduce motion turns all of it off.
  */
-import { memo, useEffect, useId, useRef, useState } from 'react';
-import { Image, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, RadialGradient, Stop } from 'react-native-svg';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
+import Animated, { cancelAnimation, Easing, FadeIn, FadeOut, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import { ease, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import type { CastId } from '@/engine/progress';
+import { Light } from '@/fx/Light';
 import { useSave } from '@/store/store';
+import { palette } from '@/theme/tokens';
 import { characterArt } from './art';
 import { CAST, type Expression } from './cast';
-import { EyeWhites, FaceWear, LidsAndBrows, Mouth, Pupils } from './face';
-import { Arms, Body, Feet, Hands, poseOf, RIG } from './figures';
 import { onGaze } from './gaze';
 import { LottieArt } from './LottieArt';
+import { FACE, PICTURES } from './pictures';
 
-/** The drawing is 200 units square; the frame leaves room for raised hands and horns. */
-const VIEW = '-22 -36 244 244';
-const UNITS = 244;
 /** Every part of a locked character is painted this colour. */
-const SHADOW = '#1B1D45';
+const SHADOW = '#191B45';
+const BREATH_MS = 3400;
+const TURN = { duration: 420, easing: ease.move } as const;
+const RETURN = { duration: 900, easing: ease.move } as const;
 
 export interface CharacterProps {
   id: CastId;
   expression?: Expression;
   size?: number;
-  /** No blink, float or glance (lists, thumbnails). */
+  /** No breath, blink or turn (games, first frames). */
   still?: boolean;
-  /** A locked character: a dark silhouette with no face. */
+  /** A locked character: a dark shape with no face. */
   silhouette?: boolean;
-  /** Draw the spotlight and floor shadow (default true). */
+  /** Draw the light behind (default true). */
   staged?: boolean;
 }
 
 export const Character = memo(function Character({ id, expression = 'idle', size = 160, still, silhouette, staged = true }: CharacterProps) {
-  const uid = `c${useId().replace(/[^a-zA-Z0-9]/g, '')}${id}`;
   const reduceMotion = useSave((s) => s.settings.reduceMotion);
   const animate = !still && !reduceMotion && !silhouette;
-  const [blink, setBlink] = useState(false);
+  const blink = useBlink(animate);
   // The native element: only its on-screen position is needed, to aim the glance.
   const box = useRef<{ measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void } | null>(null);
 
-  // Slow, irregular blink.
-  useEffect(() => {
-    if (!animate) return;
-    let alive = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const loop = () => {
-      timer = setTimeout(() => {
-        if (!alive) return;
-        setBlink(true);
-        timer = setTimeout(() => {
-          if (!alive) return;
-          setBlink(false);
-          loop();
-        }, 130);
-      }, 3400 + Math.random() * 3000);
-    };
-    loop();
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
-  }, [animate]);
-
-  // Gentle float: 3 px over 3.2 s, eased both ways. Never a bounce.
-  const float = useSharedValue(0);
+  const breath = useSharedValue(0);
   useEffect(() => {
     if (!animate) {
-      cancelAnimation(float);
-      float.value = 0;
+      cancelAnimation(breath);
+      breath.value = 0;
       return;
     }
-    float.value = withRepeat(withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }), -1, true);
-    return () => cancelAnimation(float);
-  }, [animate, float]);
+    breath.value = withRepeat(withTiming(1, { duration: BREATH_MS, easing: Easing.inOut(Easing.sin) }), -1, true);
+    return () => cancelAnimation(breath);
+  }, [animate, breath]);
 
-  // Glance toward the last tap, hold, then drift back to centre.
+  // The head turns a little toward the last tap, holds, then comes back.
   const gx = useSharedValue(0);
   const gy = useSharedValue(0);
   useEffect(() => {
@@ -90,133 +65,121 @@ export const Character = memo(function Character({ id, expression = 'idle', size
     return onGaze((tx, ty) => {
       box.current?.measureInWindow?.((x, y, w, h) => {
         const dx = tx - (x + w / 2);
-        const dy = ty - (y + h * 0.55);
+        const dy = ty - (y + h * 0.45);
         const len = Math.max(1, Math.hypot(dx, dy));
         const reach = Math.min(1, len / 160);
-        const ease = { duration: 220, easing: Easing.out(Easing.cubic) };
-        const back = { duration: 600, easing: Easing.inOut(Easing.cubic) };
-        gx.value = withTiming((dx / len) * reach, ease, () => {
-          gx.value = withDelay(1400, withTiming(0, back));
+        gx.value = withTiming((dx / len) * reach, TURN, () => {
+          gx.value = withDelay(1200, withTiming(0, RETURN));
         });
-        gy.value = withTiming((dy / len) * reach, ease, () => {
-          gy.value = withDelay(1400, withTiming(0, back));
+        gy.value = withTiming((dy / len) * reach, TURN, () => {
+          gy.value = withDelay(1200, withTiming(0, RETURN));
         });
       });
     });
   }, [animate, gx, gy]);
 
-  const floatStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -3 * float.value }] }));
-  const shadowStyle = useAnimatedStyle(() => ({ opacity: 1 - 0.25 * float.value, transform: [{ scaleX: 1 - 0.08 * float.value }] }));
-  const k = size / UNITS;
-  const reachX = (RIG[id].eye.rx - RIG[id].eye.pupil) * 0.8;
-  const reachY = (RIG[id].eye.ry - RIG[id].eye.pupil) * 0.6;
-  const pupilStyle = useAnimatedStyle(() => ({ transform: [{ translateX: gx.value * reachX * k }, { translateY: gy.value * reachY * k }] }));
+  const u = size / 100;
+  const bodyStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -0.35 * u * breath.value }] }));
+  const headStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: 0.9 * u * gx.value }, { translateY: u * (0.6 * gy.value - 0.8 * breath.value) }, { rotate: `${1.2 * gx.value}deg` }],
+  }));
 
   const member = CAST[id];
-  const c = member.colors;
-  const g = (n: string) => `url(#${uid}${n})`;
   const art = silhouette ? null : characterArt(id, expression);
-  const p = (color: string) => (silhouette ? SHADOW : color);
-  const pose = poseOf(expression);
+  const box100 = { width: size, height: size };
+  const light = staged ? <Light kind="glow" color={member.colors.glow} opacity={silhouette ? 0.16 : 0.42} style={{ left: -size * 0.2, top: -size * 0.24, width: size * 1.4, height: size * 1.4 }} /> : null;
   const label = silhouette ? 'Locked character' : `${member.name}, ${expression}`;
 
-  const stage = staged && !silhouette ? (
-    <Svg width={size} height={size} viewBox={VIEW} style={{ position: 'absolute' }}>
-      <Defs>
-        <RadialGradient id={`${uid}spot`} cx="50%" cy="54%" r="50%">
-          <Stop offset="0" stopColor={c.glow} stopOpacity={0.26} />
-          <Stop offset="0.6" stopColor={c.glow} stopOpacity={0.08} />
-          <Stop offset="1" stopColor={c.glow} stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={100} cy={108} r={98} fill={g('spot')} />
-    </Svg>
-  ) : null;
-
-  const floor = staged ? (
-    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: size, height: size }, shadowStyle]} pointerEvents="none">
-      <Svg width={size} height={size} viewBox={VIEW}>
-        <Defs>
-          <RadialGradient id={`${uid}floor`} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#0A0820" stopOpacity={0.6} />
-            <Stop offset="1" stopColor="#000" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Ellipse cx={100} cy={191} rx={52} ry={7} fill={g('floor')} />
-      </Svg>
-    </Animated.View>
-  ) : null;
-
+  if (silhouette) {
+    return (
+      <View style={box100} accessibilityRole="image" accessibilityLabel={label}>
+        {light}
+        <Image source={PICTURES[id].body} tintColor={SHADOW} resizeMethod="resize" fadeDuration={0} style={[styles.layer, box100]} />
+        <Image source={PICTURES[id].head} tintColor={SHADOW} resizeMethod="resize" fadeDuration={0} style={[styles.layer, box100]} />
+      </View>
+    );
+  }
   if (art) {
     return (
-      <View ref={box as never} style={{ width: size, height: size }} accessibilityRole="image" accessibilityLabel={label}>
-        {stage}
-        {floor}
-        <Animated.View style={floatStyle}>
-          {art.kind === 'image' ? (
-            <Image source={art.source} style={{ width: size, height: size }} resizeMode="contain" />
-          ) : (
-            <LottieArt source={art.source} size={size} moving={animate} />
-          )}
+      <View ref={box as never} style={box100} accessibilityRole="image" accessibilityLabel={label}>
+        {light}
+        <Animated.View style={bodyStyle}>
+          {art.kind === 'image' ? <Image source={art.source} style={box100} resizeMode="contain" /> : <LottieArt source={art.source} size={size} moving={animate} />}
         </Animated.View>
       </View>
     );
   }
-
   return (
-    <View ref={box as never} style={{ width: size, height: size }} accessibilityRole="image" accessibilityLabel={label}>
-      {stage}
-      {floor}
-      <Animated.View style={floatStyle}>
-        <Svg width={size} height={size} viewBox={VIEW}>
-          <Defs>
-            <LinearGradient id={`${uid}body`} x1="0.2" y1="0" x2="0.7" y2="1">
-              <Stop offset="0" stopColor={p(c.a)} />
-              <Stop offset="1" stopColor={p(c.b)} />
-            </LinearGradient>
-            <LinearGradient id={`${uid}accent`} x1="0" y1="0" x2="0.4" y2="1">
-              <Stop offset="0" stopColor={p(c.c)} />
-              <Stop offset="1" stopColor={p(c.d)} />
-            </LinearGradient>
-            <LinearGradient id={`${uid}shade`} x1="0.3" y1="0" x2="0.6" y2="1">
-              <Stop offset="0.6" stopColor="#1A0E4A" stopOpacity={0} />
-              <Stop offset="1" stopColor="#1A0E4A" stopOpacity={silhouette ? 0 : 0.42} />
-            </LinearGradient>
-            <LinearGradient id={`${uid}rim`} x1="0" y1="0.1" x2="1" y2="0.5">
-              <Stop offset="0.68" stopColor="#FFFFFF" stopOpacity={0} />
-              <Stop offset="1" stopColor="#FFFFFF" stopOpacity={silhouette ? 0 : 0.8} />
-            </LinearGradient>
-          </Defs>
-          <Feet id={id} p={p} />
-          <G transform={pose}>
-            <Arms id={id} expr={expression} p={p} />
-            <Body id={id} expr={expression} g={g} p={p} />
-            {silhouette ? <Hands id={id} expr={expression} p={p} /> : <EyeWhites id={id} expr={expression} blink={blink} />}
-          </G>
-        </Svg>
-        {silhouette ? null : (
-          <>
-            {/* the pupils are their own layer, so they can glance */}
-            <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0 }, pupilStyle]}>
-              <Svg width={size} height={size} viewBox={VIEW}>
-                <G transform={pose}>
-                  <Pupils id={id} expr={expression} blink={blink} />
-                </G>
-              </Svg>
-            </Animated.View>
-            <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
-              <Svg width={size} height={size} viewBox={VIEW}>
-                <G transform={pose}>
-                  <Mouth id={id} expr={expression} />
-                  <LidsAndBrows id={id} expr={expression} blink={blink} />
-                  <FaceWear id={id} expr={expression} />
-                  <Hands id={id} expr={expression} p={p} />
-                </G>
-              </Svg>
-            </View>
-          </>
-        )}
+    <View ref={box as never} style={box100} accessibilityRole="image" accessibilityLabel={label}>
+      {light}
+      <Animated.View style={[styles.layer, bodyStyle]}>
+        <Image source={PICTURES[id].body} resizeMethod="resize" fadeDuration={0} style={box100} />
+      </Animated.View>
+      <Animated.View style={[styles.layer, headStyle]}>
+        <Image source={PICTURES[id].head} resizeMethod="resize" fadeDuration={0} style={box100} />
+        <Face id={id} expression={expression} blink={blink} size={size} instant={!!still} />
       </Animated.View>
     </View>
   );
+});
+
+/** Slow, irregular blinks. */
+function useBlink(on: boolean): boolean {
+  const [shut, setShut] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const wait = () => {
+      timer = setTimeout(() => {
+        setShut(true);
+        timer = setTimeout(() => {
+          setShut(false);
+          wait();
+        }, 110);
+      }, 3200 + Math.random() * 3200);
+    };
+    wait();
+    return () => {
+      clearTimeout(timer);
+      setShut(false);
+    };
+  }, [on]);
+  return shut;
+}
+
+/** Eyes, brows and mouth. A new expression melts into the old one; in a game it is there at once. */
+function Face({ id, expression, blink, size, instant }: { id: CastId; expression: Expression; blink: boolean; size: number; instant: boolean }) {
+  const at = { left: FACE.x * size, top: FACE.y * size };
+  const area = { width: FACE.w * size, height: FACE.h * size };
+  const [first] = useState(`${id}${expression}`);
+  const key = `${id}${expression}`;
+  const pictures = (
+    <>
+      <Image source={PICTURES[id].face[expression]} resizeMethod="resize" fadeDuration={0} style={[area, { opacity: blink ? 0 : 1 }]} />
+      <Image source={PICTURES[id].shut[expression]} resizeMethod="resize" fadeDuration={0} style={[styles.layer, area, { opacity: blink ? 1 : 0 }]} />
+    </>
+  );
+  if (instant) return <View style={[styles.layer, at]}>{pictures}</View>;
+  return (
+    <Animated.View key={key} entering={key === first ? undefined : FadeIn.duration(MOTION.quickMs)} exiting={FadeOut.duration(MOTION.quickMs)} style={[styles.layer, at]}>
+      {pictures}
+    </Animated.View>
+  );
+}
+
+/** A small round portrait, for lists and markers. */
+export const Portrait = memo(function Portrait({ id, size, silhouette, ring }: { id: CastId; size: number; silhouette?: boolean; ring?: string }) {
+  const glow = CAST[id].colors.glow;
+  const pic = size * 1.24;
+  return (
+    <View accessibilityRole="image" accessibilityLabel={silhouette ? 'Locked character' : CAST[id].name} style={[styles.round, { width: size, height: size, borderRadius: size / 2, borderColor: ring ?? 'rgba(255,255,255,0.18)' }]}>
+      <Light kind="glow" color={glow} opacity={silhouette ? 0.5 : 0.55} style={{ left: -size * 0.3, top: -size * 0.4, width: size * 1.6, height: size * 1.6 }} />
+      <Image source={PICTURES[id].portrait} tintColor={silhouette ? SHADOW : undefined} resizeMethod="resize" fadeDuration={0} style={{ position: 'absolute', left: (size - pic) / 2 - 1.5, top: size * 0.02, width: pic, height: pic }} />
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  layer: { position: 'absolute', left: 0, top: 0 },
+  round: { overflow: 'hidden', borderWidth: 1.5, backgroundColor: palette.lip },
 });

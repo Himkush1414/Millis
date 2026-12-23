@@ -60,8 +60,8 @@ export default function Shop() {
 
   return (
     <Screen title="Keys" right={<KeyCount keys={keys} />}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Character id="milli" expression={note ? (note.happy ? 'cheer' : 'sad') : 'idle'} size={118} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -10 }}>
+        <Character id="milli" expression={note ? (note.happy ? 'cheer' : 'sad') : 'idle'} size={136} />
         <View style={{ flex: 1 }}>
           <SpeechBubble key={note?.text} speaker="milli" text={note?.text ?? 'Missed? A key puts you right back in. Once per run!'} />
         </View>

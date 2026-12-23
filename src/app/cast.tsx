@@ -4,14 +4,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Appear } from '@/anim/motion';
 import { Audio } from '@/audio';
 import { CAST, CAST_ORDER } from '@/characters/cast';
-import { Character } from '@/characters/Character';
+import { Character, Portrait } from '@/characters/Character';
 import { DIALOGUE } from '@/characters/dialogue';
 import { SpeechBubble } from '@/characters/SpeechBubble';
 import { CAST_UNLOCK_LEVEL, type CastId } from '@/engine/progress';
 import { useScreen } from '@/stage/zoom';
 import { markCastSeen } from '@/store/actions';
 import { useSave } from '@/store/store';
-import { fonts, mix, palette } from '@/theme/tokens';
+import { EDGE, fonts, mix, palette } from '@/theme/tokens';
 import { Card } from '@/ui/Card';
 import { Icon } from '@/ui/Icon';
 import { Screen } from '@/ui/Screen';
@@ -41,18 +41,11 @@ function Company() {
   const open = unlocked.includes(selected);
   const lines = Object.values(DIALOGUE[selected]).flatMap((l) => l ?? []).filter((l) => !/\{\w+\}/.test(l.text));
   const line = lines[n % Math.max(1, lines.length)];
-  const size = Math.min(width * 0.62, height * 0.32, 290);
+  const size = Math.min(width * 0.9, height * 0.42, 400);
 
   return (
     <>
-      <Appear key={selected} style={{ alignItems: 'center', gap: 10 }}>
-        <View style={{ minHeight: 88, justifyContent: 'flex-end' }}>
-          {open && line ? (
-            <SpeechBubble key={`${selected}${n}`} speaker={selected} text={line.text} voice={false} align="center" />
-          ) : (
-            <AppText variant="title" sign align="center">{member.unlockHint}</AppText>
-          )}
-        </View>
+      <Appear key={selected} style={{ alignItems: 'center' }}>
         <Pressable
           disabled={!open}
           accessibilityRole="button"
@@ -64,6 +57,13 @@ function Company() {
         >
           <Character id={selected} expression={line?.expression ?? 'idle'} size={size} silhouette={!open} />
         </Pressable>
+        <View style={{ minHeight: 76, marginTop: -size * 0.13 }}>
+          {open && line ? (
+            <SpeechBubble key={`${selected}${n}`} speaker={selected} text={line.text} voice={false} align="center" />
+          ) : (
+            <AppText variant="title" sign align="center">{member.unlockHint}</AppText>
+          )}
+        </View>
       </Appear>
 
       <Card style={{ gap: 4, paddingVertical: 16 }}>
@@ -91,7 +91,7 @@ function Company() {
               }}
               style={[styles.pick, active && { backgroundColor: palette.surfaceHi, borderColor: CAST[id].colors.glow }]}
             >
-              <Character id={id} size={62} still staged={false} silhouette={!isOpen} />
+              <Portrait id={id} size={60} silhouette={!isOpen} ring={active ? CAST[id].colors.glow : undefined} />
               {isOpen ? (
                 <AppText variant="small" style={{ fontFamily: fonts.bodyBold }}>{CAST[id].name}</AppText>
               ) : (
@@ -114,6 +114,6 @@ function Company() {
 }
 
 const styles = StyleSheet.create({
-  pick: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 10, paddingBottom: 8, borderRadius: 20, borderWidth: 3, borderColor: palette.lip, backgroundColor: palette.surface },
+  pick: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 10, paddingBottom: 8, borderRadius: 18, borderWidth: 1.5, borderColor: EDGE.panel, backgroundColor: palette.surface },
   isNew: { position: 'absolute', top: -8, right: -4, paddingHorizontal: 8, borderRadius: 9, backgroundColor: palette.gold },
 });

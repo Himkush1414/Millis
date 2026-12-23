@@ -12,8 +12,12 @@ export function Oops({ onRetry }: { onRetry: () => void }) {
     <View style={styles.root} accessibilityRole="alert">
       <Zoom style={styles.center}>
         <View style={styles.col}>
-          <SpeechBubble speaker="milli" text="Oops. I tripped over a wire." align="center" />
-          <Character id="milli" expression="sad" size={200} still />
+          <View style={{ alignItems: 'center' }}>
+            <Character id="milli" expression="sad" size={260} still />
+            <View style={{ marginTop: -34 }}>
+              <SpeechBubble speaker="milli" text="Sorry. That one is on me." align="center" />
+            </View>
+          </View>
           <AppText variant="title" align="center">Something broke</AppText>
           <AppText variant="body" align="center" color={palette.textDim}>It was not you. Your progress is saved on this device.</AppText>
           <Button label="Back to the menu" icon="home" variant="gold" size="lg" onPress={onRetry} style={{ alignSelf: 'stretch' }} />
