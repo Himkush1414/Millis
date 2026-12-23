@@ -90,11 +90,11 @@ function Streak({ n }: { n: number }) {
 
 const styles = StyleSheet.create({
   plate: { borderRadius: 20, backgroundColor: 'rgba(16,12,40,0.66)', paddingHorizontal: 8, paddingTop: 7, paddingBottom: 8, gap: 5 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 50 },
   level: { minWidth: 24, height: 20, borderRadius: 7, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
   levelText: { fontFamily: fonts.monoBold, fontSize: 13, lineHeight: 16 },
   title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, flexShrink: 1 },
-  rule: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15.5 },
+  rule: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15 },
   titleWide: { fontSize: 18, lineHeight: 23 },
   ruleWide: { fontSize: 16.5, lineHeight: 22 },
   count: { fontFamily: fonts.monoBold, fontSize: 22, lineHeight: 26 },

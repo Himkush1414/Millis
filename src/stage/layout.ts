@@ -45,7 +45,7 @@ export function sizeClass(w: number, h: number, isWeb: boolean): SizeClass {
 /** How much bigger than on a phone the interface is drawn: 1 on phones, up to 1.6. */
 export const uiZoom = (w: number, h: number) => Math.max(1, Math.min(1.6, w / 520, h / 780));
 
-const HUD_H = 94;
+const HUD_H = 92;
 
 /**
  * HUD heights for the play screen. The top HUD holds level, title, rule and progress;
