@@ -52,7 +52,7 @@ function Company() {
           accessibilityLabel={open ? `${member.name}. Tap for another line` : member.unlockHint}
           onPress={() => {
             setN((i) => i + 1);
-            Audio.play(`voice_${selected}_${(n % 4) as 0 | 1 | 2 | 3}`, 0.8);
+            Audio.play(`voice_${selected}_${(n % 2) as 0 | 1}`, 0.8);
           }}
         >
           <Character id={selected} expression={line?.expression ?? 'idle'} size={size} silhouette={!open} />

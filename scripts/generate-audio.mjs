@@ -1,84 +1,82 @@
 #!/usr/bin/env node
 /**
- * Makes every sound in the game from code: no samples, no third-party audio, and the same
- * bytes on every run.
+ * Makes every sound in the game from code: no samples, no third-party audio, and the same bytes on
+ * every run. The plan behind it is docs/SOUND.md, the measurements are docs/AUDIO-REPORT.md.
  *
- *   node scripts/generate-audio.mjs          assets/audio/*.wav and src/audio/manifest.ts
+ *   node scripts/generate-audio.mjs          assets/audio/*.wav, src/audio/manifest.ts and the report
  *   node scripts/generate-audio.mjs ui_tap   only sounds whose name starts like this
+ *   node scripts/generate-audio.mjs --report only measure what is there
  *
- * scripts/audio/: dsp (signals), instruments, games (one voice per game), ui, music.
+ * scripts/audio/: dsp (signals, mastering, meters), instruments, games, ui, music, measure.
  */
 import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
-import { filter, master, SR, wav } from './audio/dsp.mjs';
-import { GAMES } from './audio/games.mjs';
+import { halve, master, truePeak, wav } from './audio/dsp.mjs';
+import { GAMES, MISSES } from './audio/games.mjs';
 import { MUSIC } from './audio/music.mjs';
+import { report } from './audio/report.mjs';
 import { UI } from './audio/ui.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'assets', 'audio');
 const MANIFEST = join(ROOT, 'src', 'audio', 'manifest.ts');
 
-/** How loud each kind of sound is, in dBFS over its loudest 50 ms on a phone speaker. */
-const LEVEL = { cue: -16, ok: -12, miss: -13, other: -14 };
-const UI_LEVEL = [[/^ui_/, -20], [/^voice_/, -21], [/^streak_/, -19], [/^(near_miss|blazing)/, -19], [/^breather_tick/, -25], [/^countdown_tick/, -17], [/^(milestone|beyond|ultimate|stinger|beast)/, -11], [/./, -13]];
+/** How loud each kind of sound is: dB over its loudest 50 ms, as a phone speaker plays it. */
+const LEVEL = { cue: -12, ok: -9, other: -12 };
+const MISS = -11;
+/** Game sounds are heard on top of each other and of the music, so their peaks stay lower: −4.4 dBFS. */
+const GAME = { top: 0.6, lean: 7 };
+const UI_LEVEL = [[/^ui_/, -19], [/^voice_/, -19], [/^streak_/, -14], [/^near_miss/, -17], [/^breather_tick/, -22], [/^countdown_tick/, -15], [/^(milestone|beyond|ultimate|stinger|beast)/, -10], [/./, -12]];
 
 const jobs = {};
-for (const [name, fn] of Object.entries(UI)) jobs[name] = () => master(fn(), UI_LEVEL.find(([re]) => re.test(name))[1]);
-for (const [id, voice] of Object.entries(GAMES)) for (const [kind, fn] of Object.entries(voice)) jobs[`g_${id}_${kind}`] = () => master(fn(), LEVEL[kind] ?? LEVEL.other);
+for (const [name, fn] of Object.entries(UI)) jobs[name] = () => master(fn(), UI_LEVEL.find(([re]) => re.test(name))[1], name.startsWith('streak_') ? { top: 0.4 } : undefined);
+for (const [name, fn] of Object.entries(MISSES)) jobs[name] = () => master(fn(), MISS, { top: 0.7, lean: 4 });
+for (const [id, voice] of Object.entries(GAMES)) for (const [kind, fn] of Object.entries(voice)) jobs[`g_${id}_${kind}`] = () => master(fn(), LEVEL[kind] ?? LEVEL.other, GAME);
 for (const [name, fn] of Object.entries(MUSIC)) jobs[name] = fn;
 const names = Object.keys(jobs).sort();
 
-/** Music has soft highs, so it is stored at half the rate: half the download. */
-const halve = (x) => {
-  const n = x.length & ~1;
-  const lap = new Float32Array(n * 2);
-  lap.set(x.subarray(0, n));
-  lap.set(x.subarray(0, n), n);
-  const y = filter(filter(lap, 'lp', 6800, 0.54), 'lp', 6800, 1.31).subarray(n);
-  return Float32Array.from({ length: n / 2 }, (_, i) => y[i * 2]);
-};
-
 function render(name) {
-  const x = jobs[name]();
-  const file = name.startsWith('music_') ? wav(halve(x), SR / 2) : wav(x);
-  writeFileSync(join(OUT, `${name}.wav`), file);
-  return { name, bytes: file.length, ms: Math.round((x.length / SR) * 1000) };
+  let x = halve(jobs[name](), name.startsWith('music_'));
+  // Between the samples a wave can still pass the ceiling, so check the real peak last.
+  const over = truePeak(x) + 1.05;
+  if (over > 0) x = x.map((v) => v * 10 ** (-over / 20));
+  writeFileSync(join(OUT, `${name}.wav`), wav(x));
+  return name;
 }
 
 if (!isMainThread) {
   for (const name of workerData) parentPort.postMessage(render(name));
+} else if (process.argv[2] === '--report') {
+  report(ROOT);
 } else {
   const only = process.argv[2];
   const todo = only ? names.filter((n) => n.startsWith(only)) : names;
   mkdirSync(OUT, { recursive: true });
   if (!only) for (const f of readdirSync(OUT)) if (f.endsWith('.wav') && !jobs[f.slice(0, -4)]) unlinkSync(join(OUT, f));
-  // music first, as it takes longest; then deal the rest out
+  // Music takes longest, so every worker starts with one; then deal the rest out.
   const order = [...todo].sort((a, b) => Number(b.startsWith('music_')) - Number(a.startsWith('music_')));
-  const n = Math.min(8, availableParallelism(), order.length);
-  const done = [];
+  const n = Math.min(6, availableParallelism(), order.length);
   await Promise.all(Array.from({ length: n }, (_, k) => new Promise((resolve, reject) => {
     const w = new Worker(new URL(import.meta.url), { workerData: order.filter((_, i) => i % n === k) });
-    w.on('message', (m) => done.push(m));
     w.on('error', reject);
     w.on('exit', resolve);
   })));
   if (!only) {
-    done.sort((a, b) => (a.name < b.name ? -1 : 1));
     writeFileSync(MANIFEST, [
       '/* eslint-disable */',
       '// Generated by scripts/generate-audio.mjs. Do not edit by hand.',
       '',
       'export const SOUNDS = {',
-      ...done.map((d) => `  '${d.name}': require('../../assets/audio/${d.name}.wav'),`),
+      ...names.map((d) => `  '${d}': require('../../assets/audio/${d}.wav'),`),
       '} as const;',
       '',
       'export type SoundName = keyof typeof SOUNDS;',
       '',
     ].join('\n'));
+    report(ROOT);
   }
-  console.log(`${done.length} sounds, ${(done.reduce((s, d) => s + d.bytes, 0) / 1048576).toFixed(1)} MB`);
+  console.log(`${todo.length} sounds made`);
 }

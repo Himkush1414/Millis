@@ -1,40 +1,51 @@
 #!/usr/bin/env node
 /**
- * Quality gate for the generated sounds: none clip, click or start late; games are equally
- * loud and do not sound alike; every sound is used and every used sound exists.
+ * Quality gate for the generated sounds: none clip, click, start late, tire the ear or hang on too
+ * long; games are equally loud and do not sound alike; the loops match each other; the mix of every
+ * game is on target; every sound is used and every used sound exists. Limits: docs/SOUND.md.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loudness } from './audio/dsp.mjs';
+import { measure, readAll } from './audio/measure.mjs';
+import { mixOf } from './audio/report.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DIR = join(ROOT, 'assets', 'audio');
-const MAX_MB = 9;
+const MAX_MB = 14;
 const problems = [];
-const files = readdirSync(DIR).filter((f) => f.endsWith('.wav'));
-const sounds = {};
-let bytes = 0;
+const sounds = readAll(join(ROOT, 'assets', 'audio'));
+const count = Object.keys(sounds).length;
+const bytes = Object.values(sounds).reduce((s, x) => s + x.bytes, 0);
 
-for (const f of files) {
-  const b = readFileSync(join(DIR, f));
-  bytes += b.length;
-  const sr = b.readUInt32LE(24);
-  const x = Float32Array.from({ length: (b.length - 44) / 2 }, (_, i) => b.readInt16LE(44 + i * 2) / 32768);
-  const name = f.slice(0, -4);
-  sounds[name] = { x, sr };
-  const peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
-  if (peak > 0.9) problems.push(`${name}: peak ${peak.toFixed(2)} is over -1 dBFS`);
-  if (!name.startsWith('music_') && Math.abs(x[x.length - 1]) > 0.004) problems.push(`${name}: ends with a click`);
-  if (name.startsWith('music_') && Math.abs(x[0] - x[x.length - 1]) > 0.05) problems.push(`${name}: the loop has a seam`);
-  if (/^g_.*_(cue|ok)$/.test(name)) {
+for (const [name, s] of Object.entries(sounds)) {
+  const { x, sr } = s;
+  const m = measure(s);
+  const music = name.startsWith('music_');
+  if (m.peak > -1) problems.push(`${name}: true peak ${m.peak.toFixed(1)} dBTP is over -1`);
+  if (m.sharp > -5) problems.push(`${name}: too much energy from 2.5 to 6 kHz (${m.sharp.toFixed(1)} dB)`);
+  if (!music && Math.abs(x[x.length - 1]) > 0.004) problems.push(`${name}: ends with a click`);
+  if (music && Math.abs(x[0] - x[x.length - 1]) > 0.05) problems.push(`${name}: the loop has a seam`);
+  if (music) {
+    const want = name.endsWith('_layer') ? -23 : -16;
+    if (Math.abs(m.lufs - want) > 0.7) problems.push(`${name}: ${m.lufs.toFixed(1)} LUFS, wanted ${want}`);
+    if (Math.abs(m.sec - 32) > 0.001) problems.push(`${name}: ${m.sec} s long, every loop is 32`);
+  }
+  if (/^g_.*_(cue|ok)$|^ui_|^miss_/.test(name) && m.heard > 0.55) problems.push(`${name}: heard for ${m.heard.toFixed(2)} s, over 0.55`);
+  if (/^g_.*_(cue|ok|snap|beat|high|low)$/.test(name)) {
+    const peak = x.reduce((k, v) => Math.max(k, Math.abs(v)), 0);
     const onset = (x.findIndex((v) => Math.abs(v) > peak * 0.2) / sr) * 1000;
     if (onset > 20) problems.push(`${name}: starts ${onset.toFixed(0)} ms late`);
   }
 }
 if (bytes > MAX_MB * 1048576) problems.push(`${(bytes / 1048576).toFixed(1)} MB of audio, over the ${MAX_MB} MB budget`);
+for (const { tier, rounds } of mixOf(sounds)) for (const r of rounds) {
+  if (r.lufs < -20.5 || r.lufs > -15.5) problems.push(`${tier}, ${r.id}: the mix is at ${r.lufs.toFixed(1)} LUFS, outside -18 give or take 2.5`);
+  if (r.peak > 0) problems.push(`${tier}, ${r.id}: the mix peaks at ${r.peak.toFixed(1)} dBTP`);
+  if (r.clear !== null && r.clear < 5) problems.push(`${tier}, ${r.id}: the cue is only ${r.clear.toFixed(1)} dB above the music`);
+}
 
-for (const [kind, spread] of [['cue', 5], ['ok', 7], ['miss', 7]]) {
+for (const [kind, spread] of [['cue', 4], ['ok', 5]]) {
   const group = Object.entries(sounds).filter(([n]) => n.startsWith('g_') && n.endsWith(`_${kind}`));
   const levels = group.map(([n, s]) => [loudness(s.x, s.sr), n]).sort((a, b) => a[0] - b[0]);
   const gap = levels.at(-1)[0] - levels[0][0];
@@ -79,10 +90,10 @@ const code = readdirSync(join(ROOT, 'src'), { recursive: true })
   .map((f) => readFileSync(join(ROOT, 'src', f), 'utf8'));
 const all = code.join('\n');
 for (const name of Object.keys(sounds)) {
-  const game = /^g_([a-z-]+)_(cue|ok|miss)$/.exec(name);
+  const game = /^g_([a-z-]+)_(cue|ok)$/.exec(name);
   const used = game
     ? game[2] !== 'cue' || code.some((c) => c.includes(`id: '${game[1]}'`) && /sfx\([^)]*'cue'/.test(c))
-    : /^(voice|streak)_/.test(name) || new RegExp(`['"]${name}['"]`).test(all);
+    : /^(voice|streak)_/.test(name) || (/^g_final-pulse_nogo$/.test(name) && all.includes("? 'nogo' : 'cue'")) || new RegExp(`['"]${name}['"]`).test(all);
   if (!used) problems.push(`${name}: never played`);
 }
 for (const c of code) {
@@ -94,4 +105,4 @@ if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join('\n'));
   process.exit(1);
 }
-console.log(`audio ok: ${files.length} sounds, ${(bytes / 1048576).toFixed(1)} MB`);
+console.log(`audio ok: ${count} sounds, ${(bytes / 1048576).toFixed(1)} MB`);

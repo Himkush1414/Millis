@@ -9,7 +9,7 @@ import { SOUNDS, type SoundName } from './manifest';
 import type { AudioBackend, MusicTrack } from './types';
 
 /** Sounds that can follow themselves quickly get spare players. The rest need only one. */
-const poolSize = (name: SoundName) => (name === 'ui_tap' ? 3 : /^g_.*_(?!miss)|^(near_miss|blazing|countdown_tick|ui_)/.test(name) ? 2 : 1);
+const poolSize = (name: SoundName) => (name === 'ui_tap' ? 3 : /^(g_|near_miss|countdown_tick|ui_)/.test(name) ? 2 : 1);
 /** Players hold real decoders, so beyond this many the least recently used sounds are let go. */
 const MAX_PLAYERS = 40;
 

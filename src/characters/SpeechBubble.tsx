@@ -15,9 +15,10 @@ export function SpeechBubble({ speaker, text, voice = true, align = 'left' }: { 
   const member = CAST[speaker];
   useEffect(() => {
     if (!voice) return;
-    const n = text.length % 4;
-    Audio.play(`voice_${speaker}_${n as 0 | 1 | 2 | 3}`, 0.7);
-    const t = setTimeout(() => Audio.play(`voice_${speaker}_${((n + 2) % 4) as 0 | 1 | 2 | 3}`, 0.6), 170);
+    // A question rises, everything else falls.
+    const up = text.includes('?');
+    Audio.play(`voice_${speaker}_${up ? 0 : 1}`, 0.7);
+    const t = setTimeout(() => Audio.play(`voice_${speaker}_${up ? 1 : 0}`, 0.6), 150);
     return () => clearTimeout(t);
   }, [text, speaker, voice]);
 

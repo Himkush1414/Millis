@@ -23,7 +23,7 @@ const FORBIDDEN = [
   [/gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY/, 'a secret'],
 ];
 /** Budgets with some room above today's size. Raise one only on purpose. */
-const BUDGET = { jsGzipKB: 720, totalMB: 15, fileMB: 1.5 };
+const BUDGET = { jsGzipKB: 720, totalMB: 19, fileMB: 1.6 };
 
 const problems = [];
 let gzip = 0;

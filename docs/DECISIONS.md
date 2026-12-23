@@ -270,3 +270,20 @@ the rules; every summary used its own layout. This replaces the map part of §22
 - **A miss leaves a red tick** where the run stopped. Close misses still say "Only 2 to go!".
 - **The clear beat covers the game more** (80% dark), so the last hit's own time no longer shows through behind the average.
 - **One light, not twenty-five.** Only one animated view glows over the newest tick, so a long line costs the same as a short one.
+
+## 29. Sound, planned and measured (2026-12-23)
+
+The owner found the sound better but still not right. Measuring the old files showed why. The loops ran from −29 LUFS (Warm-up) to −22 (Beast), so
+the music nearly vanished in one chapter and jumped out in another. The instruments were built as a box of toys: springs, pops, slide whistles, arcade
+beeps, mostly above 880 Hz. And a good hit could play three bright sounds at once. The full plan is `docs/SOUND.md`. This replaces the sound parts of earlier sections.
+
+- **Lower and darker.** Most notes moved down an octave. Felt, wood, steel, glass, skin and air took the place of the toys.
+- **Fewer sounds, 221 before and 168 now.** Fifty misses became five, one per chapter. Voices went from four notes to two. The extra "blazing" chime is gone.
+- **One key, one tempo.** All loops are at 120 and exactly 32 seconds (they were 13 to 21), so they repeat less and can fade into each other anywhere.
+- **Loudness is measured, not guessed.** Loops at −16 LUFS, the mix of all fifty games simulated and held near −18 at default volumes. The brief
+  asks for −16 to −14; the mix reaches −16 with the sliders up. Pushing further would mean squashing the hits, and stacked peaks would clip.
+- **Meters first, because nobody here can listen.** They found a beat meant to be played by ear that was almost silent on a phone speaker, and three pairs of games
+  that sounded alike.
+- **Mono, 24 kHz.** Phones play music from one side or nearly so, and stereo would double 13 MB. The audio folder grew from 9 to 13 MB, for loops
+  that are about twice as long and keep their highs. The download budget in `check-production.mjs` went from 15 to 19 MB for this, on purpose.
+- **WAV stays.** Compressed formats add silence at the loop point on some phones.

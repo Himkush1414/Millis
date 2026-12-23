@@ -62,7 +62,7 @@ export interface GameApi {
   onTime(err: number, tol: number, at?: Point): void;
   /** Ends the run with a clear, player-facing reason. */
   fail(reason: string, at?: Point, lateByMs?: number): void;
-  /** Plays this game's sound: 'cue' | 'ok' | 'miss' or an extra like 'snap'. */
+  /** Plays this game's sound: 'cue' | 'ok' or an extra like 'snap'. */
   sfx(kind: string, gain?: number, rate?: number): void;
   play(name: SoundName, gain?: number): void;
   haptic(e: HapticEvent): void;

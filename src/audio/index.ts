@@ -22,9 +22,10 @@ function sfxVolume(): number {
   return s.muted ? 0 : s.masterVolume * s.sfxVolume;
 }
 
+/** Every loop is made at −16 LUFS. This sets it under the effects; scripts/audio/measure.mjs uses the same number. */
 function musicVolume(): number {
   const s = getSave().settings;
-  return s.muted ? 0 : s.masterVolume * s.musicVolume * 0.7 * ducked;
+  return s.muted ? 0 : s.masterVolume * s.musicVolume * 0.85 * ducked;
 }
 
 /** Snaps a playback rate to the nearest semitone, so a bent sound stays in tune with the music. */
