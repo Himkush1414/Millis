@@ -23,13 +23,13 @@ export on its own first.
 | [12](https://github.com/Himkush1414/Millis/pull/12) | `design/journey` | Four new mechanics, verbs, story, relief levels, retry | merged 2026-12-23 |
 | [13](https://github.com/Himkush1414/Millis/pull/13) | `polish/final` | Saves that cannot be read are never overwritten, docs | merged 2026-12-23 |
 | [14](https://github.com/Himkush1414/Millis/pull/14) | `polish/tall-phones` | MIT license, games use the whole height of tall phones | merged 2026-12-23 |
-| 15 | `fix/worklet-warnings` | Phone warnings: no objects in worklets, exits get their own view, guards | open |
+| [15](https://github.com/Himkush1414/Millis/pull/15) | `fix/worklet-warnings` | Phone warnings: no objects in worklets, exits get their own view, guards | merged 2026-12-23 |
 
 ## Polish round 2 (from the owner's phone test)
 
 Motion too cartoonish, characters not there yet, sound not right, levels and progress not shown well enough, two Metro warnings.
 
-- [ ] A Warnings. NOW: gate limited for a busy computer, PR next
+- [x] A Warnings fixed at the cause, with lint rules, a runtime guard and a test of every screen. Why: `docs/DECISIONS.md` §25.
 - [ ] B Motion (`design/motion`)
 - [ ] C Characters (`design/characters`)
 - [ ] D Levels and progress (`design/progress`)
