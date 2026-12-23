@@ -1,6 +1,7 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
+const millis = require('./scripts/eslint-motion.js');
 
 module.exports = defineConfig([
   expoConfig,
@@ -8,7 +9,10 @@ module.exports = defineConfig([
     ignores: ['dist/*', 'web-build/*', 'coverage/*', '.expo/*', 'src/audio/manifest.ts'],
   },
   {
+    plugins: { millis },
     rules: {
+      'millis/worklet-captures': 'error',
+      'millis/layout-animation-wrapper': 'error',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       // Millis does not use the React Compiler (see docs/DECISIONS.md). Game simulations
       // intentionally live in mutable refs for zero-allocation frame loops, and Reanimated

@@ -1,5 +1,5 @@
 import { setStrictWorkletCaptures, strictWorkletCaptures } from '@/dev/flags';
-import { freezeCaptures } from '../worklets';
+import { assertPlainCaptures, freezeCaptures } from '../worklets';
 
 /** Builds a fake worklet the way the worklets Babel plugin does: captures in `__closure`. */
 function worklet(...captures: unknown[]) {
@@ -71,5 +71,20 @@ describe('freezeCaptures (native capture semantics on every platform)', () => {
     freezeCaptures(worklet(1, 'a', true, null, undefined));
     sim.critters.push(1);
     expect(sim.critters).toEqual([1]);
+  });
+});
+
+describe('assertPlainCaptures (what reaches the phone)', () => {
+  const named = (closure: Record<string, unknown>) => Object.assign(() => undefined, { __closure: closure, __initData: { location: '/app/src/x.tsx' } });
+
+  it('names a captured object', () => {
+    expect(() => assertPlainCaptures(named({ MOTION: { exitMs: 150 } }))).toThrow(/'MOTION'/);
+  });
+  it('looks inside captured worklets and arrays', () => {
+    expect(() => assertPlainCaptures(named({ pos: named({ l: { t0: 1 } }) }))).toThrow(/'l'/);
+    expect(() => assertPlainCaptures(named({ items: [{ x: 1 }] }))).toThrow(/'items'/);
+  });
+  it('allows numbers, strings, shared values and arrays of numbers', () => {
+    expect(() => assertPlainCaptures(named({ a: 1, b: 'x', c: undefined, xs: [1, 2], clock: { value: 0, _isReanimatedSharedValue: true } }))).not.toThrow();
   });
 });
