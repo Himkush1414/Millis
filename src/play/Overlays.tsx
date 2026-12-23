@@ -1,19 +1,20 @@
 /**
  * Play-screen overlays: intro card, countdown, clear beat, next-game flash, toasts, pause.
- * Every panel uses the one UI entrance (src/anim/motion.tsx): fade, a short slide, no
- * overshoot. Only `Celebrate` may overshoot, once, and only for real celebrations.
+ * Every panel uses the one entrance (src/anim/motion.tsx). Nothing here celebrates: that is
+ * kept for milestones and the endings (Moments.tsx).
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { Appear, celebrateSpring, easeOut, exitFade, FadeAway, MOTION, useReduceMotion } from '@/anim/motion';
+import Animated, { FadeIn, FadeOut, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Appear, ease, exitFade, FadeAway, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import type { TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
+import { Halo, Light } from '@/fx/Light';
 import type { GameDef } from '@/games/kit/types';
 import { useScreen, Zoom } from '@/stage/zoom';
-import { fonts, palette, type TierTheme } from '@/theme/tokens';
+import { EDGE, fonts, palette, type TierTheme } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { InputChips } from '@/ui/GameCard';
@@ -72,7 +73,7 @@ export function Countdown({ onDone, label, rule }: { onDone: () => void; label?:
   return (
     <Zoom pointerEvents="none" style={styles.center}>
       <Animated.View key={n} entering={FadeIn.duration(MOTION.quickMs)} exiting={FadeOut.duration(MOTION.quickMs)} style={styles.count}>
-        <AppText style={{ fontFamily: fonts.display, fontSize: 64, lineHeight: 76 }} align="center">{n}</AppText>
+        <AppText style={{ fontFamily: fonts.displaySemi, fontSize: 56, lineHeight: 68 }} align="center">{n}</AppText>
       </Animated.View>
       {label ? (
         <View style={styles.countLabel}>
@@ -98,7 +99,7 @@ export function VerbPop({ verb }: { verb: string }) {
     <Zoom pointerEvents="none" style={styles.center}>
       {on ? (
         <Animated.View entering={FadeIn.duration(MOTION.press.downMs)} exiting={exitFade} style={styles.verb}>
-          <AppText style={{ fontFamily: fonts.display, fontSize: verb.length > 9 ? 29 : 40, lineHeight: 50 }} align="center">{verb}</AppText>
+          <AppText style={{ fontFamily: fonts.displaySemi, fontSize: verb.length > 9 ? 26 : 34, lineHeight: 44 }} align="center">{verb}</AppText>
         </Animated.View>
       ) : null}
     </Zoom>
@@ -112,7 +113,8 @@ export function ClearBanner({ avgMs, bestMs, showComparison }: { avgMs: number |
     <Scrim tone="soft">
       <Appear style={{ alignItems: 'center', gap: 6 }}>
         <View style={styles.tick}>
-          <Icon name="check" size={52} color="#0B5A38" strokeWidth={4} />
+          <Halo color={palette.good} size={260} strength={0.45} />
+          <Icon name="check" size={34} color={palette.good} strokeWidth={3} />
         </View>
         {/* The time is the prize, so it is the biggest thing here. */}
         <AppText style={{ fontFamily: fonts.display, fontSize: avgMs !== null ? 46 : 38, lineHeight: 58 }} sign>{avgMs !== null ? `${Math.round(avgMs)} ms` : 'Clear!'}</AppText>
@@ -134,9 +136,9 @@ const NEXT_FLASH_MS = 1600;
 
 /** Beast Mode and above: the next game flashes in almost instantly. */
 export function NextFlash({ level, def, theme, reduceFlashing, onDone }: { level: number; def: GameDef; theme: TierTheme; reduceFlashing: boolean; onDone: () => void }) {
-  const flash = useSharedValue(reduceFlashing ? 0 : 0.35);
+  const flash = useSharedValue(reduceFlashing ? 0 : 0.8);
   useEffect(() => {
-    flash.value = withTiming(0, { duration: MOTION.flashMs, easing: easeOut });
+    flash.value = withTiming(0, { duration: MOTION.flashMs, easing: ease.move });
     const t = setTimeout(onDone, NEXT_FLASH_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -144,7 +146,9 @@ export function NextFlash({ level, def, theme, reduceFlashing, onDone }: { level
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
     <Scrim tone="soft">
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.primary }, flashStyle]} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, flashStyle]}>
+        <Light kind="vignette" color={theme.primary} style={styles.fill} />
+      </Animated.View>
       <Appear style={{ alignItems: 'center', paddingHorizontal: 28, gap: 10 }}>
         <View style={[styles.levelTag, { backgroundColor: theme.primary }]}>
           <AppText variant="heading" color={theme.onPrimary}>Level {level}</AppText>
@@ -216,37 +220,21 @@ export function PauseMenu({ theme, title, progress, target, onResume, onQuit, le
   );
 }
 
-/**
- * Celebration entrance (milestones, level 30 and 50 endings only): grows from 90% with
- * one gentle overshoot and settles. Never repeats. Reduce motion: a plain fade.
- */
-export function Celebrate({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
-  const reduce = useReduceMotion();
-  const s = useSharedValue(0);
-  useEffect(() => {
-    const t = setTimeout(() => {
-      s.value = reduce ? withTiming(1, { duration: MOTION.enterMs }) : withSpring(1, celebrateSpring);
-    }, delay);
-    return () => clearTimeout(t);
-  }, [s, delay, reduce]);
-  const style = useAnimatedStyle(() => ({ opacity: Math.min(1, s.value * 1.6), transform: [{ scale: reduce ? 1 : 0.9 + 0.1 * s.value }] }));
-  return <Animated.View style={style}>{children}</Animated.View>;
-}
-
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   cardWrap: { width: '100%', maxWidth: 480, paddingHorizontal: 16 },
-  count: { width: 124, height: 124, borderRadius: 62, backgroundColor: 'rgba(16,12,40,0.72)', alignItems: 'center', justifyContent: 'center' },
-  countLabel: { marginTop: 14, maxWidth: 340, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 18, backgroundColor: 'rgba(16,12,40,0.72)' },
-  verb: { paddingHorizontal: 26, paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(16,12,40,0.86)' },
-  tick: { width: 92, height: 92, borderRadius: 46, backgroundColor: '#6BF0A8', borderBottomWidth: 7, borderColor: '#2A9E68', alignItems: 'center', justifyContent: 'center' },
+  count: { width: 112, height: 112, borderRadius: 56, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(16,12,40,0.72)', alignItems: 'center', justifyContent: 'center' },
+  countLabel: { marginTop: 14, maxWidth: 340, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 16, backgroundColor: 'rgba(16,12,40,0.72)' },
+  verb: { paddingHorizontal: 28, paddingVertical: 12, borderRadius: 20, borderWidth: 1, borderColor: EDGE.panel, backgroundColor: 'rgba(16,12,40,0.86)' },
+  fill: { left: 0, top: 0, width: '100%', height: '100%' },
+  tick: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: palette.good, backgroundColor: 'rgba(16,12,40,0.6)', alignItems: 'center', justifyContent: 'center' },
   best: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, paddingHorizontal: 16, height: 42, borderRadius: 16, backgroundColor: palette.gold },
   levelTag: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: 13 },
   soundWarn: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: palette.lip },
   toasts: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   toast: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 8, paddingRight: 18, height: 54, borderRadius: 18,
-    backgroundColor: palette.surface, borderBottomWidth: 5, borderColor: palette.lip,
+    flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 8, paddingRight: 18, height: 50, borderRadius: 16,
+    backgroundColor: palette.surface, borderWidth: 1, borderColor: EDGE.panel,
   },
   toastIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });
