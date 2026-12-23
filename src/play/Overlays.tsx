@@ -59,7 +59,7 @@ export function IntroCard({ level, def, tier, theme, onReady, needsSoundWarning 
 }
 
 /** 3-2-1 countdown (after the intro, after pause, and for revives). */
-export function Countdown({ onDone, label }: { onDone: () => void; label?: string }) {
+export function Countdown({ onDone, label, rule }: { onDone: () => void; label?: string; rule?: string }) {
   const [n, setN] = useState(3);
   useEffect(() => {
     Audio.play('countdown_tick');
@@ -74,7 +74,33 @@ export function Countdown({ onDone, label }: { onDone: () => void; label?: strin
       <Animated.View key={n} entering={FadeIn.duration(MOTION.quickMs)} exiting={FadeOut.duration(MOTION.quickMs)} style={styles.count}>
         <AppText style={{ fontFamily: fonts.display, fontSize: 64, lineHeight: 76 }} align="center">{n}</AppText>
       </Animated.View>
-      {label ? <AppText variant="heading" sign style={{ marginTop: 14 }}>{label}</AppText> : null}
+      {label ? (
+        <View style={styles.countLabel}>
+          <AppText variant="title" align="center">{label}</AppText>
+          {rule ? <AppText variant="body" align="center" style={{ fontFamily: fonts.bodySemi }}>{rule}</AppText> : null}
+        </View>
+      ) : null}
+    </Zoom>
+  );
+}
+
+/** Gone before the first event of any game (700 ms), so it never covers one. */
+const VERB_MS = 480;
+
+/** What to do, in a word or two, in the moment play begins. */
+export function VerbPop({ verb }: { verb: string }) {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setOn(false), VERB_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <Zoom pointerEvents="none" style={styles.center}>
+      {on ? (
+        <Animated.View entering={FadeIn.duration(MOTION.press.downMs)} exiting={exitFade} style={styles.verb}>
+          <AppText style={{ fontFamily: fonts.display, fontSize: verb.length > 9 ? 29 : 40, lineHeight: 50 }} align="center">{verb}</AppText>
+        </Animated.View>
+      ) : null}
     </Zoom>
   );
 }
@@ -88,10 +114,8 @@ export function ClearBanner({ avgMs, bestMs, showComparison }: { avgMs: number |
         <View style={styles.tick}>
           <Icon name="check" size={52} color="#0B5A38" strokeWidth={4} />
         </View>
-        <AppText style={{ fontFamily: fonts.display, fontSize: 38, lineHeight: 48 }} sign>Clear!</AppText>
-        {avgMs !== null ? (
-          <AppText variant="title" sign style={{ fontFamily: fonts.monoBold }}>{Math.round(avgMs)} ms average</AppText>
-        ) : null}
+        {/* The time is the prize, so it is the biggest thing here. */}
+        <AppText style={{ fontFamily: fonts.display, fontSize: avgMs !== null ? 46 : 38, lineHeight: 58 }} sign>{avgMs !== null ? `${Math.round(avgMs)} ms` : 'Clear!'}</AppText>
         {bestMs !== null ? (
           <View style={styles.best}>
             <Icon name="star" size={20} color="#3B2500" />
@@ -211,6 +235,8 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   cardWrap: { width: '100%', maxWidth: 480, paddingHorizontal: 16 },
   count: { width: 124, height: 124, borderRadius: 62, backgroundColor: 'rgba(16,12,40,0.72)', alignItems: 'center', justifyContent: 'center' },
+  countLabel: { marginTop: 14, maxWidth: 340, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 18, backgroundColor: 'rgba(16,12,40,0.72)' },
+  verb: { paddingHorizontal: 26, paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(16,12,40,0.86)' },
   tick: { width: 92, height: 92, borderRadius: 46, backgroundColor: '#6BF0A8', borderBottomWidth: 7, borderColor: '#2A9E68', alignItems: 'center', justifyContent: 'center' },
   best: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, paddingHorizontal: 16, height: 42, borderRadius: 16, backgroundColor: palette.gold },
   levelTag: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: 13 },
