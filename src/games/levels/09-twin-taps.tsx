@@ -100,7 +100,7 @@ export default defineGame({
   id: 'twin-taps',
   level: 9,
   title: 'Twin Taps',
-  rule: 'Two sparks at once. Get them both.',
+  rule: 'Two hearts at once. Get them both.',
   hint: 'Use two fingers together, or two quick taps. Both rings are closing.',
   category: 'multi-touch',
   inputs: ['multi-touch', 'tap'],

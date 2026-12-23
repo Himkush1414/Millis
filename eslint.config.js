@@ -30,6 +30,12 @@ module.exports = defineConfig([
     },
   },
   {
+    // Command-line tools: they run in Node and talk through the console.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { Buffer: 'readonly', process: 'readonly', console: 'readonly', URL: 'readonly', WebSocket: 'readonly', fetch: 'readonly', setTimeout: 'readonly' } },
+    rules: { 'no-console': 'off' },
+  },
+  {
     files: ['src/anim/worklets.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },

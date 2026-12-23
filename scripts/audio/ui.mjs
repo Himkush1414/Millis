@@ -1,8 +1,8 @@
 /** Sounds that belong to the whole app: buttons, moments, fanfares and the characters' voices. */
 import { decay, drive, echo, filter, fm, hz, mix, osc, room, swell } from './dsp.mjs';
 import {
-  air, bell, blast, card, chip, choir, chord, click, glass, glock, gong, horn, kalimba, kick, marimba, pop, run, slide, snare,
-  spark, string, synth, thud, tom, woodblock,
+  air, bell, blast, card, choir, chord, click, glass, glock, gong, horn, kalimba, kick, marimba, pop, run, slide, snare,
+  spark, string, synth, tom, woodblock,
 } from './instruments.mjs';
 
 const hall = (x, t60 = 0.9, wet = 0.3) => room(x, { t60, wet, size: 1.3 });

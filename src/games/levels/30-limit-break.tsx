@@ -123,7 +123,7 @@ function LimitBreak({ api }: GameProps) {
         </>
       ) : null}
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: CY + 330, width: STAGE_W }}>
-        <StageText x={CX} y={0} size={34} color="rgba(255,255,255,0.88)">{r ? (sim.lit ? '' : 'charging… wait for ignition') : ''}</StageText>
+        <StageText x={CX} y={0} size={34} color="rgba(255,255,255,0.88)">{r ? (sim.lit ? '' : 'Charging… wait for ignition') : ''}</StageText>
       </View>
     </>
   );

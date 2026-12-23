@@ -1,12 +1,14 @@
 import { setStrictWorkletCaptures } from '@/dev/flags';
 import { GAMES } from '../registry';
-import { playWithBot } from '../testing/bot-player';
-import { BOTS } from '../testing/bots';
+import { playWithBot } from './bot-player';
+import { BOTS } from './bots';
 
 /** Three different runs per game, all of which a practised human must be able to clear. */
 const SEEDS = [11, 222, 3333].slice(0, Number(process.env.BOT_RUNS ?? 1));
 
-describe('human-speed players', () => {
+/** Registers the tests for levels from..to. Split over several files so they can run side by side. */
+export function botSuite(from: number, to: number) {
+describe(`human-speed players, levels ${from}-${to}`, () => {
   beforeAll(() => {
     jest.useFakeTimers();
     setStrictWorkletCaptures(false); // covered by strict-captures.test.tsx; off here for speed
@@ -19,7 +21,7 @@ describe('human-speed players', () => {
     expect(Object.keys(BOTS).sort()).toEqual(GAMES.map((g) => g.id).sort());
   });
 
-  it.each(GAMES.map((g) => [g.level, g.title] as const))('level %i %s can be cleared at human speed', (level) => {
+  it.each(GAMES.slice(from - 1, to).map((g) => [g.level, g.title] as const))('level %i %s can be cleared at human speed', (level) => {
     const runs = SEEDS.map((seed) => playWithBot(level, seed));
     if (process.env.BOT_REPORT) process.stdout.write(`BOT ${JSON.stringify({ level, runs })}\n`);
     expect(runs.filter((r) => !r.cleared)).toEqual([]);
@@ -32,3 +34,4 @@ describe('human-speed players', () => {
     }
   });
 });
+}

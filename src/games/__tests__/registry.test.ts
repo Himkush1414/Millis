@@ -1,12 +1,18 @@
 import { MAX_LEVEL } from '@/engine/difficulty';
 import { SOUNDS } from '@/audio/manifest';
 import { GAMES, gameById, gameForLevel } from '../registry';
+import { LEVEL_RANGES } from '../testing/ranges';
 
 describe('game registry', () => {
   it('has exactly one game for every level 1–50', () => {
     expect(GAMES).toHaveLength(MAX_LEVEL);
     GAMES.forEach((g, i) => expect(g.level).toBe(i + 1));
     for (let l = 1; l <= MAX_LEVEL; l++) expect(gameForLevel(l).level).toBe(l);
+  });
+
+  it('puts every level in exactly one part of the long suites', () => {
+    const covered = LEVEL_RANGES.flatMap(([from, to]) => Array.from({ length: to - from + 1 }, (_, i) => from + i));
+    expect(covered).toEqual(GAMES.map((g) => g.level));
   });
 
   it('uses unique ids and titles', () => {

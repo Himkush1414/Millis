@@ -23,7 +23,8 @@ export const SCENERY: Record<TierId, Scenery> = {
     floor: '#0B5560',
     Art: () => (
       <G>
-        <Sun x={690} y={470} r={110} fill="#FFE9A8" halo="#FFF6CF" />
+        {/* dawn: the sun stands behind whoever is on stage, so no title or caption cuts its edge */}
+        <Sun x={450} y={830} r={185} fill="#FFE9A8" halo="#FFF6CF" />
         <Cloud x={60} y={330} s={1.1} fill="#4FB3C0" />
         <Cloud x={560} y={170} s={0.9} fill="#2F93AC" />
         <Cloud x={-420} y={500} s={1.6} fill="#4FB3C0" />
@@ -82,13 +83,12 @@ export const SCENERY: Record<TierId, Scenery> = {
     Art: () => (
       <G>
         <Specks n={110} y0={T} y1={640} fill="#F3E6FF" r={2.5} vary={4} seed={2} />
-        {/* the moon rises between two peaks, clear of titles and buttons */}
-        <Sun x={742} y={700} r={84} fill="#FFE08A" halo="#FFE9B0" />
+        {/* the moon rises in the pass, low enough that captions and titles end above it on every screen */}
+        <Sun x={450} y={990} r={135} fill="#FFE08A" halo="#FFE9B0" />
         <Path d={`M${L} 560C-600 420 0 700 500 540S1700 420 ${R} 560V470C1700 330 1000 560 500 440S-600 330 ${L} 470Z`} fill="#8D6BFF" opacity={0.35} />
-        <Path d="M-500 1050L-60 560L200 860L450 470L760 880L1000 600L1500 1050Z" fill="#7A3FB0" />
-        <Path d="M450 470L352 624L418 596L456 660L504 590L566 624Z" fill="#C9A0E0" />
-        <Path d="M-60 560L-136 645L-78 628L-36 676L4 634Z" fill="#B48AD6" />
-        <Path d="M1000 600L934 686L986 668L1030 706L1072 680Z" fill="#B48AD6" />
+        <Path d="M-700 1050L-420 640L-250 830L40 480L300 960L450 1040L600 960L850 560L1110 850L1290 660L1600 1050Z" fill="#7A3FB0" />
+        <Path d="M40 480L-75 619L-22 596L30 664L74 596L104 598Z" fill="#C9A0E0" />
+        <Path d="M850 560L786 662L826 646L868 694L904 640L942 663Z" fill="#B48AD6" />
         <Peaks y={1010} h={150} step={300} fill="#55288F" shift={4} />
         <Hills y={1080} amp={26} step={700} fill="#3E1D78" shift={2} />
         <Hills y={1240} amp={36} step={480} fill="#2B1560" shift={7} />

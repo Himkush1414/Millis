@@ -1,23 +1,30 @@
 #!/usr/bin/env bash
 # Type check, lint and tests, side by side. Calls the tools directly (npx adds many seconds
-# on slow drives) and keeps lint and tsc caches in .expo/ (git-ignored).
+# on slow drives).
 #   scripts/check.sh          fast checks
 #   scripts/check.sh --full   also the production web export and expo-doctor
 set -uo pipefail
 cd "$(dirname "$0")/.."
+# Millis's own caches live on the Linux disk: on a Windows drive under WSL they cost half the run.
+CACHE="${MILLIS_CACHE:-$HOME/.millis-check}"; mkdir -p "$CACHE"
 LOG="${CHECK_LOG_DIR:-.expo/check}"; mkdir -p "$LOG"
 fail=0
 run() { local name=$1; shift; local t0=$SECONDS; if "$@" > "$LOG/$name.log" 2>&1; then echo "ok    $name ($((SECONDS - t0))s)"; else echo "FAIL  $name ($((SECONDS - t0))s), see $LOG/$name.log"; tail -n 40 "$LOG/$name.log"; return 1; fi; }
 wait_all() { for p in "$@"; do wait "$p" || fail=1; done; }
-run tsc node node_modules/typescript/bin/tsc --noEmit --incremental --tsBuildInfoFile .expo/check/tsbuildinfo & a=$!
-run lint node node_modules/eslint/bin/eslint.js src --max-warnings 0 --cache --cache-strategy content --cache-location .expo/check/eslintcache & b=$!
-# Two processes, one worker each: on a slow drive, loading modules is the cost, so more workers
-# are slower. The human-speed players simulate 18 minutes of play, so they get their own process.
-JEST="node node_modules/jest/bin/jest.js --maxWorkers=1"
-run jest $JEST --testPathIgnorePatterns bots.test & c=$!
-run bots $JEST bots.test & g=$!
+run tsc node node_modules/typescript/bin/tsc --noEmit --incremental --tsBuildInfoFile "$CACHE/tsbuildinfo" & a=$!
+lint() { node node_modules/eslint/bin/eslint.js "$1" --max-warnings 0 --cache --cache-strategy content --cache-location "$CACHE/eslint-$1"; }
+run lint lint src & b=$!
+run lint-scripts lint scripts & g=$!
+# The two long suites (human-speed players, random play) are cut into four files each, by level.
+# Every part runs in its own process; unit-3 and unit-4 take whatever the others leave, so no test is missed.
+JEST="node node_modules/jest/bin/jest.js --maxWorkers=1 --cacheDirectory $CACHE/jest"
+run unit-1 $JEST src/games/__tests__/registry & c=$!
+run unit-4 $JEST src/games --testPathIgnorePatterns 'bots-' 'strict-captures-' 'registry' & w=$!
+run unit-2 $JEST 'src/(engine|store|stage|anim)/' & u=$!
+run unit-3 $JEST --testPathIgnorePatterns 'src/(games|engine|store|stage|anim)/' & v=$!
+q=(); for i in 1 2 3 4; do run "games-$i" $JEST "(bots|strict-captures)-$i" & q+=($!); done
 run audio node scripts/check-audio.mjs & h=$!
-wait_all $a $b $c $g $h
+wait_all $a $b $g $c $u $v $w $h "${q[@]}"
 if [[ "${1:-}" == "--full" ]]; then
   # Second group, so the machine never holds all five in memory at once.
   run export node node_modules/expo/bin/cli export -p web --max-workers 4 --output-dir "${EXPORT_DIR:-dist}" & d=$!

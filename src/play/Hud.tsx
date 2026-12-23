@@ -28,13 +28,7 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
         <View style={styles.row}>
           <IconButton icon="pause" label="Pause" onPress={onPause} size={44} />
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-              <View style={[styles.level, { backgroundColor: theme.primary }]}>
-                <AppText style={styles.levelText} color={theme.onPrimary}>{level}</AppText>
-              </View>
-              <AppText numberOfLines={1} style={styles.title}>{def.title}</AppText>
-            </View>
-            <AppText numberOfLines={2} style={styles.rule}>{def.rule}</AppText>
+            <Words level={level} theme={theme} def={def} />
           </View>
           <View accessible accessibilityLabel={`Progress ${progress} of ${target}`}>
             <AppText style={styles.count}>
@@ -51,6 +45,24 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
         </View>
       </Plate>
     </Zoom>
+  );
+}
+
+/** Phones wrap the rule over two lines; anything wider has room for one line in a bigger size. */
+const WIDE = 500;
+
+function Words({ level, theme, def }: { level: number; theme: TierTheme; def: GameDef }) {
+  const wide = useScreen().width >= WIDE;
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+        <View style={[styles.level, { backgroundColor: theme.primary }]}>
+          <AppText style={styles.levelText} color={theme.onPrimary}>{level}</AppText>
+        </View>
+        <AppText numberOfLines={1} style={[styles.title, wide && styles.titleWide]}>{def.title}</AppText>
+      </View>
+      <AppText numberOfLines={wide ? 1 : 2} style={[styles.rule, wide && styles.ruleWide]}>{def.rule}</AppText>
+    </>
   );
 }
 
@@ -82,7 +94,9 @@ const styles = StyleSheet.create({
   level: { minWidth: 24, height: 20, borderRadius: 7, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
   levelText: { fontFamily: fonts.monoBold, fontSize: 13, lineHeight: 16 },
   title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, flexShrink: 1 },
-  rule: { fontFamily: fonts.bodySemi, fontSize: 12.5, lineHeight: 15, marginTop: 1 },
+  rule: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15 },
+  titleWide: { fontSize: 18, lineHeight: 23 },
+  ruleWide: { fontSize: 16.5, lineHeight: 22 },
   count: { fontFamily: fonts.monoBold, fontSize: 22, lineHeight: 26 },
   of: { fontFamily: fonts.monoBold, fontSize: 14 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

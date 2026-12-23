@@ -83,7 +83,7 @@ export default defineGame({
   id: 'pitch-sort',
   level: 48,
   title: 'Pitch Sort',
-  rule: 'High tone: tap the top. Low tone: the bottom.',
+  rule: 'High tone: tap the top. Low: the bottom.',
   hint: 'Sound on! The arrow often lies, so trust your ears.',
   category: 'audio',
   inputs: ['audio', 'tap'],

@@ -28,6 +28,10 @@ describe('dialogue director', () => {
     for (const id of CAST_ORDER) for (const lines of Object.values(DIALOGUE[id])) for (const l of lines ?? []) expect(l.text.length).toBeLessThanOrEqual(60);
   });
 
+  it('shouts one word at a time: two capital words in a row read as one', () => {
+    for (const id of CAST_ORDER) for (const lines of Object.values(DIALOGUE[id])) for (const l of lines ?? []) expect(l.text).not.toMatch(/\b[A-Z]{2,}[ ,]+[A-Z]{2,}\b/);
+  });
+
   it('fills templates and leaves no braces', () => {
     expect(fillLine('{ms} ms on level {level}', { ms: 231, level: 9 })).toBe('231 ms on level 9');
     expect(fillLine('hi {nope}', {})).toBe('hi ');
