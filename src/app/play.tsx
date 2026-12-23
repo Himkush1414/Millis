@@ -100,7 +100,7 @@ export default function Play() {
   // Losing progress silently would be the worst surprise of all.
   const unsaved = useSaveProblem();
   useEffect(() => {
-    if (unsaved) toast({ icon: 'warn', text: 'Could not save. Is your storage full?', color: '#FF9C8A' });
+    if (unsaved) toast({ icon: 'warn', text: 'Progress is not being saved right now.', color: '#FF9C8A' });
   }, [unsaved, toast]);
 
   /** Tells the player what reaching a level gave them, in as few toasts as possible. */

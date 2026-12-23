@@ -64,4 +64,40 @@ describe('the save store', () => {
     expect(store.hasSaveProblem()).toBe(false);
     quiet.mockRestore();
   });
+
+  it('never writes over a save it could not read', async () => {
+    jest.resetModules();
+    const written: string[] = [];
+    let reads = 0;
+    let failing = 9;
+    jest.doMock('@react-native-async-storage/async-storage', () => ({
+      __esModule: true,
+      default: {
+        getItem: async () => {
+          reads += 1;
+          if (failing-- > 0) throw new Error('storage is busy');
+          return JSON.stringify({ progress: { highestReached: 23 } });
+        },
+        setItem: async (_k: string, v: string) => void written.push(v),
+      },
+    }));
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const broken = require('../store') as Store;
+    await broken.loadSave();
+    broken.updateSave((x) => ({ ...x, photoWarningAck: true }));
+    await broken.flushSave();
+    expect(reads).toBe(2);
+    expect(written).toEqual([]);
+    expect(broken.hasSaveProblem()).toBe(true);
+
+    // One hiccup is retried and changes nothing.
+    jest.resetModules();
+    failing = 1;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fine = require('../store') as Store;
+    expect((await fine.loadSave()).progress.highestReached).toBe(23);
+    expect(fine.hasSaveProblem()).toBe(false);
+    warn.mockRestore();
+  });
 });

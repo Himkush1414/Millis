@@ -54,7 +54,7 @@ jest.mock('react-native-reanimated', () => {
 });
 
 jest.mock('expo-audio', () => ({
-  createAudioPlayer: () => ({ play() {}, pause() {}, seekTo() {}, remove() {}, release() {}, volume: 1, loop: false }),
+  createAudioPlayer: () => ({ play() {}, pause() {}, seekTo() {}, remove() {}, release() {}, setPlaybackRate() {}, volume: 1, loop: false }),
   setAudioModeAsync: async () => undefined,
 }));
 

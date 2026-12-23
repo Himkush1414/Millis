@@ -19,6 +19,7 @@ On a phone: install **Expo Go** from the Play Store, make sure the phone and the
 npm run check           # typecheck + lint + jest
 npx expo export -p web  # production web bundle in dist/
 npx expo-doctor         # expects 20/20
+node scripts/shots.mjs scripts/a11y-jobs.json out/   # button sizes, names, text, Reduce motion (dev server on 8097)
 ```
 
 ## Build an Android APK
@@ -41,7 +42,7 @@ When the build finishes, EAS prints a download link and a QR code for the `.apk`
 | `src/engine/` | Pure rules: difficulty, tiers, checkpoints, keys, run state, save. Unit-tested. |
 | `src/games/` | The 50 mini-games, the shared game kit and the registry |
 | `src/play/` | In-run overlays: intro, breather, milestones, fail panel, cinematics |
-| `src/characters/` | Cast drawings, faces, dialogue and the line picker |
+| `src/characters/` | Cast drawings, faces, dialogue, the line picker and the story (`story.ts`) |
 | `src/audio/` | Audio engine (native and Web Audio) and the sound manifest |
 | `scripts/` | Asset and audio generators, secret scanner, `push.sh` |
 | `docs/` | Research, game list, difficulty curve, progress |
@@ -52,6 +53,7 @@ Drop files into `assets/characters/<id>/<expression>.png` (still) or `.json` (Lo
 
 ## Development notes
 
+- `bash scripts/check.sh --full` runs everything before a merge, and reads the finished web build for debug text, unfinished text, secrets and size.
 - The debug menu (`/debug`) and the web test hook (`globalThis.__millis`) are development-only (`__DEV__`). In production the debug route redirects to the menu and the test hook is compiled out of the bundle.
 - `scripts/push.sh` pushes with the token from the git-ignored `.env` file and never writes it to git config or output. A pre-commit hook (`.githooks/`) scans for secrets.
 
