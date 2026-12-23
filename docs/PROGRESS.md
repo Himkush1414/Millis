@@ -28,6 +28,7 @@ export on its own first.
 | [17](https://github.com/Himkush1414/Millis/pull/17) | `design/characters` | The cast as lit portraits, new icon, splash and wordmark | merged 2026-12-23 |
 | [18](https://github.com/Himkush1414/Millis/pull/18) | `design/progress` | Levels and progress: ticks, checkpoint stretches, chapter map, clear summaries | merged 2026-12-23 |
 | [19](https://github.com/Himkush1414/Millis/pull/19) | `design/audio` | Sound planned and measured: new synthesis, one key and tempo, LUFS targets, fewer sounds | merged 2026-12-23 |
+| 20 | `docs/round-2-done` | This page: round 2 closed | merged 2026-12-23 |
 
 ## Polish round 2 (from the owner's phone test)
 
@@ -56,7 +57,8 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 ## Exact next step
 
-Round 2, in order: A, B, C, D, E. The unticked line above with NOW says where the work is.
+Round 2 is done: A to E are merged. Next is the owner's phone test: the warnings, the motion, the cast, the map and the sound.
+Nobody has listened to the sounds yet, and nothing has run on a real phone. Put complaints and screenshots in `docs/feedback/`.
 
 ## Working rules
 
