@@ -20,7 +20,8 @@ export on its own first.
 | [9](https://github.com/Himkush1414/Millis/pull/9) | `polish/p7-review` | Third review round, contrast tests, faster checks, screenshot tool | merged 2026-12-23 |
 | [10](https://github.com/Himkush1414/Millis/pull/10) | `polish/p5-notices` | Toast rules, save warning, error screen, research page | merged 2026-12-23 |
 | [11](https://github.com/Himkush1414/Millis/pull/11) | `polish/p6-p8-motion` | Timings, interruptions, back button, production gate | merged 2026-12-23 |
-| 12 | `design/journey` | Four new mechanics, verbs, story, relief levels, retry | open |
+| [12](https://github.com/Himkush1414/Millis/pull/12) | `design/journey` | Four new mechanics, verbs, story, relief levels, retry | merged 2026-12-23 |
+| 13 | `polish/final` | Saves that cannot be read are never overwritten, docs | open |
 
 ## Phases
 
@@ -33,14 +34,13 @@ export on its own first.
   screen sizes, shorter copy for all fifty games.
 - [x] 5 Notices: toast rules and tests, save warning, error screen. Review: `docs/screens/after/p5/README.md`.
 - [x] 6 and 8 Timing, interruptions, production gate and size budget. Review: `docs/screens/after/p8/README.md`.
-- [ ] 9 Design: plan in `docs/RESEARCH-FINAL.md`.
-- [ ] At the end: README (audio, screens), CREDITS, the "In Millis" column of RESEARCH-POLISH, final report.
+- [x] 9 Design, from `docs/RESEARCH-FINAL.md`. Review: `docs/screens/after/p9/README.md`.
+- [x] 10 Accessibility audit (`scripts/a11y-jobs.json`), save safety, README.
 
 ## Exact next step
 
-The design phase on `design/journey`, from the plan in `docs/RESEARCH-FINAL.md`: one verb per game, relief levels, tier
-finales, the story, retry without the intro card, and the weakest games first. Update bots, scenes, sounds and
-`docs/GAMES.md` with every game that changes.
+A person plays it on a phone (list below). Then tune from what they say, most likely in this order: the four new games
+(5, 8, 25, 30), how loud each sound is, how strong the vibration is. After that, real billing.
 
 ## Working rules
 
