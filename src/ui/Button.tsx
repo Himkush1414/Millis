@@ -1,17 +1,17 @@
 /**
- * Buttons are moulded, like the game pieces: a coloured face standing on a darker lip.
- * Pressing pushes the face down onto the lip (60 ms), releasing lets it back up (120 ms).
- * No spring, no glow. The lip is inside the layout box, so nothing around it moves.
- * Minimum touch target 48 dp; primary actions are 64 dp tall.
+ * Buttons: a clean face lit from above, with a fine edge under it. A finger settles it to 97.5%
+ * and dims it in 80 ms, letting go returns it in 160. No spring, no glow. Scaling moves nothing
+ * around it. Minimum touch target 48 dp; primary actions are 64 dp tall.
  */
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useSharedValue, withTiming } from 'react-native-reanimated';
-import { easeOut, MOTION } from '@/anim/motion';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ease, MOTION, useReduceMotion } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio, type SoundName } from '@/audio';
 import { haptic } from '@/audio/haptics';
-import { fonts, LIP, mix, palette, TOUCH_MIN, withAlpha } from '@/theme/tokens';
+import { EDGE, fonts, LIP, mix, palette, TOUCH_MIN, withAlpha } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { AppText } from './Text';
 import { useTierTheme } from './ThemeContext';
@@ -38,7 +38,7 @@ export interface ButtonProps {
 }
 
 const HEIGHT: Record<Size, number> = { lg: 64, md: 54, sm: TOUCH_MIN - LIP.sm };
-const RADIUS: Record<Size, number> = { lg: 22, md: 18, sm: 15 };
+const RADIUS: Record<Size, number> = { lg: 18, md: 15, sm: 14 };
 
 interface MouldProps {
   face: string;
@@ -59,8 +59,9 @@ interface MouldProps {
 /** The pressable shape shared by every button. */
 function Mould({ face, lip, r, h, children, onPress, sound, disabled, label, testID, width, flat, grow }: MouldProps) {
   const p = useSharedValue(0);
-  const travel = lip - 1;
-  const move = useAnimatedStyle(() => ({ transform: [{ translateY: p.value * travel }] }));
+  const give = useReduceMotion() ? 0 : 0.025;
+  const settle = useAnimatedStyle(() => ({ transform: [{ scale: 1 - give * p.value }] }));
+  const dim = useAnimatedStyle(() => ({ opacity: 0.2 * p.value }));
   return (
     <Pressable
       testID={testID}
@@ -70,11 +71,11 @@ function Mould({ face, lip, r, h, children, onPress, sound, disabled, label, tes
       disabled={disabled}
       hitSlop={6}
       onPressIn={() => {
-        p.value = withTiming(1, { duration: MOTION.press.downMs, easing: easeOut });
+        p.value = withTiming(1, { duration: MOTION.press.downMs, easing: ease.enter });
         Audio.unlock();
       }}
       onPressOut={() => {
-        p.value = withTiming(0, { duration: MOTION.press.upMs, easing: easeOut });
+        p.value = withTiming(0, { duration: MOTION.press.upMs, easing: ease.enter });
       }}
       onPress={() => {
         if (sound) Audio.play(sound);
@@ -83,10 +84,13 @@ function Mould({ face, lip, r, h, children, onPress, sound, disabled, label, tes
       }}
       style={[{ paddingBottom: lip, width }, grow && { flexGrow: 1 }]}
     >
-      {flat ? null : <View style={[styles.lip, { top: lip, borderRadius: r, backgroundColor: mix(face, palette.ink, 0.5) }]} />}
-      <Animated.View style={[styles.face, { minHeight: h, borderRadius: r }, grow && { flexGrow: 1 }, !flat && { backgroundColor: face }, move]}>
-        {flat ? null : <View style={[styles.sheen, { borderTopLeftRadius: r, borderTopRightRadius: r, borderColor: withAlpha('#FFFFFF', 0.32) }]} />}
-        {children}
+      <Animated.View style={[{ flexGrow: 1 }, settle]}>
+        {flat ? null : <View style={[styles.lip, { bottom: -lip, borderRadius: r, backgroundColor: mix(face, palette.ink, 0.6) }]} />}
+        <View style={[styles.face, { minHeight: h, borderRadius: r }, grow && { flexGrow: 1 }]}>
+          {flat ? null : <LinearGradient colors={[mix(face, '#FFFFFF', 0.1), mix(face, palette.ink, 0.1)]} style={[StyleSheet.absoluteFill, { borderRadius: r, borderWidth: 1, borderColor: EDGE.top }]} />}
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: r, backgroundColor: palette.ink }, dim]} />
+          <View>{children}</View>
+        </View>
       </Animated.View>
     </Pressable>
   );
@@ -131,7 +135,7 @@ export function Button({ label, sublabel, icon, onPress, variant = 'primary', si
 }
 
 const LABEL = {
-  lg: { fontFamily: fonts.display, fontSize: 19, lineHeight: 25 },
+  lg: { fontFamily: fonts.displaySemi, fontSize: 18, lineHeight: 25 },
   md: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 },
   sm: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 20 },
   stack: { fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 18 },
@@ -140,16 +144,15 @@ const LABEL = {
 /** Square icon-only button (pause, back, settings). */
 export function IconButton({ icon, onPress, label, size = 48, color = palette.text, sound = 'ui_tap', face = palette.surfaceHi }: { icon: IconName; onPress: () => void; label: string; size?: number; color?: string; sound?: SoundName | null; face?: string }) {
   return (
-    <Mould face={face} lip={LIP.sm} r={Math.round(size * 0.32)} h={size - LIP.sm} width={size} label={label} onPress={onPress} sound={sound}>
+    <Mould face={face} lip={LIP.sm} r={Math.round(size * 0.3)} h={size - LIP.sm} width={size} label={label} onPress={onPress} sound={sound}>
       <Icon name={icon} size={size * 0.46} color={color} />
     </Mould>
   );
 }
 
 const styles = StyleSheet.create({
-  lip: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  lip: { position: 'absolute', left: 0, right: 0, top: 8 },
   face: { justifyContent: 'center', alignItems: 'center' },
-  sheen: { position: 'absolute', left: 0, right: 0, top: 0, height: 24, borderTopWidth: 2.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   stack: { flexDirection: 'column', gap: 3 },
 });

@@ -1,12 +1,15 @@
 /**
  * Screen background: the player's tier as a painted place, full bleed. Static on purpose:
  * it sets the mood without moving, and the phone spends its frames elsewhere.
+ * Haze at the horizon and darker edges give it depth and keep the eye in the middle.
  * `dim` lays indigo over it for screens that are mostly cards and text.
  */
+import { LinearGradient as Fade } from 'expo-linear-gradient';
 import { memo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { palette, type TierTheme } from '@/theme/tokens';
+import { Light } from '@/fx/Light';
+import { palette, withAlpha, type TierTheme } from '@/theme/tokens';
 import { GROUND, SCENERY } from './scenery';
 
 /** Where the ground line sits, as a fraction of the screen height. */
@@ -33,7 +36,19 @@ export const Background = memo(function Background({ theme, dim = 0 }: { theme: 
         <Rect x={x} y={y} width={w} height={h * GROUND_AT + 40} fill={`url(#tier-${theme.id})`} />
         <Art />
       </Svg>
+      <Haze color={sky[1]} />
       {dim > 0 ? <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.ink, opacity: dim }]} /> : null}
     </View>
   );
 });
+
+/** Air in front of the far hills, a calmer foreground, and quiet corners. Static. */
+export function Haze({ color }: { color: string }) {
+  return (
+    <>
+      <Fade colors={[withAlpha(color, 0), withAlpha(color, 0.38), withAlpha(color, 0)]} locations={[0.38, 0.62, 0.74]} style={StyleSheet.absoluteFill} />
+      <Fade colors={[withAlpha(palette.ink, 0.28), withAlpha(palette.ink, 0), withAlpha(palette.ink, 0), withAlpha(palette.ink, 0.5)]} locations={[0, 0.25, 0.66, 1]} style={StyleSheet.absoluteFill} />
+      <Light kind="vignette" color={palette.ink} opacity={0.6} style={{ left: 0, top: 0, width: '100%', height: '100%' }} />
+    </>
+  );
+}
