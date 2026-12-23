@@ -34,6 +34,8 @@ export const HUMAN = {
 export interface Bot {
   t: number;
   level: number;
+  /** Extra stage height on a tall screen (api.extra). */
+  extra: number;
   sim: any;
   /** Runs `fn` once per key, on the first frame at or after `time`. */
   at(key: string | number, time: number, fn: () => void): void;
@@ -69,7 +71,7 @@ export const BOTS: Record<string, Play> = {
     if (s) b.at(s.id, s.t0 + HUMAN.simple, () => b.tap(s.x, s.y));
   },
   'mole-mash': (b) => {
-    for (const c of b.sim.critters) if (c.kind === 'mole' && c.hitAt === null) b.at(c.id, c.t0 + HUMAN.decide, () => b.tap(300 * (c.hole % 3) + 150, 330 + 300 * Math.floor(c.hole / 3) - 80));
+    for (const c of b.sim.critters) if (c.kind === 'mole' && c.hitAt === null) b.at(c.id, c.t0 + HUMAN.decide, () => b.tap(300 * (c.hole % 3) + 150, 330 + b.extra * 0.25 + (300 + b.extra * 0.35) * Math.floor(c.hole / 3) - 80));
   },
   'green-light': (b) => {
     const s = b.sim.sig;
@@ -81,7 +83,7 @@ export const BOTS: Record<string, Play> = {
     if (!c || c.doneAt >= 0) return b.lift();
     if (b.t < c.t0 + HUMAN.choose) return;
     const next = c.lamps.find((i: number) => !c.lit.has(i));
-    b.hold(210 + 240 * (next % 3), 330 + 240 * Math.floor(next / 3));
+    b.hold(210 + 240 * (next % 3), 330 + b.extra * 0.1 + (240 + b.extra * 0.28) * Math.floor(next / 3));
   },
   'zero-stop': (b) => {
     const r = b.sim.round;
@@ -122,7 +124,7 @@ export const BOTS: Record<string, Play> = {
   },
   'mirror-tap': (b) => {
     const s = b.sim.spark;
-    if (s) b.at(s.id, s.t0 + HUMAN.choose, () => (s.axis === 'v' ? b.tap(900 - s.x, s.y) : b.tap(s.x, 1430 - s.y)));
+    if (s) b.at(s.id, s.t0 + HUMAN.choose, () => (s.axis === 'v' ? b.tap(900 - s.x, s.y) : b.tap(s.x, 1430 + b.extra - s.y)));
   },
   'laser-gate': (b) => {
     const s = b.sim;
@@ -332,7 +334,7 @@ export const BOTS: Record<string, Play> = {
   },
   'pitch-sort': (b) => {
     const n = b.sim.tone;
-    if (n) b.at(n.id, n.t0 + HUMAN.choose, () => b.tap(450, n.high ? 350 : 1050));
+    if (n) b.at(n.id, n.t0 + HUMAN.choose, () => b.tap(450, n.high ? 350 : 1050 + b.extra));
   },
   'task-switch': (b) => {
     const r = b.sim.tr;

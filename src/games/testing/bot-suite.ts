@@ -21,6 +21,15 @@ describe(`human-speed players, levels ${from}-${to}`, () => {
     expect(Object.keys(BOTS).sort()).toEqual(GAMES.map((g) => g.id).sort());
   });
 
+  // On a tall phone these games use up to 420 more units of height: longer reaches, other places.
+  const spreads = GAMES.slice(from - 1, to).filter((g) => 'spread' in g.tall);
+  it.each(spreads.map((g) => [g.level, g.title] as const))('level %i %s can be cleared on the tallest screen', (level) => {
+    const run = playWithBot(level, 77, 420);
+    expect(run.reason).toBeUndefined();
+    expect(run.cleared).toBe(true);
+    expect(run.margin ?? 1).toBeGreaterThan(0.1);
+  });
+
   it.each(GAMES.slice(from - 1, to).map((g) => [g.level, g.title] as const))('level %i %s can be cleared at human speed', (level) => {
     const runs = SEEDS.map((seed) => playWithBot(level, seed));
     if (process.env.BOT_REPORT) process.stdout.write(`BOT ${JSON.stringify({ level, runs })}\n`);
