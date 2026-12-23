@@ -37,7 +37,7 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 - [x] B Motion: spec, one system, light instead of bounce, no Skia. Why: `docs/DECISIONS.md` §26.
 - [x] C Characters: PR 17. Four lit portraits, six expressions, breath and blink, new icon and splash. DECISIONS §27.
 - [x] D Levels and progress: PR 18. Ticks in the HUD and summaries, a map of five chapters, a scale for your time. DECISIONS §28.
-- [ ] E Sound (`design/audio`). NOW: audition screen in; docs next
+- [ ] E Sound (`design/audio`). NOW: docs in; final gate, then merge
 
 ## Phases
 
