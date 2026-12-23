@@ -33,7 +33,7 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 - [x] A Warnings fixed at the cause, with lint rules, a runtime guard and a test of every screen. Why: `docs/DECISIONS.md` §25.
 - [x] B Motion: spec, one system, light instead of bounce, no Skia. Why: `docs/DECISIONS.md` §26.
-- [ ] C Characters (`design/characters`). NOW: portraits in; staging next
+- [ ] C Characters (`design/characters`). NOW: staged on every screen; brand art next
 - [ ] D Levels and progress (`design/progress`)
 - [ ] E Sound (`design/audio`)
 
