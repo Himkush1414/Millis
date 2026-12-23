@@ -139,6 +139,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 430,
   accent: ACCENT,
+  tall: { area: [850, 320, 980] },
   burst: 'spark',
   extraSounds: ['g_zeniths-trial_act'],
   Component: ZenithsTrial,

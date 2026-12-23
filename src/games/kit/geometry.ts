@@ -25,14 +25,15 @@ export const PLAY = { left: 90, right: STAGE_W - 90, top: 170, bottom: STAGE_H -
 /**
  * Picks a point inside the play area at least `minDist` away from every point in `avoid`.
  * Falls back to the best candidate found, so it never loops forever.
+ * `extra` is the height a tall screen adds below (api.extra).
  */
-export function spawnPoint(rng: Rng, avoid: readonly Point[], minDist: number, margin = 0): Point {
+export function spawnPoint(rng: Rng, avoid: readonly Point[], minDist: number, margin = 0, extra = 0): Point {
   let best: Point = { x: STAGE_W / 2, y: STAGE_H / 2 };
   let bestScore = -1;
   for (let i = 0; i < 24; i++) {
     const p = {
       x: rng.range(PLAY.left + margin, PLAY.right - margin),
-      y: rng.range(PLAY.top + margin, PLAY.bottom - margin),
+      y: rng.range(PLAY.top + margin, PLAY.bottom + extra - margin),
     };
     const nearest = avoid.length ? Math.min(...avoid.map((a) => dist(a, p))) : Infinity;
     if (nearest >= minDist) return p;

@@ -137,6 +137,7 @@ export default defineGame({
   rtBase: 230,
   needsSound: true,
   accent: ACCENT,
+  tall: { area: [500, 440, 1010] },
   burst: 'chip',
   extraSounds: ['g_sound-snap_snap'],
   Component: SoundSnap,

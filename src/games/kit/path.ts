@@ -43,13 +43,13 @@ export function pathPoint(xs: number[], ys: number[], ts: number[], t: number): 
 }
 
 /** Random waypoints that keep a minimum hop distance and stay inside the play area. */
-export function randomWaypoints(rng: Rng, count: number, margin: number, minHop: number, start?: Point): Point[] {
+export function randomWaypoints(rng: Rng, count: number, margin: number, minHop: number, start?: Point, extra = 0): Point[] {
   const pts: Point[] = [start ?? { x: (PLAY.left + PLAY.right) / 2, y: (PLAY.top + PLAY.bottom) / 2 }];
   for (let i = 1; i < count; i++) {
     const prev = pts[i - 1] as Point;
     let best: Point = prev;
     for (let k = 0; k < 20; k++) {
-      const p = { x: rng.range(PLAY.left + margin, PLAY.right - margin), y: rng.range(PLAY.top + margin, PLAY.bottom - margin) };
+      const p = { x: rng.range(PLAY.left + margin, PLAY.right - margin), y: rng.range(PLAY.top + margin, PLAY.bottom + extra - margin) };
       best = p;
       if (Math.hypot(p.x - prev.x, p.y - prev.y) >= minHop) break;
     }

@@ -122,6 +122,7 @@ export default defineGame({
   rtBase: 400,
   targetScale: 0.45,
   accent: ACCENT,
+  tall: { area: [740, 300, 1180] },
   burst: 'pixel',
   Component: PatternFlash,
 });

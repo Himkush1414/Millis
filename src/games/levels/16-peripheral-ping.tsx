@@ -13,7 +13,6 @@ import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '.
 const ACCENT = '#FF4D6D';
 const GO = '#7CF29A';
 const CX = STAGE_W / 2;
-const CY = STAGE_H / 2;
 const R = 64;
 
 interface Ping extends Point {
@@ -23,17 +22,18 @@ interface Ping extends Point {
   valid: boolean;
 }
 
-function edgePoint(rng: { range: (a: number, b: number) => number; int: (a: number, b: number) => number }, inset: number): Point {
+function edgePoint(rng: { range: (a: number, b: number) => number; int: (a: number, b: number) => number }, inset: number, h: number): Point {
   const side = rng.int(0, 3);
   const m = 70 + R;
   if (side === 0) return { x: rng.range(m, STAGE_W - m), y: m + inset };
-  if (side === 1) return { x: rng.range(m, STAGE_W - m), y: STAGE_H - m - inset };
-  if (side === 2) return { x: m + inset, y: rng.range(m + 120, STAGE_H - m - 120) };
-  return { x: STAGE_W - m - inset, y: rng.range(m + 120, STAGE_H - m - 120) };
+  if (side === 1) return { x: rng.range(m, STAGE_W - m), y: h - m - inset };
+  if (side === 2) return { x: m + inset, y: rng.range(m + 120, h - m - 120) };
+  return { x: STAGE_W - m - inset, y: rng.range(m + 120, h - m - 120) };
 }
 
 function PeripheralPing({ api }: GameProps) {
   const rerender = useRerender();
+  const height = STAGE_H + api.extra;
   const sim = useSim(() => ({ ping: null as Ping | null, mode: 'ring' as 'ring' | 'cross', nextAt: api.firstEventAt, switchAt: api.firstEventAt + 2400, id: 0, valids: 0 }));
   const inset = 60 * (1 - api.d.complexity); // pings creep further out as levels rise
 
@@ -63,7 +63,7 @@ function PeripheralPing({ api }: GameProps) {
     }
     if (t >= sim.nextAt) {
       const valid = sim.mode === 'ring';
-      sim.ping = { ...edgePoint(api.rng, inset), id: ++sim.id, t0: t, win: api.window(), valid };
+      sim.ping = { ...edgePoint(api.rng, inset, height), id: ++sim.id, t0: t, win: api.window(), valid };
       api.sfx('cue', 0.6, 1.2);
       rerender();
     }
@@ -91,7 +91,7 @@ function PeripheralPing({ api }: GameProps) {
   const p = sim.ping;
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 120, top: CY - 120, width: 240, height: 240, borderRadius: 120, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 120, top: height / 2 - 120, width: 240, height: 240, borderRadius: 120, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
         {sim.mode === 'ring' ? <Glyph shape="ring" size={150} color={GO} /> : <Glyph shape="cross" size={140} color={ACCENT} />}
       </View>
       {p ? (
@@ -118,6 +118,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 340,
   accent: ACCENT,
+  tall: { spread: 0.5 },
   burst: 'pixel',
   Component: PeripheralPing,
 });

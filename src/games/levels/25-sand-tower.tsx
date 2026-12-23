@@ -174,6 +174,7 @@ export default defineGame({
   rtBase: 260,
   targetScale: 0.8,
   accent: ACCENT,
+  tall: { area: [860, 480, 1360] },
   burst: 'drop',
   Component: SandTower,
 });

@@ -150,6 +150,7 @@ export default defineGame({
   rtBase: 310,
   targetScale: 0.6,
   accent: ACCENT,
+  tall: { area: [500, 340, 960] },
   burst: 'dot',
   extraSounds: ['g_reflex-duel_feint'],
   Component: ReflexDuel,

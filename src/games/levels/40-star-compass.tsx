@@ -11,7 +11,6 @@ import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps, type Point } from '.
 
 const ACCENT = '#FFE066';
 const CX = STAGE_W / 2;
-const CY = STAGE_H / 2;
 const DISTRACT: Shape[] = ['circle', 'square', 'triangle', 'hex', 'cross', 'diamond'];
 
 interface Trial {
@@ -21,15 +20,17 @@ interface Trial {
   win: number;
 }
 
-const edgeAt = (dir8: number): Point => {
+const edgeOf = (dir8: number, h: number): Point => {
   const a = (dir8 * Math.PI) / 4;
   const rx = STAGE_W / 2 - 110;
-  const ry = STAGE_H / 2 - 150;
-  return { x: CX + Math.cos(a) * rx, y: CY - Math.sin(a) * ry };
+  const ry = h / 2 - 150;
+  return { x: CX + Math.cos(a) * rx, y: h / 2 - Math.sin(a) * ry };
 };
 
 function StarCompass({ api }: GameProps) {
   const rerender = useRerender();
+  const height = STAGE_H + api.extra;
+  const edgeAt = (dir8: number) => edgeOf(dir8, height);
   const sim = useSim(() => ({ tr: null as Trial | null, nextAt: api.firstEventAt, id: 0, center: 'circle' as Shape, flickAt: 0, start: null as null | (Point & { id: number; used: boolean }) }));
   const eight = api.d.complexity >= 0.85;
 
@@ -84,7 +85,7 @@ function StarCompass({ api }: GameProps) {
   const tr = sim.tr;
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 90, top: CY - 90, width: 180, height: 180, borderRadius: 90, borderWidth: 8, borderColor: '#A99BF0', backgroundColor: '#2A2170', alignItems: 'center', justifyContent: 'center' }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: CX - 90, top: height / 2 - 90, width: 180, height: 180, borderRadius: 90, borderWidth: 8, borderColor: '#A99BF0', backgroundColor: '#2A2170', alignItems: 'center', justifyContent: 'center' }}>
         <Glyph shape={sim.center} size={100} color="#FFFFFF" />
       </View>
       {tr ? (
@@ -107,6 +108,7 @@ export default defineGame({
   inputs: ['swipe'],
   rtBase: 460,
   accent: ACCENT,
+  tall: { spread: 0.5 },
   burst: 'shard',
   Component: StarCompass,
 });

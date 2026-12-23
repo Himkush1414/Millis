@@ -84,6 +84,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 420,
   accent: ACCENT,
+  tall: { area: [900, 480, 1230] },
   burst: 'chip',
   Component: ArrowClash,
 });

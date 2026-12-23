@@ -27,7 +27,8 @@ interface Critter {
   hitAt: number | null;
 }
 
-const holeCenter = (i: number): Point => ({ x: CELL_X * (i % COLS) + CELL_X / 2, y: TOP + CELL_Y * Math.floor(i / COLS) });
+/** On a tall screen (`extra`) the rows move apart, so the lawn fills it. */
+const holeCenter = (i: number, extra: number): Point => ({ x: CELL_X * (i % COLS) + CELL_X / 2, y: TOP + extra * 0.25 + (CELL_Y + extra * 0.35) * Math.floor(i / COLS) });
 
 function MoleArt() {
   return (
@@ -64,7 +65,7 @@ function BombArt() {
 }
 
 // Only primitives reach the worklet: captured objects are frozen on native (see src/anim/worklets.ts).
-function Pop({ hole, kind, t0, up, hitAt }: { hole: number; kind: Critter['kind']; t0: number; up: number; hitAt: number }) {
+function Pop({ extra, hole, kind, t0, up, hitAt }: { extra: number; hole: number; kind: Critter['kind']; t0: number; up: number; hitAt: number }) {
   const clock = useClock();
   const style = useAnimatedStyle(() => {
     const age = clock.value - t0;
@@ -74,7 +75,7 @@ function Pop({ hole, kind, t0, up, hitAt }: { hole: number; kind: Critter['kind'
     const h = rise * (1 - sink);
     return { transform: [{ translateY: 150 * (1 - h) }, { scaleY: hitAt >= 0 && clock.value > hitAt ? 0.75 : 1 }] };
   });
-  const p = holeCenter(hole);
+  const p = holeCenter(hole, extra);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: p.x - 90, top: p.y - 175, width: 180, height: 190, overflow: 'hidden' }}>
       <Animated.View style={[{ position: 'absolute', left: 5, top: 15 }, style]}>{kind === 'mole' ? <MoleArt /> : <BombArt />}</Animated.View>
@@ -110,7 +111,7 @@ function MoleMash({ api }: GameProps) {
     sim.critters = sim.critters.filter((c) => {
       const done = c.hitAt !== null ? t > c.hitAt + 300 : t > c.t0 + c.up + EXPIRY_GRACE_MS;
       if (!done) return true;
-      if (c.hitAt === null && c.kind === 'mole') api.fail('A mole escaped', holeCenter(c.hole));
+      if (c.hitAt === null && c.kind === 'mole') api.fail('A mole escaped', holeCenter(c.hole, api.extra));
       changed = true;
       return false;
     });
@@ -135,18 +136,18 @@ function MoleMash({ api }: GameProps) {
       sim.swing = { at: p, t0: p.t };
       const target = sim.critters.find((c) => {
         if (c.hitAt !== null) return false;
-        const h = holeCenter(c.hole);
+        const h = holeCenter(c.hole, api.extra);
         return Math.abs(p.x - h.x) < 130 && p.y > h.y - 230 && p.y < h.y + 60;
       });
       if (target) {
         if (target.kind === 'bomb') {
           api.play('g_mole-mash_bomb');
-          api.fail('Whacked a bomb', holeCenter(target.hole));
+          api.fail('Whacked a bomb', holeCenter(target.hole, api.extra));
         } else if (p.t > target.t0 + target.up) {
-          api.fail('The mole ducked just before the hammer', holeCenter(target.hole), Math.round(p.t - target.t0 - target.up));
+          api.fail('The mole ducked just before the hammer', holeCenter(target.hole, api.extra), Math.round(p.t - target.t0 - target.up));
         } else {
           target.hitAt = p.t;
-          api.success(p.t - target.t0, { x: holeCenter(target.hole).x, y: holeCenter(target.hole).y - 90 });
+          api.success(p.t - target.t0, { x: holeCenter(target.hole, api.extra).x, y: holeCenter(target.hole, api.extra).y - 90 });
         }
       }
       rerender();
@@ -156,16 +157,16 @@ function MoleMash({ api }: GameProps) {
   return (
     <>
       {Array.from({ length: 9 }, (_, i) => {
-        const h = holeCenter(i);
+        const h = holeCenter(i, api.extra);
         return (
           <View key={i} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2, top: h.y - 34, width: HOLE_W, height: 68, borderRadius: 34, backgroundColor: '#0E2A20', borderWidth: 6, borderColor: '#8A5A34' }} />
         );
       })}
       {sim.critters.map((c) => (
-        <Pop key={c.id} hole={c.hole} kind={c.kind} t0={c.t0} up={c.up} hitAt={c.hitAt ?? -1} />
+        <Pop key={c.id} extra={api.extra} hole={c.hole} kind={c.kind} t0={c.t0} up={c.up} hitAt={c.hitAt ?? -1} />
       ))}
       {Array.from({ length: 9 }, (_, i) => {
-        const h = holeCenter(i);
+        const h = holeCenter(i, api.extra);
         return <View key={`lip${i}`} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2 - 6, top: h.y, width: HOLE_W + 12, height: 34, borderBottomLeftRadius: 40, borderBottomRightRadius: 40, backgroundColor: '#8A5A34' }} />;
       })}
       {sim.swing ? <Hammer key={sim.swing.t0} at={sim.swing.at} t0={sim.swing.t0} /> : null}
@@ -184,6 +185,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 300,
   accent: ACCENT,
+  tall: { spread: 0.25 },
   burst: 'leaf',
   extraSounds: ['g_mole-mash_bomb'],
   Component: MoleMash,

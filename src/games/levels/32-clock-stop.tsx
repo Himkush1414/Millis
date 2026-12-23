@@ -118,6 +118,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 260,
   accent: ACCENT,
+  tall: { area: [700, 370, 1200] },
   burst: 'shard',
   Component: ClockStop,
 });

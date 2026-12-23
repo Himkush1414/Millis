@@ -130,6 +130,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 560,
   accent: ACCENT,
+  tall: { area: [760, 160, 1240] },
   burst: 'leaf',
   Component: QuickCount,
 });

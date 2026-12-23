@@ -68,12 +68,12 @@ function GhostTracking({ api }: GameProps) {
       const cols = Math.ceil(Math.sqrt(count));
       for (let i = 0; i < count; i++) {
         const gx = PLAY.left + 120 + ((PLAY.right - PLAY.left - 240) / Math.max(1, cols - 1)) * (i % cols);
-        const gy = 360 + 260 * Math.floor(i / cols);
+        const gy = 360 + api.extra * 0.3 + 260 * Math.floor(i / cols);
         starts.push({ x: gx, y: gy });
       }
       // build each path long enough to cover the shuffle time, then trim the timing to it
       const paths = starts.map((s) => {
-        const pts = randomWaypoints(api.rng, 8, R + 30, 220, s);
+        const pts = randomWaypoints(api.rng, 8, R + 30, 220, s, api.extra);
         const p = buildPath(pts, speed);
         return p;
       });
@@ -143,7 +143,7 @@ function GhostTracking({ api }: GameProps) {
           {r.paths.map((path, i) => (
             <Ghost key={i} path={path} moveAt={r.moveAt} marked={sim.marking && i === r.target} />
           ))}
-          <DrainBar key={`w${r.id}`} x={STAGE_W / 2} y={1240} width={560} t0={r.stopAt} dur={r.win} color={ACCENT} />
+          <DrainBar key={`w${r.id}`} x={STAGE_W / 2} y={1240 + api.extra} width={560} t0={r.stopAt} dur={r.win} color={ACCENT} />
         </View>
       ) : null}
       <StageText x={STAGE_W / 2} y={200} size={36} color={sim.marking ? MARK : 'rgba(255,255,255,0.88)'}>
@@ -165,6 +165,7 @@ export default defineGame({
   rtBase: 420,
   targetScale: 0.45,
   accent: ACCENT,
+  tall: { spread: 1 },
   burst: 'bubble',
   Component: GhostTracking,
 });

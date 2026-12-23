@@ -139,6 +139,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 820,
   accent: ACCENT,
+  tall: { area: [870, 170, 1260] },
   burst: 'chip',
   Component: ChangeSpot,
 });

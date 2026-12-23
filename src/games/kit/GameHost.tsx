@@ -33,6 +33,10 @@ export interface GameHostProps {
   running: boolean;
   revived: boolean;
   scale: number;
+  /** The touch area in pixels, and where the stage's corner sits in it. Defaults to the stage alone. */
+  frame?: { width: number; height: number; x: number; y: number };
+  /** Extra stage height on a tall screen (api.extra). */
+  extra?: number;
   reduceMotion: boolean;
   reduceFlashing: boolean;
   visualSoundCues: boolean;
@@ -119,6 +123,7 @@ function GameHostImpl(props: GameHostProps) {
       rng,
       target,
       firstEventAt: propsRef.current.revived ? 1200 : 700,
+      extra: propsRef.current.extra ?? 0,
       reduceMotion: propsRef.current.reduceMotion,
       reduceFlashing: propsRef.current.reduceFlashing,
       visualSoundCues: propsRef.current.visualSoundCues,
@@ -209,12 +214,13 @@ function GameHostImpl(props: GameHostProps) {
   // ── input ──
   const dispatch = useCallback(
     (kind: 'down' | 'move' | 'up', raw: RawPointer) => {
+      const { frame, scale: k } = propsRef.current;
       if (kind === 'up') pressed.current.delete(raw.id);
       else pressed.current.set(raw.id, raw);
       if (!propsRef.current.running || !live.current) return;
       if (kind === 'down') known.current.add(raw.id);
       if (kind === 'up') known.current.delete(raw.id);
-      const p: Pointer = { id: raw.id, x: raw.x, y: raw.y, t: gameTimeAt(raw.perf) };
+      const p: Pointer = { id: raw.id, x: raw.x - (frame?.x ?? 0) / k, y: raw.y - (frame?.y ?? 0) / k, t: gameTimeAt(raw.perf) };
       for (const h of Array.from(pointers.current)) {
         h[kind]?.(p);
         if (!live.current) break;
@@ -250,8 +256,7 @@ function GameHostImpl(props: GameHostProps) {
 
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
   const Game = def.Component;
-  const boxW = STAGE_W * scale;
-  const boxH = STAGE_H * scale;
+  const { width: boxW, height: boxH, x: atX, y: atY } = props.frame ?? { width: STAGE_W * scale, height: STAGE_H * scale, x: 0, y: 0 };
 
   return (
     <GameRuntimeContext.Provider value={runtime}>
@@ -262,8 +267,8 @@ function GameHostImpl(props: GameHostProps) {
               position: 'absolute',
               width: STAGE_W,
               height: STAGE_H,
-              left: (boxW - STAGE_W) / 2,
-              top: (boxH - STAGE_H) / 2,
+              left: atX + (STAGE_W * scale - STAGE_W) / 2,
+              top: atY + (STAGE_H * scale - STAGE_H) / 2,
               transform: [{ scale }],
             }}
           >

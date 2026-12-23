@@ -170,6 +170,7 @@ export default defineGame({
   inputs: ['drag'],
   rtBase: 280,
   accent: ACCENT,
+  tall: { area: [900, 450, 1230] },
   burst: 'bubble',
   Component: TunnelWeave,
 });

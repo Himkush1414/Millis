@@ -151,6 +151,7 @@ export default defineGame({
   inputs: ['tap'],
   rtBase: 330,
   accent: ACCENT,
+  tall: { area: [900, 280, 1120] },
   burst: 'dot',
   Component: GravityFlip,
 });

@@ -11,7 +11,6 @@ import { Glyph, Sprite, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_H, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FFE066';
-const MID = STAGE_H / 2;
 
 interface Tone {
   id: number;
@@ -23,6 +22,7 @@ interface Tone {
 
 function PitchSort({ api }: GameProps) {
   const rerender = useRerender();
+  const mid = (STAGE_H + api.extra) / 2;
   const visual = api.visualSoundCues || Audio.isMuted();
   const sim = useSim(() => ({ tone: null as Tone | null, nextAt: api.firstEventAt + 400, id: 0 }));
   const lieRate = 0.4 + 0.3 * api.d.complexity;
@@ -36,7 +36,7 @@ function PitchSort({ api }: GameProps) {
       api.play(high ? 'g_pitch-sort_high' : 'g_pitch-sort_low', 1);
       rerender();
     } else if (tn && t > tn.t0 + tn.win + EXPIRY_GRACE_MS) {
-      api.fail(`Too slow. That was a ${tn.high ? 'HIGH' : 'LOW'} tone`, { x: STAGE_W / 2, y: MID });
+      api.fail(`Too slow. That was a ${tn.high ? 'HIGH' : 'LOW'} tone`, { x: STAGE_W / 2, y: mid });
     }
   });
 
@@ -44,8 +44,8 @@ function PitchSort({ api }: GameProps) {
     down: (p) => {
       const tn = sim.tone;
       if (!tn) return;
-      const top = p.y < MID;
-      const at = { x: STAGE_W / 2, y: top ? MID / 2 : MID * 1.5 };
+      const top = p.y < mid;
+      const at = { x: STAGE_W / 2, y: top ? mid / 2 : mid * 1.5 };
       if (top !== tn.high) {
         api.fail(top === tn.arrowUp && tn.arrowUp !== tn.high ? 'You followed the arrow, not the sound' : `That was a ${tn.high ? 'HIGH' : 'LOW'} tone`, at);
         return;
@@ -64,16 +64,16 @@ function PitchSort({ api }: GameProps) {
   const tn = sim.tone;
   return (
     <>
-      <View pointerEvents="none" style={{ position: 'absolute', left: 60, top: MID - 2, width: STAGE_W - 120, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.65)' }} />
-      <StageText x={STAGE_W / 2} y={MID / 2} size={46} color="rgba(255,255,255,0.88)">HIGH</StageText>
-      <StageText x={STAGE_W / 2} y={MID * 1.5} size={46} color="rgba(255,255,255,0.88)">LOW</StageText>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 60, top: mid - 2, width: STAGE_W - 120, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.65)' }} />
+      <StageText x={STAGE_W / 2} y={mid / 2} size={46} color="rgba(255,255,255,0.88)">HIGH</StageText>
+      <StageText x={STAGE_W / 2} y={mid * 1.5} size={46} color="rgba(255,255,255,0.88)">LOW</StageText>
       {tn ? (
-        <Sprite key={tn.id} x={STAGE_W / 2} y={MID} size={220} t0={tn.t0} appear={70} fadeAt={tn.t0 + 350}>
+        <Sprite key={tn.id} x={STAGE_W / 2} y={mid} size={220} t0={tn.t0} appear={70} fadeAt={tn.t0 + 350}>
           <Glyph shape="arrow" size={200} color="#FFB020" rotate={tn.arrowUp ? -90 : 90} />
         </Sprite>
       ) : null}
       {tn && visual ? (
-        <StageText x={STAGE_W - 170} y={tn.high ? 230 : STAGE_H - 230} size={44} color={ACCENT}>{tn.high ? '♪ HIGH' : '♪ LOW'}</StageText>
+        <StageText x={STAGE_W - 170} y={tn.high ? 230 : STAGE_H + api.extra - 230} size={44} color={ACCENT}>{tn.high ? '♪ HIGH' : '♪ LOW'}</StageText>
       ) : null}
     </>
   );
@@ -91,6 +91,7 @@ export default defineGame({
   rtBase: 450,
   needsSound: true,
   accent: ACCENT,
+  tall: { spread: 0.5 },
   burst: 'bubble',
   extraSounds: ['g_pitch-sort_high', 'g_pitch-sort_low'],
   Component: PitchSort,

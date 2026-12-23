@@ -42,7 +42,7 @@ function HoldRings({ api }: GameProps) {
   useTicker((t) => {
     const r = sim.ring;
     if (!r && t >= sim.nextAt && api.isActive()) {
-      const p = spawnPoint(api.rng, sim.last, 280, R + 20);
+      const p = spawnPoint(api.rng, sim.last, 280, R + 20, api.extra);
       sim.last = [p];
       sim.ring = { ...p, id: ++sim.id, t0: t, win: api.window(), fill: api.rng.range(650, 1300) / Math.sqrt(api.d.speed), pressAt: null, pointer: null };
       api.sfx('cue', 0.6);
@@ -110,6 +110,7 @@ export default defineGame({
   inputs: ['hold'],
   rtBase: 420,
   accent: ACCENT,
+  tall: { spread: 0.6 },
   burst: 'bubble',
   Component: HoldRings,
 });

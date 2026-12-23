@@ -35,8 +35,8 @@ function TwinTaps({ api }: GameProps) {
       let a: Point = { x: 0, y: 0 };
       let b: Point = { x: 0, y: 0 };
       for (let k = 0; k < 30; k++) {
-        a = { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.range(PLAY.top + R, PLAY.bottom - R) };
-        b = { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.range(PLAY.top + R, PLAY.bottom - R) };
+        a = { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.range(PLAY.top + R, PLAY.bottom + api.extra - R) };
+        b = { x: api.rng.range(PLAY.left + R, PLAY.right - R), y: api.rng.range(PLAY.top + R, PLAY.bottom + api.extra - R) };
         if (dist(a, b) >= minSep) break;
       }
       sim.pair = { id: ++sim.id, t0: t, win: api.window(), a: { ...a, hit: false }, b: { ...b, hit: false } };
@@ -78,7 +78,7 @@ function TwinTaps({ api }: GameProps) {
       {p ? (
         <>
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
-            <Svg width={STAGE_W} height={STAGE_H}>
+            <Svg width={STAGE_W} height={STAGE_H + api.extra}>
               <Line x1={p.a.x} y1={p.a.y} x2={p.b.x} y2={p.b.y} stroke={ACCENT} strokeOpacity={0.7} strokeWidth={10} strokeDasharray="10 16" />
             </Svg>
           </View>
@@ -107,6 +107,7 @@ export default defineGame({
   inputs: ['multi-touch', 'tap'],
   rtBase: 380,
   accent: ACCENT,
+  tall: { spread: 0.8 },
   burst: 'leaf',
   Component: TwinTaps,
 });
