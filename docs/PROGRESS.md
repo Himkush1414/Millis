@@ -17,7 +17,8 @@ export on its own first.
 | [6](https://github.com/Himkush1414/Millis/pull/6) | `polish/p3-characters` | The cast, captions, art drop-in | merged |
 | [7](https://github.com/Himkush1414/Millis/pull/7) | `polish/p4-audio` | New sound engine and mix | merged |
 | [8](https://github.com/Himkush1414/Millis/pull/8) | `polish/p7-ui` | Every screen, icon, logo, splash, game copy | merged |
-| 9 | `polish/p7-review` | Third review round, contrast tests, faster checks, screenshot tool | open |
+| [9](https://github.com/Himkush1414/Millis/pull/9) | `polish/p7-review` | Third review round, contrast tests, faster checks, screenshot tool | merged 2026-12-23 |
+| 10 | `polish/p5-notices` | Toast rules, save warning, error screen, research page | open |
 
 ## Phases
 
@@ -28,8 +29,7 @@ export on its own first.
 - [x] 7 UI. Review: `docs/screens/after/p7/README.md`. Done: painted places, cards, buttons, path map,
   HUD, fail, endings, tablet and desktop scale, app icon, wordmark, splash, two review rounds at six
   screen sizes, shorter copy for all fifty games.
-- [ ] 5 Notifications: toast queue rules and tests, dialog, errors. The code exists (`Toasts` in
-  `src/play/Overlays.tsx`, `src/ui/Dialog.tsx`); it needs tests and a review.
+- [x] 5 Notices: toast rules and tests, save warning, error screen. Review: `docs/screens/after/p5/README.md`.
 - [ ] 6 Animations: motion tokens everywhere, screen transitions, endings, audit of every animation.
 - [ ] 8 Performance: bundle and startup budgets, backgrounding, save migration, a check that fails on debug or
   placeholder elements in production screens.
@@ -37,11 +37,10 @@ export on its own first.
 
 ## Exact next step
 
-On `polish/p7-review`:
-
-1. After screenshots into `docs/screens/after/p7/` with a self-review README.
-2. `scripts/check.sh --full`, then merge.
-3. Then phases 5, 6 and 8, `docs/RESEARCH-FINAL.md`, and the re-audit of all fifty games, one branch each.
+1. Phase 6 and 8 on `polish/p6-p8-motion`: motion tokens everywhere, leaving the app during a countdown, the Android back
+   button, a check that fails on debug or placeholder text in the production build, a size budget.
+2. Then the design phase from `docs/RESEARCH-FINAL.md`: one verb per game, relief levels, tier finales, the story, and
+   the weakest games first.
 
 ## Working rules
 
