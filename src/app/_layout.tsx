@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -11,12 +11,28 @@ import { applyOrientationPolicy } from '@/stage/orientation';
 import { loadSave } from '@/store/store';
 import { palette } from '@/theme/tokens';
 import { FONT_MAP } from '@/ui/fonts';
+import { Oops } from '@/ui/Oops';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function AudioSync() {
   useAudioSettingsSync();
   return null;
+}
+
+/** expo-router shows this instead of a technical error page when a screen breaks. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => console.error('Millis: a screen broke', error), [error]);
+  return (
+    <SafeAreaProvider style={{ backgroundColor: palette.ink }}>
+      <Oops
+        onRetry={() => {
+          router.replace('/menu');
+          void retry();
+        }}
+      />
+    </SafeAreaProvider>
+  );
 }
 
 export default function RootLayout() {

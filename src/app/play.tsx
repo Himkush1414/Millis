@@ -29,10 +29,11 @@ import { gameForLevel } from '@/games/registry';
 import { SceneView } from '@/games/scenes';
 import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic, type Talk } from '@/play/Moments';
-import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, type ToastItem } from '@/play/Overlays';
+import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts } from '@/play/Overlays';
+import { dropToast, pushToast, type ToastItem } from '@/play/toastQueue';
 import { playLayout } from '@/stage/layout';
 import { nextAttempt, onFail, onLevelClear, onLevelReached, onLevelStart, onReaction, onRunEnd, onRunStart, spendKeyForRevive, type LevelStartEvents } from '@/store/actions';
-import { getSave, useSave } from '@/store/store';
+import { getSave, useSave, useSaveProblem } from '@/store/store';
 import { palette, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
 import { TierThemeContext } from '@/ui/ThemeContext';
@@ -73,7 +74,7 @@ export default function Play() {
   const [paused, setPaused] = useState(false);
   const [resuming, setResuming] = useState(false);
   const [seed, setSeed] = useState(0);
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [toasts, setToasts] = useState<readonly ToastItem[]>([]);
   const [talk, setTalk] = useState<Talk | null>(null);
   const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
@@ -94,8 +95,14 @@ export default function Play() {
   const theme = tierThemes[tier.id];
   const layout = playLayout(width, height, insets);
 
-  const toast = useCallback((t: Omit<ToastItem, 'id'>) => setToasts((l) => [...l, { ...t, id: toastId.current++ }]), []);
-  const toastDone = useCallback((id: number) => setToasts((l) => l.filter((x) => x.id !== id)), []);
+  const toast = useCallback((t: Omit<ToastItem, 'id'>) => setToasts((l) => pushToast(l, { ...t, id: toastId.current++ })), []);
+  const toastDone = useCallback((id: number) => setToasts((l) => dropToast(l, id)), []);
+
+  // Losing progress silently would be the worst surprise of all.
+  const unsaved = useSaveProblem();
+  useEffect(() => {
+    if (unsaved) toast({ icon: 'warn', text: 'Could not save. Is your storage full?', color: '#FF9C8A' });
+  }, [unsaved, toast]);
 
   /** Tells the player what reaching a level gave them, in as few toasts as possible. */
   const announce = useCallback((ev: LevelStartEvents, lvl: number) => {
@@ -410,6 +417,7 @@ export default function Play() {
               setResuming(true);
             }}
             onQuit={quit}
+            quitNote={`Next run starts at level ${retryLevelFor(level)}`}
           />
         ) : null}
 

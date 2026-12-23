@@ -47,4 +47,21 @@ describe('the save store', () => {
     expect(store.getSave().progress.highestReached).toBe(1);
     expect(disk.get('millis.save.unreadable')).toBe('{"version":1,"progress":{"highe');
   });
+
+  it('says so when a write fails, and stops saying it once a write works', async () => {
+    const { store, release } = setup({});
+    release();
+    await store.loadSave();
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const disk = (require('@react-native-async-storage/async-storage') as { default: { setItem: (k: string, v: string) => Promise<void> } }).default;
+    const works = disk.setItem;
+    const quiet = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    disk.setItem = async () => Promise.reject(new Error('disk full'));
+    await store.flushSave();
+    expect(store.hasSaveProblem()).toBe(true);
+    disk.setItem = works;
+    await store.flushSave();
+    expect(store.hasSaveProblem()).toBe(false);
+    quiet.mockRestore();
+  });
 });

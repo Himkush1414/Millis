@@ -17,8 +17,9 @@ import { fonts, palette, type TierTheme } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { InputChips } from '@/ui/GameCard';
-import { Icon, type IconName } from '@/ui/Icon';
+import { Icon } from '@/ui/Icon';
 import { AppText } from '@/ui/Text';
+import { toastMs, wasRead, type ToastItem } from './toastQueue';
 
 /** soft: the game's world shows through. solid: it does not (pause). none: over tier scenery. */
 const TONE = { none: 'transparent', soft: 'rgba(18,16,58,0.58)', solid: 'rgba(18,16,58,0.95)' } as const;
@@ -125,32 +126,25 @@ export function NextFlash({ level, def, theme, reduceFlashing }: { level: number
   );
 }
 
-export interface ToastItem {
-  id: number;
-  icon: IconName;
-  text: string;
-  color: string;
-}
-
-const TOAST_MS = 1900;
-
 /**
- * One toast at a time, first come first served. `hold` keeps the queue waiting, so nothing
- * ever appears while a game is being played.
+ * One toast at a time (rules: toastQueue.ts). `hold` keeps the queue waiting, so nothing ever
+ * appears while a game is being played. A toast that play cuts off too early comes back later.
  */
-export function Toasts({ items, hold, onDone }: { items: ToastItem[]; hold: boolean; onDone: (id: number) => void }) {
+export function Toasts({ items, hold, onDone }: { items: readonly ToastItem[]; hold: boolean; onDone: (id: number) => void }) {
   const t = hold ? undefined : items[0];
   const id = t?.id;
+  const text = t?.text ?? '';
   const done = useRef(onDone);
   done.current = onDone;
   useEffect(() => {
     if (id === undefined) return;
-    const timer = setTimeout(() => done.current(id), TOAST_MS);
+    const since = Date.now();
+    const timer = setTimeout(() => done.current(id), toastMs(text));
     return () => {
       clearTimeout(timer);
-      done.current(id); // a toast cut short by play has been seen: never repeat it
+      if (wasRead(Date.now() - since)) done.current(id);
     };
-  }, [id]);
+  }, [id, text]);
   if (!t) return null;
   return (
     <Zoom pointerEvents="none">
@@ -173,7 +167,7 @@ function ToastPlace({ children }: { children: ReactNode }) {
   return <View style={[styles.toasts, { top: insets.top + 8 }]} accessibilityLiveRegion="polite">{children}</View>;
 }
 
-export function PauseMenu({ theme, title, progress, target, onResume, onQuit, level }: { theme: TierTheme; title: string; progress: number; target: number; onResume: () => void; onQuit: () => void; level: number }) {
+export function PauseMenu({ theme, title, progress, target, onResume, onQuit, level, quitNote }: { theme: TierTheme; title: string; progress: number; target: number; onResume: () => void; onQuit: () => void; level: number; quitNote: string }) {
   return (
     <Scrim tone="solid">
       <Appear style={[styles.cardWrap, { maxWidth: 400 }]}>
@@ -183,7 +177,7 @@ export function PauseMenu({ theme, title, progress, target, onResume, onQuit, le
             Level {level}, {title}. <AppText variant="body" color={theme.primary} style={{ fontFamily: fonts.bodyBold }}>{progress} of {target} done.</AppText>
           </AppText>
           <Button label="Resume" icon="play" size="lg" variant="gold" onPress={onResume} />
-          <Button label="Quit to menu" icon="home" variant="secondary" onPress={onQuit} sound="ui_back" />
+          <Button label="Quit to menu" sublabel={quitNote} icon="home" variant="secondary" onPress={onQuit} sound="ui_back" />
         </Card>
       </Appear>
     </Scrim>

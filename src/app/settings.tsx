@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Audio } from '@/audio';
 import type { Settings } from '@/engine/save';
 import { updateSettings } from '@/store/actions';
-import { resetProgress, useSave } from '@/store/store';
+import { resetProgress, useSave, useSaveProblem } from '@/store/store';
 import { fonts, palette } from '@/theme/tokens';
 import { Button, IconButton } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -63,6 +63,7 @@ function Setting({ label, desc, k }: { label: string; desc?: string; k: keyof Se
 }
 
 export default function SettingsScreen() {
+  const unsaved = useSaveProblem();
   const s = useSave((x) => x.settings);
   const [asking, setAsking] = useState(false);
   return (
@@ -84,6 +85,7 @@ export default function SettingsScreen() {
       </Group>
       <Group icon="refresh" title="Your data">
         <AppText variant="body" color={palette.textDim}>Everything is saved on this device only. No account, no server.</AppText>
+        {unsaved ? <AppText variant="body" color="#FF9C8A">Your last changes could not be saved. Free up some storage, then play a level.</AppText> : null}
         <Button label="Erase my progress" variant="secondary" onPress={() => setAsking(true)} />
       </Group>
       <AppText variant="small" sign align="center">Millis {Constants.expoConfig?.version ?? '1.0.0'}</AppText>

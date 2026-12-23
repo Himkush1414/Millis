@@ -11,6 +11,7 @@ import { defaultSave, isReadableSave, parseSave, SAVE_BACKUP_KEY, SAVE_KEY, type
 let state: SaveData = defaultSave();
 let loaded = false;
 let writeTimer: ReturnType<typeof setTimeout> | null = null;
+let problem = false;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -32,6 +33,21 @@ export function isSaveLoaded(): boolean {
   return loaded;
 }
 
+function setProblem(p: boolean) {
+  if (problem === p) return;
+  problem = p;
+  emit();
+}
+
+/** True while the last write failed, for example because the phone's storage is full. */
+export function useSaveProblem(): boolean {
+  return useSyncExternalStore(subscribe, hasSaveProblem, hasSaveProblem);
+}
+
+export function hasSaveProblem(): boolean {
+  return problem;
+}
+
 export async function flushSave(): Promise<void> {
   // Until the stored save has been read, `state` is only the defaults. Writing it (for
   // example when the app is backgrounded during launch) would wipe the player's progress.
@@ -42,7 +58,9 @@ export async function flushSave(): Promise<void> {
   }
   try {
     await AsyncStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    setProblem(false);
   } catch (e) {
+    setProblem(true);
     console.warn('Millis: could not write save', e);
   }
 }
