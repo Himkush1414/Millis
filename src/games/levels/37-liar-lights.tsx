@@ -28,9 +28,10 @@ const isGo = (s: Sign) => (s.word === 'NOW') !== s.flipped;
 
 function SignView({ s, spin }: { s: Sign; spin: number }) {
   const clock = useClock();
+  const { t0, flipped } = s;
   const st = useAnimatedStyle(() => {
-    const k = Math.min(1, Math.max(0, (clock.value - s.t0) / spin));
-    const end = s.flipped ? 180 : 0;
+    const k = Math.min(1, Math.max(0, (clock.value - t0) / spin));
+    const end = flipped ? 180 : 0;
     return { transform: [{ rotate: `${end + (1 - k) * 540}deg` }, { scale: 0.6 + 0.4 * k }], opacity: k };
   });
   const now = s.word === 'NOW';

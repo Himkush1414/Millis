@@ -60,7 +60,7 @@ function Column({ title, children, right }: { title: string; children: ReactNode
         <Header title={title} right={right} />
       </View>
       <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 + insets.bottom }} showsVerticalScrollIndicator={false}>
-        <Appear exit={false} style={{ width: cw, alignSelf: 'center', gap: 16 }}>{children}</Appear>
+        <Appear style={{ width: cw, alignSelf: 'center', gap: 16 }}>{children}</Appear>
       </ScrollView>
     </View>
   );

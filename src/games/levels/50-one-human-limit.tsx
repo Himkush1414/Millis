@@ -50,11 +50,12 @@ function Lights({ tr }: { tr: Trial }) {
   );
 }
 function LightDot({ i, tr, clock }: { i: number; tr: Trial; clock: ReturnType<typeof useClock> }) {
-  const on = tr.preAt + (i * (tr.t0 - tr.preAt - 300)) / 5;
+  const { t0, nogo } = tr;
+  const on = tr.preAt + (i * (t0 - tr.preAt - 300)) / 5;
   const st = useAnimatedStyle(() => {
     const t = clock.value;
-    const lit = t >= on && t < tr.t0;
-    const blink = tr.nogo && t >= tr.t0 && t < tr.t0 + 700 ? (Math.floor((t - tr.t0) / 140) % 2 === 0 ? 1 : 0.2) : 0;
+    const lit = t >= on && t < t0;
+    const blink = nogo && t >= t0 && t < t0 + 700 ? (Math.floor((t - t0) / 140) % 2 === 0 ? 1 : 0.2) : 0;
     return { opacity: lit ? 1 : blink, backgroundColor: blink > 0 ? '#FFB020' : '#FF5D73' };
   });
   const x = CX + (i - 2) * 140;
@@ -75,15 +76,15 @@ function AbortLabel({ at }: { at: number }) {
   );
 }
 
-function CoreGlow({ tr }: { tr: Trial }) {
+function CoreGlow({ tr: { t0, pulses } }: { tr: Trial }) {
   const clock = useClock();
   const st = useAnimatedStyle(() => {
     let g = 0.1;
-    for (const p of tr.pulses) {
+    for (const p of pulses) {
       const k = (clock.value - p) / 180;
       if (k >= 0 && k < 1) g = Math.max(g, 0.45 * (1 - k));
     }
-    if (clock.value >= tr.t0) g = 1;
+    if (clock.value >= t0) g = 1;
     return { opacity: 0.3 + 0.7 * g, transform: [{ scale: 1 + 0.3 * g }] };
   });
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 130, top: CY - 130, width: 260, height: 260, borderRadius: 130, backgroundColor: '#FFD45E' }, st]} />;

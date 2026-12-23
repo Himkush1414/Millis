@@ -306,10 +306,12 @@ export default function Play() {
   const nextDef = gameForLevel(Math.min(50, level + 1));
   const covered = COVERING_STEPS.has(step);
   const tierVisible = covered || run.phase === 'cleared' || run.phase === 'failed';
-  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? MOTION.exitMs : MOTION.enterMs }) }));
+  const coverMs = covered ? MOTION.exitMs : MOTION.enterMs; // numbers, not MOTION itself: see src/anim/worklets.ts
+  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: coverMs }) }));
 
   const hud = HUD_STEPS.has(step);
-  const hudStyle = useAnimatedStyle(() => ({ opacity: withTiming(hud ? 1 : 0, { duration: hud ? MOTION.enterMs : MOTION.exitMs }) }));
+  const hudMs = hud ? MOTION.enterMs : MOTION.exitMs;
+  const hudStyle = useAnimatedStyle(() => ({ opacity: withTiming(hud ? 1 : 0, { duration: hudMs }) }));
 
   return (
     <TierThemeContext.Provider value={theme}>

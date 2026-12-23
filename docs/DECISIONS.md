@@ -197,3 +197,17 @@ or fewer were left. Keys earned by playing are explained above anything with a p
 Reading all fifty side by side found four that repeated another game: Light Chain (5) was First Spark on a board, Orbit (8)
 and Safe Zone (25) were Dot Trail again, Limit Break (30) was Lights Out again. Levels 5 and 8 keep their name and world and
 got a new mechanic; 25 is now Sand Tower and 30 is Zenith's Trial. Old saves are safe: progress is stored by level.
+
+## 25. What a worklet may capture (2026-12-23)
+
+- **What the phone was warning about.** "Cannot copy value of type `Object`" came from our own dev guard. To make a forgotten
+  write throw, it swapped the prototype of every captured object. Native copies only plain objects, so it copied `undefined`
+  instead. In dev, the progress bar, the streak and the two fades in `play.tsx` therefore had no timing to read. Six games had the same
+  fault: 17, 19, 32, 37, 38 and 50. Release builds have no guard, so there they worked.
+- **The fix is to capture no objects at all.** Every worklet now takes numbers out first (`const { t0 } = seg;`). Turning the
+  guard off would also have silenced the warning, and brought back the bugs it exists to catch.
+- **Two guards.** The lint rule `millis/worklet-captures` reads the code; `assertPlainCaptures` checks the real captures in dev
+  and in tests, and names the variable. Tests render every screen, every moment and all fifty games with it on.
+- **Layout animations get their own view.** `Appear` faded in with an animated style and out with `exiting`, both on one view, and
+  both own opacity. `Appear` now only enters; `FadeAway` is a wrapper that only leaves. Lint rule: `millis/layout-animation-wrapper`.
+- Nothing is hidden with LogBox.

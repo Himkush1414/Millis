@@ -68,7 +68,7 @@ function Front() {
       <>
         {/* Milli's feet sit on the ground line of the scenery. */}
         <View pointerEvents="none" style={{ position: 'absolute', left: centre - mascot / 2, top: ground - mascot * 0.9 }}>
-          <Appear exit={false}>
+          <Appear>
             <Character id="milli" expression={hello.line.expression} size={mascot} />
           </Appear>
         </View>
@@ -80,7 +80,7 @@ function Front() {
           <IconButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
         </View>
 
-        <Appear exit={false} from="above" style={{ position: 'absolute', left: centre - cw / 2, width: cw, top: insets.top + (side ? 12 : Math.max(64, height * 0.09)), alignItems: 'center', gap: 4 }}>
+        <Appear from="above" style={{ position: 'absolute', left: centre - cw / 2, width: cw, top: insets.top + (side ? 12 : Math.max(64, height * 0.09)), alignItems: 'center', gap: 4 }}>
           <Pressable accessibilityRole="header" accessibilityLabel="Millis" delayLongPress={800} onLongPress={__DEV__ ? () => router.push('/debug') : undefined}>
             <Wordmark height={wordH} />
           </Pressable>
@@ -98,7 +98,7 @@ function Front() {
               Best reaction <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18 }} color="#FFE39A">{Math.round(bestRt)} ms</AppText>
             </AppText>
           ) : null}
-          <Appear exit={false} delay={MOTION.stagger}>
+          <Appear delay={MOTION.stagger}>
             <Button
               testID="play"
               label={fresh ? 'Play' : `Play level ${checkpoint}`}
@@ -109,7 +109,7 @@ function Front() {
               onPress={() => router.push({ pathname: '/play', params: { start: String(checkpoint) } })}
             />
           </Appear>
-          <Appear exit={false} delay={MOTION.stagger * 2} style={{ flexDirection: 'row', gap: 10 }}>
+          <Appear delay={MOTION.stagger * 2} style={{ flexDirection: 'row', gap: 10 }}>
             <Button stacked variant="secondary" icon="map" label="Levels" onPress={() => router.push('/map')} style={{ flex: 1 }} />
             <Button stacked variant="secondary" icon="cast" label="Cast" onPress={() => router.push('/cast')} style={{ flex: 1 }} />
             <Button stacked variant="secondary" icon="stats" label="Stats" onPress={() => router.push('/stats')} style={{ flex: 1 }} />

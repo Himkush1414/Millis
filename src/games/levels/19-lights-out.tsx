@@ -30,11 +30,12 @@ interface Seq {
 function Light({ i, seq, soft }: { i: number; seq: Seq; soft: boolean }) {
   const clock = useClock();
   const on = seq.onTimes[i] as number;
+  const { outAt, abort } = seq;
   const st = useAnimatedStyle(() => {
     const t = clock.value;
-    const lit = t >= on && t < seq.outAt;
+    const lit = t >= on && t < outAt;
     let blink = 0;
-    if (seq.abort && t >= seq.outAt && t < seq.outAt + 900) blink = soft ? 0.6 : Math.floor((t - seq.outAt) / 150) % 2 === 0 ? 1 : 0.2;
+    if (abort && t >= outAt && t < outAt + 900) blink = soft ? 0.6 : Math.floor((t - outAt) / 150) % 2 === 0 ? 1 : 0.2;
     return { opacity: lit ? 1 : blink, backgroundColor: blink > 0 ? AMBER : ACCENT };
   });
   return (

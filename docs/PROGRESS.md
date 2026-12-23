@@ -23,6 +23,17 @@ export on its own first.
 | [12](https://github.com/Himkush1414/Millis/pull/12) | `design/journey` | Four new mechanics, verbs, story, relief levels, retry | merged 2026-12-23 |
 | [13](https://github.com/Himkush1414/Millis/pull/13) | `polish/final` | Saves that cannot be read are never overwritten, docs | merged 2026-12-23 |
 | [14](https://github.com/Himkush1414/Millis/pull/14) | `polish/tall-phones` | MIT license, games use the whole height of tall phones | merged 2026-12-23 |
+| [15](https://github.com/Himkush1414/Millis/pull/15) | `fix/worklet-warnings` | Phone warnings: no objects in worklets, exits get their own view, guards | merged 2026-12-23 |
+
+## Polish round 2 (from the owner's phone test)
+
+Motion too cartoonish, characters not there yet, sound not right, levels and progress not shown well enough, two Metro warnings.
+
+- [x] A Warnings fixed at the cause, with lint rules, a runtime guard and a test of every screen. Why: `docs/DECISIONS.md` §25.
+- [ ] B Motion (`design/motion`)
+- [ ] C Characters (`design/characters`)
+- [ ] D Levels and progress (`design/progress`)
+- [ ] E Sound (`design/audio`)
 
 ## Phases
 
@@ -41,15 +52,14 @@ export on its own first.
 
 ## Exact next step
 
-A person plays it on a phone (list below). Then tune from what they say, most likely in this order: the four new games
-(5, 8, 25, 30), how loud each sound is, how strong the vibration is. After that, real billing.
+Round 2, in order: A, B, C, D, E. The unticked line above with NOW says where the work is.
 
 ## Working rules
 
 - One branch and one pull request per phase, into `main`. Merge one at a time once the full check passes, never force-push, never print the token.
 - One small change per commit. Push with `scripts/push.sh` after every commit, then `git fetch` and
   confirm that local and origin are equal.
-- Under WSL run it as `scripts/fast.sh bash scripts/check.sh --full`: about 35 s instead of minutes. The copy lives in
+- On a busy computer add `CHECK_JOBS=4`. Under WSL, `scripts/fast.sh bash scripts/check.sh --full` is the quick way: about 35 s instead of minutes. The copy lives in
   `~/.millis-check` and can be deleted at any time.
 - Before a push: `scripts/check.sh --full` on the tree being pushed. Look at a screenshot of anything visual.
 - `node scripts/shots.mjs jobs.json outdir` photographs the web build. Start the dev server from

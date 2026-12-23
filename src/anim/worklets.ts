@@ -18,8 +18,10 @@
  *    so any write to a captured object throws on web and in Jest too.
  *
  * Rule for worklets: capture only numbers, strings, booleans, shared values, worklet
- * functions and data that never changes after it is created. Pass changing fields as
- * separate primitive props so a re-render hands the worklet the new value.
+ * functions and arrays of numbers that never change after they are created. Never an object:
+ * copy the fields you need into local constants before the worklet. Two guards enforce it: the
+ * `millis/worklet-captures` lint rule on the code, and `assertPlainCaptures` on the real
+ * captures in dev builds and in every test that renders a game or a screen.
  */
 import { isSharedValue, useAnimatedStyle as reanimatedUseAnimatedStyle } from 'react-native-reanimated';
 import { strictWorkletCaptures } from '@/dev/flags';
@@ -100,7 +102,36 @@ export function freezeCaptures(worklet: WorkletLike): void {
   for (const v of values) lockDeep(v);
 }
 
+/** What native can copy without surprises: numbers, strings, booleans, shared values, and arrays of those. */
+function isPlainData(v: unknown): boolean {
+  if (v === null || (typeof v !== 'object' && typeof v !== 'function')) return true;
+  if (typeof v === 'function') return true; // checked by name below
+  return isSharedValue(v) || (Array.isArray(v) && v.every(isPlainData));
+}
+
+/**
+ * Throws when an app worklet captures an object, naming the variable. Reading `game.t0` inside a
+ * worklet captures all of `game`: native copies it once and never sees a later change, or, for
+ * anything that is not a plain literal, warns "Cannot copy value of type Object" and hands the
+ * worklet `undefined`. Take the field out first: `const { t0 } = game;`.
+ */
+export function assertPlainCaptures(worklet: WorkletLike, seen = new Set<WorkletLike>()): void {
+  const c = worklet.__closure;
+  if (!c || seen.has(worklet)) return;
+  seen.add(worklet);
+  for (const [name, v] of Object.entries(c)) {
+    if (typeof v === 'function') {
+      if (isAppWorklet(v as WorkletLike)) assertPlainCaptures(v as WorkletLike, seen);
+    } else if (!isPlainData(v)) {
+      throw new TypeError(`A worklet captured the object '${name}'. Copy the fields it needs into local constants first (see src/anim/worklets.ts).`);
+    }
+  }
+}
+
 export function useAnimatedStyle<S extends object>(updater: () => S) {
-  if (__DEV__ && strictWorkletCaptures()) freezeCaptures(updater as WorkletLike);
+  if (__DEV__ && strictWorkletCaptures()) {
+    assertPlainCaptures(updater as WorkletLike);
+    freezeCaptures(updater as WorkletLike);
+  }
   return reanimatedUseAnimatedStyle(updater as any);
 }

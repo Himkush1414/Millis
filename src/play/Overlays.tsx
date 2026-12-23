@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { Appear, celebrateSpring, easeOut, exitFade, MOTION, useReduceMotion } from '@/anim/motion';
+import { Appear, celebrateSpring, easeOut, exitFade, FadeAway, MOTION, useReduceMotion } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import type { TierInfo } from '@/engine/tiers';
@@ -179,7 +179,8 @@ export function Toasts({ items, hold, onDone }: { items: readonly ToastItem[]; h
   return (
     <Zoom pointerEvents="none">
       <ToastPlace>
-      <Appear key={t.id} from="above">
+      <FadeAway key={t.id}>
+      <Appear from="above">
         <View style={styles.toast}>
           <View style={[styles.toastIcon, { backgroundColor: t.color }]}>
             <Icon name={t.icon} size={20} color={palette.ink} />
@@ -187,6 +188,7 @@ export function Toasts({ items, hold, onDone }: { items: readonly ToastItem[]; h
           <AppText variant="body" numberOfLines={1} style={{ fontFamily: fonts.bodyBold, flexShrink: 1 }}>{t.text}</AppText>
         </View>
       </Appear>
+      </FadeAway>
       </ToastPlace>
     </Zoom>
   );
