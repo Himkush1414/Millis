@@ -1,5 +1,5 @@
 /**
- * Key shop. ⚠️ DEMO ONLY — backed by MockPurchaseService (src/engine/purchase.ts).
+ * Key shop. The test shop (src/engine/purchase.ts) shows in development and preview builds only.
  * No real money is involved. See docs/DECISIONS.md for adding Google Play Billing.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -90,7 +90,7 @@ export default function Shop() {
         </Card>
       ))}
 
-      {purchaseService.isMock ? <AppText variant="small" sign align="center">Test shop: nothing is charged.</AppText> : null}
+      {purchaseService.notice ? <AppText variant="small" sign align="center">{purchaseService.notice}</AppText> : null}
     </Screen>
   );
 }
