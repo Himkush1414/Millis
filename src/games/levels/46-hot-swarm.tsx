@@ -1,6 +1,6 @@
 /**
- * Level 46 — Hot Swarm. A swarm of dots drifts around. When one turns into a STAR, tap it
- * before it cools. Dots that turn into DIAMONDS are decoys — leave them. Plain dots are off-limits.
+ * Level 46 — Hot Swarm. A swarm of balls drifts over the fire. When one turns into a STAR, tap it
+ * before it cools. Balls that turn into DIAMONDS are decoys: leave them. Plain balls are off-limits.
  */
 import { useMemo } from 'react';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
@@ -104,7 +104,7 @@ function HotSwarm({ api }: GameProps) {
         return;
       }
       if (best.kind === 'plain') {
-        api.fail('That dot was not hot', { x, y });
+        api.fail('That ball was not hot yet', { x, y });
         return;
       }
       if (p.t > best.since + best.win) {
@@ -131,8 +131,8 @@ export default defineGame({
   level: 46,
   title: 'Hot Swarm',
   verb: 'Stars only',
-  rule: 'Tap the dots that turn into stars.',
-  hint: 'Be quick, stars cool off. Diamonds are decoys, and plain dots are not ready.',
+  rule: 'Tap the balls that turn into stars.',
+  hint: 'Be quick, stars cool off. Diamonds are decoys, and plain balls are not ready.',
   category: 'go-no-go',
   inputs: ['tap'],
   rtBase: 420,

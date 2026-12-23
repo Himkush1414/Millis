@@ -77,7 +77,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | 43 | **Meteor Shield** | Drag around the core to block every meteor. | drag (rotate) | A meteor hits the core | meteor speed, simultaneous meteors, shield arc | track / dodge |
 | 44 | **Beat Lanes** | Tap each lane as its note crosses the line. | tap (rhythm) | Off-beat tap, empty-lane tap, missed note | tempo, chords, tolerance | rhythm |
 | 45 | **Split Focus** | Left: GO lights. Right: sparks. Both at once. | multi-touch | Any mistake on either side | window, event overlap | dual task |
-| 46 | **Hot Swarm** | Tap dots that turn into stars. Never the diamonds. | tap (tracking) | Tapping a diamond or a plain dot, or a star cools off | swarm speed, decoy ratio, window | go/no-go / track |
+| 46 | **Hot Swarm** | Tap balls that turn into stars. Never the diamonds. | tap (tracking) | Tapping a diamond or a plain ball, or a star cools off | swarm speed, decoy ratio, window | go/no-go / track |
 | 47 | **Reflex Duel** | Your rival feints. Tap only when it truly draws. | tap | Tapping on a feint, or losing the draw | window, feint count, feint realism | fake-out |
 | 48 | **Pitch Sort** | High tone: tap the top. Low tone: tap the bottom. | audio cue (choice) | Wrong half, or too slow | window, pitch gap, misleading arrows | audio cue / choice |
 | 49 | **Task Switch** | Circle frame: tap the bigger number. Square: the smaller. | tap (rule switch) | Wrong number, or too slow | window, switch rate | task switching |
