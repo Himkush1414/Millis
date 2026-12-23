@@ -71,7 +71,7 @@ export function Countdown({ onDone, label }: { onDone: () => void; label?: strin
   }, []);
   return (
     <Zoom pointerEvents="none" style={styles.center}>
-      <Animated.View key={n} entering={FadeIn.duration(120)} exiting={FadeOut.duration(100)} style={styles.count}>
+      <Animated.View key={n} entering={FadeIn.duration(MOTION.quickMs)} exiting={FadeOut.duration(MOTION.quickMs)} style={styles.count}>
         <AppText style={{ fontFamily: fonts.display, fontSize: 64, lineHeight: 76 }} align="center">{n}</AppText>
       </Animated.View>
       {label ? <AppText variant="heading" sign style={{ marginTop: 14 }}>{label}</AppText> : null}
@@ -105,12 +105,18 @@ export function ClearBanner({ avgMs, bestMs, showComparison }: { avgMs: number |
   );
 }
 
+/** Long enough to read a title and one rule. */
+const NEXT_FLASH_MS = 1600;
+
 /** Beast Mode and above: the next game flashes in almost instantly. */
-export function NextFlash({ level, def, theme, reduceFlashing }: { level: number; def: GameDef; theme: TierTheme; reduceFlashing: boolean }) {
+export function NextFlash({ level, def, theme, reduceFlashing, onDone }: { level: number; def: GameDef; theme: TierTheme; reduceFlashing: boolean; onDone: () => void }) {
   const flash = useSharedValue(reduceFlashing ? 0 : 0.35);
   useEffect(() => {
-    flash.value = withTiming(0, { duration: 320, easing: easeOut });
-  }, [flash]);
+    flash.value = withTiming(0, { duration: MOTION.flashMs, easing: easeOut });
+    const t = setTimeout(onDone, NEXT_FLASH_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
     <Scrim tone="soft">

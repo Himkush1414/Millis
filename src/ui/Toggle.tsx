@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useSharedValue, withTiming } from 'react-native-reanimated';
-import { easeOut } from '@/anim/motion';
+import { easeOut, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
@@ -18,7 +18,7 @@ const TRAVEL = W - KNOB - 8;
 export function Toggle({ label, desc, value, onChange }: { label: string; desc?: string; value: boolean; onChange: (v: boolean) => void }) {
   const p = useSharedValue(value ? 1 : 0);
   useEffect(() => {
-    p.value = withTiming(value ? 1 : 0, { duration: 150, easing: easeOut });
+    p.value = withTiming(value ? 1 : 0, { duration: MOTION.quickMs, easing: easeOut });
   }, [p, value]);
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * TRAVEL }] }));
   const on = useAnimatedStyle(() => ({ opacity: p.value }));

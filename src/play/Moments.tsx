@@ -163,7 +163,7 @@ export function TierStinger({ tier, talk, onDone, reduceFlashing }: { tier: Tier
     Audio.play(STINGER[tier.id] ?? 'stinger_legendary');
     haptic('streak');
     Audio.duck(0.4);
-    flash.value = withTiming(0, { duration: 450, easing: easeOut });
+    flash.value = withTiming(0, { duration: MOTION.flashMs, easing: easeOut });
     const t = setTimeout(() => {
       Audio.duck(1);
       onDone();

@@ -30,6 +30,7 @@ import { SceneView } from '@/games/scenes';
 import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic, type Talk } from '@/play/Moments';
 import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts } from '@/play/Overlays';
+import { backAction, canPause, needsCountdown, type Step } from '@/play/interrupt';
 import { dropToast, pushToast, type ToastItem } from '@/play/toastQueue';
 import { playLayout } from '@/stage/layout';
 import { nextAttempt, onFail, onLevelClear, onLevelReached, onLevelStart, onReaction, onRunEnd, onRunStart, spendKeyForRevive, type LevelStartEvents } from '@/store/actions';
@@ -37,10 +38,6 @@ import { getSave, useSave, useSaveProblem } from '@/store/store';
 import { palette, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
 import { TierThemeContext } from '@/ui/ThemeContext';
-
-type Step =
-  | 'intro' | 'countdown' | 'flash' | 'play' | 'clear' | 'breather' | 'milestone' | 'stinger'
-  | 'cinematic30' | 'cinematic50' | 'fail' | 'reviveCount';
 
 /** Full-screen moments: the game layer is hidden under these so its text never shows through. */
 const COVERING_STEPS: ReadonlySet<Step> = new Set<Step>(['breather', 'milestone', 'stinger', 'cinematic30', 'cinematic50', 'fail']);
@@ -137,12 +134,8 @@ export default function Play() {
     setStep(mode);
     if (mode === 'flash') {
       Audio.play('beast_flash');
-      later(1600, () => {
-        dispatch({ type: 'begin' });
-        setStep('play');
-      });
     }
-  }, [announce, dispatch, later]);
+  }, [announce]);
 
   // First level of the run.
   useEffect(() => {
@@ -235,27 +228,27 @@ export default function Play() {
 
   // ── pause handling ──
   const pause = useCallback(() => {
-    if (step === 'play' && !paused) {
-      setPaused(true);
-      Audio.play('ui_close');
-    }
+    // Between the last hit and the next card nothing is running, so there is nothing to pause.
+    if (!canPause(step) || paused || (step === 'play' && runRef.current.phase !== 'playing')) return;
+    setPaused(true);
+    setResuming(false);
+    Audio.play('ui_close');
   }, [step, paused]);
+  const resume = useCallback(() => {
+    setPaused(false);
+    if (needsCountdown(step)) setResuming(true);
+  }, [step]);
+  // The app may already be in the background when a step begins.
+  useEffect(() => {
+    if (AppState.currentState === 'background') pause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') pause();
     });
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (step === 'play') {
-        pause();
-        return true;
-      }
-      return false;
-    });
-    return () => {
-      sub.remove();
-      back.remove();
-    };
-  }, [pause, step]);
+    return () => sub.remove();
+  }, [pause]);
 
   const endRun = useCallback(() => {
     onRunEnd(runRef.current.levelsCleared, Date.now() - runStart.current);
@@ -266,6 +259,17 @@ export default function Play() {
     Audio.music('menu');
     router.replace('/menu');
   }, [endRun]);
+
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      const action = backAction(step, paused);
+      if (action === 'resume') resume();
+      else if (action === 'pause') pause();
+      else if (action === 'quit') quit();
+      return true;
+    });
+    return () => back.remove();
+  }, [step, paused, pause, resume, quit]);
 
   const retry = useCallback(() => {
     endRun();
@@ -337,17 +341,19 @@ export default function Play() {
         {step === 'intro' ? (
           <IntroCard level={level} def={def} tier={tier} theme={theme} needsSoundWarning={needsSoundWarning} onReady={() => setStep('countdown')} />
         ) : null}
-        {step === 'countdown' ? (
+        {step === 'countdown' && !paused ? (
           <Countdown label={def.title} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
         ) : null}
-        {step === 'flash' ? <NextFlash level={level} def={def} theme={theme} reduceFlashing={settings.reduceFlashing} /> : null}
+        {step === 'flash' && !paused ? (
+          <NextFlash level={level} def={def} theme={theme} reduceFlashing={settings.reduceFlashing} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
+        ) : null}
         {resuming ? <Countdown label="Get ready" onDone={() => setResuming(false)} /> : null}
-        {step === 'reviveCount' ? (
+        {step === 'reviveCount' && !paused ? (
           <Countdown label="You're back in" onDone={() => { dispatch({ type: 'resume' }); setStep('play'); }} />
         ) : null}
         {step === 'clear' ? <ClearBanner avgMs={avgMs} bestMs={newBest} showComparison={settings.showRtComparison} /> : null}
 
-        {step === 'breather' && talk ? (
+        {step === 'breather' && talk && !paused ? (
           <Breather
             cleared={level}
             next={level + 1}
@@ -412,10 +418,7 @@ export default function Play() {
             title={def.title}
             progress={run.progress}
             target={run.target}
-            onResume={() => {
-              setPaused(false);
-              setResuming(true);
-            }}
+            onResume={resume}
             onQuit={quit}
             quitNote={`Next run starts at level ${retryLevelFor(level)}`}
           />

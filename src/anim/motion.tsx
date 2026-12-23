@@ -17,6 +17,10 @@ import { useSave } from '@/store/store';
 export const MOTION = {
   enterMs: 220,
   exitMs: 150,
+  /** Small state changes: a toggle, a countdown digit, a bar filling. */
+  quickMs: 120,
+  /** The colour wash of a new tier or the next game. Off with Reduce flashing. */
+  flashMs: 320,
   slidePx: 10,
   scaleFrom: 0.98,
   press: { downMs: 60, upMs: 120 },
