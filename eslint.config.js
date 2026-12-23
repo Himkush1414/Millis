@@ -29,13 +29,18 @@ module.exports = defineConfig([
           name: 'react-native-reanimated',
           importNames: ['useAnimatedStyle', 'useDerivedValue', 'useAnimatedProps', 'useAnimatedReaction'],
           message: "Import worklet hooks from '@/anim/worklets' (see the comment at the top of that file).",
+        }, {
+          name: 'react-native-reanimated',
+          importNames: ['withSpring', 'withDecay', 'BounceIn', 'BounceOut', 'ZoomIn', 'ZoomOut', 'StretchInX', 'StretchOutX', 'SlideInUp', 'SlideInDown', 'LinearTransition'],
+          message: 'Millis has no springs, bounces or stretches: use Appear, Celebrate or withTiming with a curve from src/anim/motion.tsx.',
         }],
       }],
+      'no-restricted-properties': ['error', ...['bounce', 'elastic', 'back'].map((property) => ({ object: 'Easing', property, message: 'No bounce: use a curve from src/anim/motion.tsx.' }))],
     },
   },
   {
     // Screens and overlays share one set of timings, so nothing feels like it came from another app.
-    files: ['src/play/**/*.tsx', 'src/ui/**/*.tsx', 'src/app/**/*.tsx'],
+    files: ['src/play/**/*.tsx', 'src/ui/**/*.tsx', 'src/app/**/*.tsx', 'src/fx/**/*.tsx'],
     ignores: ['src/app/index.tsx'], // the splash is timed to the hit in its sound
     rules: {
       'no-restricted-syntax': ['error',

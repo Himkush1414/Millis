@@ -211,3 +211,22 @@ got a new mechanic; 25 is now Sand Tower and 30 is Zenith's Trial. Old saves are
 - **Layout animations get their own view.** `Appear` faded in with an animated style and out with `exiting`, both on one view, and
   both own opacity. `Appear` now only enters; `FadeAway` is a wrapper that only leaves. Lint rule: `millis/layout-animation-wrapper`.
 - Nothing is hidden with LogBox.
+
+## 26. Light, not bounce (2026-12-23)
+
+The owner's phone test said the motion looked like a cartoon. This replaces "Toybox, not glass" in §22.
+
+- **One system.** Three curves, a handful of timings, one entrance (`Appear`), one exit (`FadeAway`), one rare entrance
+  (`Celebrate`). The spec and its sources are in `docs/RESEARCH-MOTION.md`. Lint rejects springs, bounces, zooms and stretches.
+- **A hit is light.** A bloom in the game's colour, one thin ring, six fine motes, and one dark plate with the time and grade.
+  Particles kept each game's own shape, at about a third of the size. The bloom is at full strength in its first frame, so the
+  answer never lags the finger.
+- **A miss does not shake.** Red light at the edges says "something went wrong", a thin mark says where. The shake hid the very
+  thing the player wanted to see.
+- **Confetti is gone.** Milestones and endings get light behind the title and a few drifting points.
+- **Thinner edges.** The thick lips and glossy highlights made everything look like plastic toys. Pieces now have light from above, a
+  darker foot and a fine rim.
+- **Speech appears whole.** Typed letters made people wait for a sentence they could already have read.
+- **No Skia.** Its web engine is 2.9 MB gzipped against 624 KB for all our JavaScript. Three small pictures (59 KB together, drawn by
+  `scripts/generate-fx.mjs`) give the soft light. No live blur, because it costs a full pass every frame.
+- **Cost.** Four pooled bursts of nine views, moved only by transform and opacity. Frame rate on a real phone is assumed, not measured.

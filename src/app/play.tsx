@@ -25,6 +25,7 @@ import { attemptSeed, hashSeed } from '@/engine/rng';
 import { canRevive, createRun, runReducer, type RunAction, type RunState } from '@/engine/run';
 import { hasBreatherAfter, isTierEntry, milestoneAfter, tierFor } from '@/engine/tiers';
 import { average } from '@/engine/timing';
+import { Light } from '@/fx/Light';
 import { currentStreak, GameHost, resetStreak } from '@/games/kit/GameHost';
 import { gameForLevel } from '@/games/registry';
 import { SceneView } from '@/games/scenes';
@@ -321,6 +322,8 @@ export default function Play() {
 
         <Animated.View pointerEvents={covered ? 'none' : 'box-none'} style={[StyleSheet.absoluteFill, gameLayerStyle]}>
           <SceneView id={def.id} width={width} height={height} stageX={place.x} stageY={place.y + place.sceneDrop * place.scale} scale={place.scale} />
+          {/* Quiet corners: depth, and the eye stays on the play. */}
+          <Light kind="vignette" color={palette.ink} opacity={0.5} style={{ left: 0, top: 0, width, height }} />
           {/* The whole screen under the HUD takes touches, not only the stage. */}
           <View style={{ position: 'absolute', left: 0, right: 0, top: layout.hudTop, bottom: 0 }}>
             <GameHost

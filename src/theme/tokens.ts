@@ -92,17 +92,10 @@ export const type = {
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, x3: 32, x4: 40, x5: 56 } as const;
 export const radius = { sm: 10, md: 16, lg: 24, xl: 32, pill: 999 } as const;
 
-/** Depth: a solid lip under every raised thing, instead of shadows or glow. Pressing closes it. */
-export const LIP = { lg: 7, md: 6, sm: 4 } as const;
-
-/** Durations in ms. Curves and springs live in src/anim/motion.tsx. */
-export const motion = {
-  instant: 90,
-  fast: 150,
-  base: 220,
-  slow: 400,
-  cinematic: 900,
-} as const;
+/** Depth: a fine darker edge under a raised thing. It reads as thickness, not as a toy key. */
+export const LIP = { lg: 3, md: 3, sm: 2 } as const;
+/** The light a raised thing catches along its top edge, and around a panel. */
+export const EDGE = { top: 'rgba(255,255,255,0.28)', panel: 'rgba(255,255,255,0.10)' } as const;
 
 /** Minimum touch target (dp). */
 export const TOUCH_MIN = 48;

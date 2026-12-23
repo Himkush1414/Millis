@@ -3,12 +3,11 @@
  *  - a paused-aware game clock (JS authority, mirrored to a shared value every frame),
  *  - a frame ticker and pointer events in stage units,
  *  - the GameApi (success / fail / sfx / rng / difficulty),
- *  - feedback FX (bursts, ms pop-ups, miss markers, shake).
+ *  - feedback FX (bursts, ms pop-ups, miss markers).
  */
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
-import { useAnimatedStyle } from '@/anim/worklets';
+import { useSharedValue } from 'react-native-reanimated';
 import { Audio, inTune, type SoundName } from '@/audio';
 import { SOUNDS } from '@/audio/manifest';
 import { haptic } from '@/audio/haptics';
@@ -67,7 +66,6 @@ function GameHostImpl(props: GameHostProps) {
 
   const clock = useSharedValue(0);
   const fx = useRef<FxHandle>(null);
-  const shake = useSharedValue(0);
 
   // ── clock ──
   const timeRef = useRef({ base: perfNow(), pausedAt: perfNow() as number | null, pausedTotal: 0, last: 0 });
@@ -143,10 +141,6 @@ function GameHostImpl(props: GameHostProps) {
         fx.current?.flash();
         Audio.play(soundName('miss'));
         haptic('fail');
-        if (!propsRef.current.reduceMotion) {
-          // One short shake of the play field only: 180 ms, at most 6 px.
-          shake.value = withSequence(withTiming(-6, { duration: 40 }), withTiming(5, { duration: 45 }), withTiming(-3, { duration: 45 }), withTiming(0, { duration: 50 }));
-        }
         propsRef.current.onFail(reason, lateByMs, at);
       },
       sfx: (kind, gain = 1, rate = 1) => Audio.play(soundName(kind), gain, inTune(rate)),
@@ -254,14 +248,13 @@ function GameHostImpl(props: GameHostProps) {
     };
   }, [runtime]);
 
-  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
   const Game = def.Component;
   const { width: boxW, height: boxH, x: atX, y: atY } = props.frame ?? { width: STAGE_W * scale, height: STAGE_H * scale, x: 0, y: 0 };
 
   return (
     <GameRuntimeContext.Provider value={runtime}>
       <View style={{ width: boxW, height: boxH }}>
-        <Animated.View style={[StyleSheet.absoluteFill, shakeStyle]} pointerEvents="none">
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <View
             style={{
               position: 'absolute',
@@ -273,9 +266,9 @@ function GameHostImpl(props: GameHostProps) {
             }}
           >
             <Game api={runtime.api} />
-            <FxLayer ref={fx} reduceMotion={props.reduceMotion} reduceFlashing={props.reduceFlashing} kind={def.burst} accent={def.accent} />
+            <FxLayer ref={fx} reduceMotion={props.reduceMotion} reduceFlashing={props.reduceFlashing} kind={def.burst} accent={def.accent} field={{ x: -atX / scale, y: -atY / scale - 160 / scale, w: boxW / scale, h: (boxH + 160) / scale }} />
           </View>
-        </Animated.View>
+        </View>
         <InputSurface
           scale={scale}
           onDown={(p) => dispatch('down', p)}

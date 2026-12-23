@@ -2,12 +2,12 @@
  * The in-run moments: breather, tier stinger, milestone, fail, and the two endings. They
  * stand in the tier's own scenery. One rule for all of them: the player's result first, a
  * character who reacts to it, then one clear action. Only milestones and the endings
- * celebrate (confetti, one gentle overshoot).
+ * celebrate: light comes up behind the title and a few points of it drift away.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { Appear, easeOut, MOTION } from '@/anim/motion';
+import Animated, { useSharedValue, withTiming } from 'react-native-reanimated';
+import { Appear, Celebrate, ease, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
@@ -16,9 +16,9 @@ import { Character } from '@/characters/Character';
 import { SpeechBubble } from '@/characters/SpeechBubble';
 import { plural } from '@/engine/plural';
 import { isCheckpoint, type CastId } from '@/engine/progress';
-import { createRng } from '@/engine/rng';
 import { BREATHER_SECONDS, type TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
+import { Halo, Light, Motes } from '@/fx/Light';
 import type { GameDef } from '@/games/kit/types';
 import { contentWidth } from '@/stage/layout';
 import { useScreen } from '@/stage/zoom';
@@ -28,43 +28,12 @@ import { Card } from '@/ui/Card';
 import { GameCard, InputChips } from '@/ui/GameCard';
 import { Icon } from '@/ui/Icon';
 import { AppText } from '@/ui/Text';
-import { Celebrate, Scrim } from './Overlays';
+import { Scrim } from './Overlays';
 
 export interface Talk {
   speaker: CastId;
   text: string;
   expression: Expression;
-}
-
-// ───────────────────────────── confetti (celebrations only) ─────────────────────────────
-
-function ConfettiPiece({ x, delay, color, w, h, drift, spin, dur }: { x: number; delay: number; color: string; w: number; h: number; drift: number; spin: number; dur: number }) {
-  const p = useSharedValue(0);
-  useEffect(() => {
-    // One fall, then gone. Never loops.
-    p.value = withDelay(delay, withTiming(1, { duration: dur, easing: Easing.in(Easing.quad) }));
-  }, [p, delay, dur]);
-  const style = useAnimatedStyle(() => ({
-    opacity: p.value === 0 ? 0 : p.value < 0.85 ? 1 : (1 - p.value) / 0.15,
-    transform: [{ translateX: x + Math.sin(p.value * 5 + drift) * 24 }, { translateY: -30 + p.value * (h + 60) }, { rotate: `${p.value * spin}deg` }],
-  }));
-  return <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: w * 1.8, borderRadius: 1.5, backgroundColor: color }, style]} />;
-}
-
-export function Confetti({ colors, count = 28, reduceMotion }: { colors: string[]; count?: number; reduceMotion: boolean }) {
-  const { width, height } = useScreen();
-  const pieces = useMemo(() => {
-    const r = createRng(count * 31);
-    return Array.from({ length: count }, (_, i) => ({ x: r.range(0, width), delay: r.range(0, 900), color: colors[i % colors.length] as string, w: r.range(5, 9), drift: r.range(0, 6), spin: r.range(180, 540) * r.sign(), dur: r.range(2200, 3400) }));
-  }, [colors, count, width]);
-  if (reduceMotion) return null;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {pieces.map((p, i) => (
-        <ConfettiPiece key={i} {...p} h={height} />
-      ))}
-    </View>
-  );
 }
 
 // ───────────────────────────── shared pieces ─────────────────────────────
@@ -125,7 +94,7 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
 
   return (
     <Scrim>
-      {milestone ? <Confetti colors={[theme.primary, theme.secondary, '#FFFFFF']} reduceMotion={reduceMotion} /> : null}
+      {milestone ? <Motes colors={[theme.primary, theme.secondary, '#FFFFFF']} count={12} /> : null}
       <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
         <View style={[styles.col, { width: cw, gap: height < 700 ? 10 : 16 }]}>
           <Appear>
@@ -158,12 +127,12 @@ const STINGER: Record<string, 'stinger_rising' | 'stinger_beast' | 'stinger_beyo
 export function TierStinger({ tier, talk, onDone, reduceFlashing }: { tier: TierInfo; talk: Talk; onDone: () => void; reduceFlashing: boolean }) {
   const theme = tierThemes[tier.id];
   const size = useCastSize(0.34);
-  const flash = useSharedValue(reduceFlashing ? 0 : 0.4);
+  const flash = useSharedValue(reduceFlashing ? 0 : 0.85);
   useEffect(() => {
     Audio.play(STINGER[tier.id] ?? 'stinger_legendary');
     haptic('streak');
     Audio.duck(0.4);
-    flash.value = withTiming(0, { duration: MOTION.flashMs, easing: easeOut });
+    flash.value = withTiming(0, { duration: MOTION.flashMs, easing: ease.move });
     const t = setTimeout(() => {
       Audio.duck(1);
       onDone();
@@ -174,7 +143,9 @@ export function TierStinger({ tier, talk, onDone, reduceFlashing }: { tier: Tier
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   return (
     <Scrim>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.primary }, flashStyle]} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, flashStyle]}>
+        <Light kind="vignette" color={theme.primary} style={styles.cover} />
+      </Animated.View>
       <View style={[styles.col, styles.inset, { gap: 26 }]}>
         <Appear>
           <Sign over={`Levels ${tier.firstLevel} to ${tier.lastLevel}`} title={tier.name} size={44} />
@@ -200,9 +171,10 @@ export function Milestone({ level, theme, talk, major, checkpoint, onDone, reduc
   }, []);
   return (
     <Scrim>
-      <Confetti colors={[theme.primary, theme.secondary, '#FFFFFF']} count={major ? 36 : 22} reduceMotion={reduceMotion} />
+      <Motes colors={[theme.primary, theme.secondary, '#FFFFFF']} count={major ? 18 : 12} />
       <View style={[styles.col, styles.inset, { gap: 22 }]}>
         <Celebrate>
+          <Halo color={theme.primary} size={520} />
           <Sign over={checkpoint ? 'Checkpoint cleared' : 'Milestone'} title={`Level ${level}`} size={major ? 50 : 44} />
         </Celebrate>
         <Appear delay={MOTION.stagger * 6}>
@@ -289,9 +261,10 @@ export function BeyondHumanCinematic({ onDone, reduceMotion, bestMs }: { onDone:
   const size = useCastSize(0.26);
   return (
     <Scrim>
-      <Confetti colors={[t.primary, t.secondary, '#FFFFFF']} count={40} reduceMotion={reduceMotion} />
+      <Motes colors={[t.primary, t.secondary, '#FFFFFF']} count={18} />
       <View style={[styles.col, styles.inset, { gap: 20 }]}>
         <Celebrate>
+          <Halo color={t.primary} size={520} />
           <Sign over="Level 30 cleared" title="Beyond Human" size={31} />
         </Celebrate>
         <View style={{ height: size, alignItems: 'center' }}>
@@ -329,10 +302,11 @@ export function UltimateCinematic({ onDone, reduceMotion, stats }: { onDone: () 
   const t = tierThemes.beyond;
   return (
     <Scrim>
-      <Confetti colors={[t.primary, t.secondary, palette.gold]} count={48} reduceMotion={reduceMotion} />
+      <Motes colors={[t.primary, t.secondary, palette.gold]} count={18} />
       <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
         <View style={[styles.col, { gap: 22 }]}>
           <Celebrate>
+            <Halo color={t.primary} size={520} />
             <Sign over="All 50 levels cleared" title="You reached the limit" size={34} />
           </Celebrate>
           <View style={{ flexDirection: 'row', justifyContent: 'center', height: each }}>
@@ -381,6 +355,7 @@ const styles = StyleSheet.create({
   col: { width: '100%', maxWidth: 480 },
   /** For moments that do not scroll, so nothing touches the screen's edges. */
   inset: { paddingHorizontal: 16, maxWidth: 512 },
-  track: { height: 14, borderRadius: 7, backgroundColor: palette.lip, overflow: 'hidden' },
-  fill: { height: 14, borderRadius: 7, backgroundColor: '#FFE066' },
+  cover: { left: 0, top: 0, width: '100%', height: '100%' },
+  track: { height: 8, borderRadius: 4, backgroundColor: palette.lip, overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4, backgroundColor: '#FFE066' },
 });
