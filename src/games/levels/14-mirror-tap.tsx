@@ -100,7 +100,7 @@ function MirrorTap({ api }: GameProps) {
           <ApproachRing key={`r${s.id}`} x={s.x} y={s.y} size={R * 2} t0={s.t0} window={s.win} color="#D6F2FF" />
         </>
       ) : null}
-      <StageText x={STAGE_W / 2} y={STAGE_H - 70} size={30} color="rgba(255,255,255,0.88)">tap the reflection, not the star</StageText>
+      <StageText x={STAGE_W / 2} y={STAGE_H - 70} size={30} color="rgba(255,255,255,0.88)">Tap the reflection, not the star</StageText>
     </>
   );
 }

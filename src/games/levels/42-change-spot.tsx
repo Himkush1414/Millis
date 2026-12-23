@@ -123,7 +123,7 @@ function ChangeSpot({ api }: GameProps) {
           ))
         : null}
       {r ? <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={1230} width={600} t0={r.findAt} dur={r.win} color={ACCENT} /> : null}
-      <StageText x={STAGE_W / 2} y={210} size={32} color="rgba(255,255,255,0.88)">spot the change</StageText>
+      <StageText x={STAGE_W / 2} y={210} size={32} color="rgba(255,255,255,0.88)">Spot the change</StageText>
     </>
   );
 }

@@ -114,7 +114,7 @@ function QuickCount({ api }: GameProps) {
           <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={BTN_Y + 140} width={600} t0={r.hideAt} dur={r.win} color={ACCENT} />
         </>
       ) : null}
-      <StageText x={STAGE_W / 2} y={190} size={34} color="rgba(255,255,255,0.88)">how many?</StageText>
+      <StageText x={STAGE_W / 2} y={190} size={34} color="rgba(255,255,255,0.88)">How many?</StageText>
     </>
   );
 }
@@ -123,7 +123,7 @@ export default defineGame({
   id: 'quick-count',
   level: 33,
   title: 'Quick Count',
-  rule: 'Count the dots. Tap the number.',
+  rule: 'Count the fireflies. Tap the number.',
   hint: 'You only get a blink. Trust your first guess.',
   category: 'estimate',
   inputs: ['tap'],

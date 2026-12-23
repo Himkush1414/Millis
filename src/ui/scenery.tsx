@@ -83,8 +83,8 @@ export const SCENERY: Record<TierId, Scenery> = {
     Art: () => (
       <G>
         <Specks n={110} y0={T} y1={640} fill="#F3E6FF" r={2.5} vary={4} seed={2} />
-        {/* the moon fills the pass between two summits, behind whoever is on stage */}
-        <Sun x={450} y={800} r={190} fill="#FFE08A" halo="#FFE9B0" />
+        {/* the moon rises in the pass, low enough that captions and titles end above it on every screen */}
+        <Sun x={450} y={990} r={135} fill="#FFE08A" halo="#FFE9B0" />
         <Path d={`M${L} 560C-600 420 0 700 500 540S1700 420 ${R} 560V470C1700 330 1000 560 500 440S-600 330 ${L} 470Z`} fill="#8D6BFF" opacity={0.35} />
         <Path d="M-700 1050L-420 640L-250 830L40 480L300 960L450 1040L600 960L850 560L1110 850L1290 660L1600 1050Z" fill="#7A3FB0" />
         <Path d="M40 480L-75 619L-22 596L30 664L74 596L104 598Z" fill="#C9A0E0" />

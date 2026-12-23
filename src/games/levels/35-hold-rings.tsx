@@ -94,7 +94,7 @@ function HoldRings({ api }: GameProps) {
           <Fill ring={r} />
         </View>
       ) : null}
-      <StageText x={STAGE_W / 2} y={200} size={32} color="rgba(255,255,255,0.88)">{r && r.pressAt !== null ? 'release when full!' : 'press & hold the ring'}</StageText>
+      <StageText x={STAGE_W / 2} y={200} size={32} color="rgba(255,255,255,0.88)">{r && r.pressAt !== null ? 'Let go when full!' : 'Press and hold the ring'}</StageText>
     </>
   );
 }

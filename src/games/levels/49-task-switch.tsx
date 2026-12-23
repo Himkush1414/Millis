@@ -93,7 +93,7 @@ export default defineGame({
   id: 'task-switch',
   level: 49,
   title: 'Task Switch',
-  rule: 'Circle: tap the bigger number. Square: the smaller.',
+  rule: 'Circle: tap the bigger. Square: the smaller.',
   hint: 'Look at the frame first. The rule can switch every time.',
   category: 'choice',
   inputs: ['tap'],
