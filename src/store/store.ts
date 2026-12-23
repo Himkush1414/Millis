@@ -12,6 +12,8 @@ let state: SaveData = defaultSave();
 let loaded = false;
 let writeTimer: ReturnType<typeof setTimeout> | null = null;
 let problem = false;
+/** The stored save exists but could not be read. Writing now would replace progress we never saw. */
+let unread = false;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -51,7 +53,7 @@ export function hasSaveProblem(): boolean {
 export async function flushSave(): Promise<void> {
   // Until the stored save has been read, `state` is only the defaults. Writing it (for
   // example when the app is backgrounded during launch) would wipe the player's progress.
-  if (!loaded) return;
+  if (!loaded || unread) return;
   if (writeTimer) {
     clearTimeout(writeTimer);
     writeTimer = null;
@@ -81,16 +83,28 @@ export function updateSave(updater: (s: SaveData) => SaveData): void {
   scheduleWrite();
 }
 
+/** Storage can be busy just after a phone starts. One failure is not an answer. */
+async function readTwice(): Promise<string | null> {
+  try {
+    return await AsyncStorage.getItem(SAVE_KEY);
+  } catch {
+    await new Promise((ok) => setTimeout(ok, 300));
+    return AsyncStorage.getItem(SAVE_KEY);
+  }
+}
+
 export async function loadSave(): Promise<SaveData> {
   if (loaded) return state;
   try {
-    const json = await AsyncStorage.getItem(SAVE_KEY);
+    const json = await readTwice();
     state = parseSave(json);
     // Unreadable data starts a fresh save, but the original is kept so it is never lost.
     if (json && !isReadableSave(json)) await AsyncStorage.setItem(SAVE_BACKUP_KEY, json);
   } catch (e) {
-    console.warn('Millis: could not read save, starting fresh', e);
+    console.warn('Millis: could not read save, playing without saving', e);
     state = defaultSave();
+    unread = true;
+    problem = true;
   }
   loaded = true;
   emit();
@@ -101,6 +115,7 @@ export async function loadSave(): Promise<SaveData> {
 export async function resetProgress(): Promise<void> {
   const settings = state.settings;
   state = { ...defaultSave(), settings, photoWarningAck: true };
+  unread = false; // the player asked for a clean start
   emit();
   await flushSave();
 }
