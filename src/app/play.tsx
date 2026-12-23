@@ -10,6 +10,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { withTiming } from 'react-native-reanimated';
+import { MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Audio } from '@/audio';
@@ -45,6 +46,9 @@ const COVERING_STEPS: ReadonlySet<Step> = new Set<Step>(['breather', 'milestone'
 
 /** Steps where a toast may show. Never during play or the moments just before it. */
 const TOAST_STEPS: ReadonlySet<Step> = new Set<Step>(['intro', 'clear', 'breather', 'milestone', 'fail']);
+
+/** The HUD belongs to play. Cards that already name the game, and toasts, get the top to themselves. */
+const HUD_STEPS: ReadonlySet<Step> = new Set<Step>(['countdown', 'play', 'reviveCount']);
 
 const targetOf = (level: number) => targetFor(level, gameForLevel(level).targetScale ?? 1);
 
@@ -286,7 +290,10 @@ export default function Play() {
   const nextDef = gameForLevel(Math.min(50, level + 1));
   const covered = COVERING_STEPS.has(step);
   const tierVisible = covered || run.phase === 'cleared' || run.phase === 'failed';
-  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? 160 : 220 }) }));
+  const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: covered ? MOTION.exitMs : MOTION.enterMs }) }));
+
+  const hud = HUD_STEPS.has(step);
+  const hudStyle = useAnimatedStyle(() => ({ opacity: withTiming(hud ? 1 : 0, { duration: hud ? MOTION.enterMs : MOTION.exitMs }) }));
 
   return (
     <TierThemeContext.Provider value={theme}>
@@ -315,7 +322,9 @@ export default function Play() {
             />
           </View>
 
-          <Hud level={level} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} />
+          <Animated.View pointerEvents={hud ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, hudStyle]}>
+            <Hud level={level} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} />
+          </Animated.View>
         </Animated.View>
 
         {step === 'intro' ? (
