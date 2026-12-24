@@ -32,7 +32,7 @@ eas login
 eas build -p android --profile preview
 ```
 
-When the build finishes, EAS prints a download link and a QR code for the `.apk`. The `production` profile builds an `.aab` for the Play Store.
+When the build finishes, EAS prints a download link and a QR code for the `.apk`. The `production` profile builds an `.aab` for the Play Store: see [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Project layout
 

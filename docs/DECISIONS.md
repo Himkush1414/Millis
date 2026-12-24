@@ -287,3 +287,13 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Mono, 24 kHz.** Phones play music from one side or nearly so, and stereo would double 13 MB. The audio folder grew from 9 to 13 MB, for loops
   that are about twice as long and keep their highs. The download budget in `check-production.mjs` went from 15 to 19 MB for this, on purpose.
 - **WAV stays.** Compressed formats add silence at the loop point on some phones.
+
+## 30. A build for Google Play (2026-12-24)
+
+- **EAS counts versionCode** (`appVersionSource: remote`). The local kind writes the number back into the config, and `app.config.ts` is code, which EAS cannot edit.
+- **A production build with the test shop refuses to start.** The variable could also come from the EAS website, where no check in this folder would see it, so `app.config.ts` itself throws.
+- **No version of the Android tools is pinned.** React Native 0.88 already targets API 36 and Expo's template already leaves libraries uncompressed for 16 KB pages.
+  Pinning would only go stale. `scripts/check-release.mjs` reads the installed target and fails if it falls behind Google's.
+- **Four permissions blocked:** microphone, both storage ones, and drawing over other apps. They come with Expo's template and libraries. A generated project showed them removed.
+- **Backup stays on.** With no accounts, Android's own backup is the only way progress and bought keys reach a new phone. The cost: someone can reinstall to get spent keys back. That hurts nobody.
+- **Every change goes through a pull request now,** docs included.

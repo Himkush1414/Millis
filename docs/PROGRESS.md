@@ -29,6 +29,15 @@ export on its own first.
 | [18](https://github.com/Himkush1414/Millis/pull/18) | `design/progress` | Levels and progress: ticks, checkpoint stretches, chapter map, clear summaries | merged 2026-12-23 |
 | [19](https://github.com/Himkush1414/Millis/pull/19) | `design/audio` | Sound planned and measured: new synthesis, one key and tempo, LUFS targets, fewer sounds | merged 2026-12-23 |
 | [20](https://github.com/Himkush1414/Millis/pull/20) | `docs/round-2-done` | This page: round 2 closed | merged 2026-12-23 |
+| [21](https://github.com/Himkush1414/Millis/pull/21) | `release/build-setup` | AAB profile, counted versions, permissions, release check and guide | merged 2026-12-24 |
+
+## Release round (2026-12-24)
+
+- [x] 1 Release build setup: PR 21. `docs/RELEASE.md`, DECISIONS §30.
+- [ ] 2 App size: long sounds to AAC, lower limits.
+- [ ] 3 Google Play Billing: `expo-iap`, `docs/BILLING.md`.
+- [ ] 4 Store pack: `docs/store/`.
+- [ ] 5 Safety: a full scan of the production build.
 
 ## Polish round 2 (from the owner's phone test)
 
@@ -71,7 +80,7 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 ## Working rules
 
-- One branch and one pull request per phase, into `main`. Merge one at a time once the full check passes, never force-push, never print the token.
+- Every change goes through a branch and a pull request into `main`, docs included. One per task. Merge one at a time once the full check passes, never force-push, never print the token.
 - One small change per commit. Push with `scripts/push.sh` after every commit, then `git fetch` and
   confirm that local and origin are equal.
 - On a busy computer add `CHECK_JOBS=4`. Under WSL, `scripts/fast.sh bash scripts/check.sh --full` is the quick way: about 35 s instead of minutes. The copy lives in
