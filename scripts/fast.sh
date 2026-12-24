@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 WORK="${MILLIS_CACHE:-$HOME/.millis-check}/work"; mkdir -p "$WORK"
-rsync -a --delete --exclude=/node_modules --exclude=/.git --exclude='/.env' --exclude=/.expo --exclude=/dist --include=/docs/ '--include=/docs/store/***' '--include=/docs/privacy/***' '--exclude=/docs/*' ./ "$WORK/"
+rsync -a --delete --exclude=/node_modules --exclude=/.git --exclude='/.env' --exclude=/.expo --exclude=/dist --exclude=/dist-android --include=/docs/ '--include=/docs/store/***' '--include=/docs/privacy/***' '--exclude=/docs/*' ./ "$WORK/"
 # Packages are copied only when the lock file changed, eight folders at a time: one by one, the
 # Windows drive takes minutes. Folders that are gone from the original go from the copy first.
 if ! cmp -s package-lock.json "$WORK/node_modules/.millis-lock"; then

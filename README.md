@@ -17,7 +17,7 @@ On a phone: install **Expo Go** from the Play Store, make sure the phone and the
 
 ```bash
 npm run check           # typecheck + lint + jest
-npx expo export -p web  # production web bundle in dist/
+npm run check -- --full # also the production bundles for web and Android, and a scan of both
 npx expo-doctor         # expects 20/20
 node scripts/shots.mjs scripts/a11y-jobs.json out/   # button sizes, names, text, Reduce motion (dev server on 8097)
 ```

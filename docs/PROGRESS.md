@@ -33,6 +33,7 @@ export on its own first.
 | [22](https://github.com/Himkush1414/Millis/pull/22) | `size/aac-audio` | Long sounds as AAC, lower size limits | merged 2026-12-24 |
 | [23](https://github.com/Himkush1414/Millis/pull/23) | `pay/play-billing` | Real purchases in store builds, test shop everywhere else | merged 2026-12-24 |
 | [24](https://github.com/Himkush1414/Millis/pull/24) | `store/play-pack` | Everything for the Play Store page, privacy screen | merged 2026-12-24 |
+| [25](https://github.com/Himkush1414/Millis/pull/25) | `safety/android-gate` | Production scan for the Android bundle, notes for tomorrow | merged 2026-12-24 |
 
 ## Release round (2026-12-24)
 
@@ -40,7 +41,7 @@ export on its own first.
 - [x] 2 App size: PR 22. Audio 13.2 to 5.7 MB, export limit 19 to 12 MB. DECISIONS §31.
 - [x] 3 Google Play Billing: PR 23. Tested against a stand-in, never against Google. `docs/BILLING.md`, DECISIONS §32.
 - [x] 4 Store pack: PR 24. Texts, eight screenshots, graphics, privacy page and screen, form answers. `docs/store/`, DECISIONS §33.
-- [ ] 5 Safety: a full scan of the production build.
+- [x] 5 Safety: PR 25. The production scan reads the Android bundle too, and fails on planted problems. DECISIONS §34.
 
 ## Polish round 2 (from the owner's phone test)
 
@@ -69,24 +70,24 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 ## Exact next step
 
-**Done:** polish round 2, parts A to E, all merged. No pull request is open and nothing is half-done.
+**Done:** the release round, tasks 1 to 5. No pull request is open and nothing is half-done.
 
-**Left:** a real phone test, someone listening to the sounds, an APK build, real payments (the production shop sells nothing yet).
+**Left, and only a person can do it.** Details: `docs/RELEASE.md`.
 
-**Tomorrow, in this order:**
-
-1. Phone test: `git pull`, `npm install`, `npx expo start`, scan with Expo Go. Watch Metro for the two old warnings. Look at the menu, map,
-   level intro, fail and level-complete screens. Put complaints and screenshots in `docs/feedback/`.
-2. Listen: long-press the wordmark on the menu, then "Listen to every sound". Phone speaker first, then headphones. Note the names of bad ones.
-3. APK: `npm install -g eas-cli`, `eas login`, `eas build -p android --profile preview`. This build has the test shop, which charges nothing.
-4. Payments: choose a billing service and create the store products, then connect it to the shop.
+1. Make a new GitHub token, put it in `.env`, delete the old one.
+2. Phone test in Expo Go: `git pull`, `npm install`, `npx expo start`. Play a run. Listen to the music for a gap every 32 seconds: the loops are compressed now.
+3. `eas login`, `eas init`, copy the project id into `app.config.ts`, then `eas build -p android --profile preview` and install the APK.
+4. Play Console: account, app, licence key into `src/engine/products.ts`, first upload, products. `docs/BILLING.md`.
+5. Turn on GitHub Pages for the privacy policy, then fill in the store page from `docs/store/README.md`.
+6. Real purchases with a test account: the table in `docs/BILLING.md`.
+7. A closed test with 12 people for 14 days, if the account needs it.
 
 ## Working rules
 
 - Every change goes through a branch and a pull request into `main`, docs included. One per task. Merge one at a time once the full check passes, never force-push, never print the token.
 - One small change per commit. Push with `scripts/push.sh` after every commit, then `git fetch` and
   confirm that local and origin are equal.
-- On a busy computer add `CHECK_JOBS=4`. Under WSL, `scripts/fast.sh bash scripts/check.sh --full` is the quick way: about 35 s instead of minutes. The copy lives in
+- One heavy job at a time: this computer has 8 GB for Linux and other projects use it too. On a busy day add `CHECK_JOBS=4`. Under WSL, `scripts/fast.sh bash scripts/check.sh --full` is the quick way: about 35 s instead of minutes. The copy lives in
   `~/.millis-check` and can be deleted at any time.
 - Before a push: `scripts/check.sh --full` on the tree being pushed. Look at a screenshot of anything visual.
 - `node scripts/shots.mjs jobs.json outdir` photographs the web build. Start the dev server from
@@ -96,11 +97,9 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 - After each phase, clean up: only files inside this folder, or folders made for Millis. Never shared caches,
   the Windows temp folder, or anything another project might use.
 
-## Needs a person and a phone
+## Not proven yet
 
-Nothing here has been tested on a real phone, and nobody has listened to the sounds.
-
-- Play a full run in Expo Go, then an installed APK (`eas build -p android --profile preview`).
-- Rotate the GitHub token that was shared during development, then update `.env`.
-- Later: real Google Play Billing. Until then a production build sells nothing; the preview APK has a test shop
-  (`docs/DECISIONS.md` §8).
+- Nothing has been tested on a real phone, and nobody has listened to the sounds.
+- No real purchase has been made. `docs/BILLING.md` lists what is assumed.
+- No complete app build has been made, by EAS or here. A local Gradle run compiled the billing module and merged the release manifest (API 36, Billing 9.1.0).
+  The 20 prebuilt native libraries are aligned for 16 KB pages. Play Console confirms the rest after the upload.
