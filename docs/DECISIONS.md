@@ -332,3 +332,11 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **No claims without proof** in the listing: no brain training, no "best", no numbers of players.
 - **Age 13 and over.** Below that, Google's rules for families apply, and nothing here was checked against them.
 - **Screenshots come from a script** (`scripts/store-jobs.json`), so they can be taken again after a change. They show the web build, which draws the same screens.
+
+## 34. The gate reads the Android bundle too (2026-12-24)
+
+- **Before, it only read the web build.** Everything it promised about the test shop, the test hook and unfinished text was proven for a build that nobody downloads from Google Play.
+- `scripts/check.sh --full` now exports both, and `scripts/check-production.mjs` reads both. Android is exported as text, because bytecode cannot be searched reliably. The code is the same.
+- **Each platform must have the right shop:** Google's in the app, none on the web.
+- **The scan checks itself:** if a word it looks for disappears from the source, for example after a rename, it fails instead of finding nothing for ever.
+- Limits: 12 MB for the web, 12.5 MB for Android. The installed app is larger, because React Native's own libraries come on top.
