@@ -31,6 +31,8 @@ function KeyPile({ n }: { n: number }) {
   );
 }
 
+type Mood = 'cheer' | 'idle' | 'sad';
+
 /** What Milli says. Nobody hears "you weren't charged" unless that is certain. */
 const TROUBLE: Record<ShopTrouble, string> = {
   cancelled: 'No problem. Nothing was charged.',
@@ -45,7 +47,7 @@ export default function Shop() {
   const keys = useSave((s) => s.progress.keys);
   const [products, setProducts] = useState<KeyProduct[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
-  const [note, setNote] = useState<{ text: string; happy: boolean } | null>(null);
+  const [note, setNote] = useState<{ text: string; mood: Mood } | null>(null);
   const [closed, setClosed] = useState<ShopTrouble | null>(null);
   const alive = useRef(true);
 
@@ -67,36 +69,39 @@ export default function Shop() {
     };
   }, [load]);
 
-  const say = (text: string, happy: boolean) => {
+  const say = (text: string, mood: Mood) => {
     if (!alive.current) return;
     setBusy(null);
-    Audio.play(happy ? 'purchase' : 'ui_error');
-    if (happy) haptic('clear');
-    setNote({ text, happy });
+    if (mood === 'cheer') haptic('clear');
+    if (mood !== 'idle') Audio.play(mood === 'cheer' ? 'purchase' : 'ui_error');
+    setNote({ text, mood });
   };
+  /** Changing your mind or waiting for a payment is not a failure. */
+  const trouble = (t: ShopTrouble) => say(TROUBLE[t], t === 'cancelled' || t === 'pending' ? 'idle' : 'sad');
 
   const buy = async (p: KeyProduct) => {
     setBusy(p.id);
     const res = await purchaseService.purchase(p.id);
-    if (res.ok) say(`Shiny! ${plural(res.keys, 'key')} for you.`, true);
-    else say(TROUBLE[res.reason], false);
+    if (res.ok) say(`Shiny! ${plural(res.keys, 'key')} for you.`, 'cheer');
+    else trouble(res.reason);
   };
 
   const restore = async () => {
     setBusy('restore');
     try {
       const { keys: found, pending } = await purchaseService.restore();
-      if (found) say(`Found them! ${plural(found, 'key')} for you.`, true);
-      else say(pending ? TROUBLE.pending : 'Nothing is missing. Every key you bought is here.', false);
+      if (found) say(`Found them! ${plural(found, 'key')} for you.`, 'cheer');
+      else if (pending) trouble('pending');
+      else say('Nothing is missing. Every key you bought is here.', 'idle');
     } catch (e) {
-      say(TROUBLE[e instanceof ShopError ? e.reason : 'error'], false);
+      trouble(e instanceof ShopError ? e.reason : 'error');
     }
   };
 
   return (
     <Screen title="Keys" right={<KeyCount keys={keys} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -10 }}>
-        <Character id="milli" expression={note ? (note.happy ? 'cheer' : 'sad') : 'idle'} size={136} />
+        <Character id="milli" expression={note?.mood ?? 'idle'} size={136} />
         <View style={{ flex: 1 }}>
           <SpeechBubble key={note?.text} speaker="milli" text={note?.text ?? 'Missed? A key puts you right back in. Once per run!'} />
         </View>
@@ -115,12 +120,13 @@ export default function Shop() {
           <KeyPile n={Math.min(3, i + 1)} />
           <View style={{ flex: 1 }}>
             <AppText variant="heading">{p.label}</AppText>
+            <AppText variant="small" color={palette.textDim}>{plural(p.keys, 'key')}</AppText>
             {p.badge ? <AppText variant="small" color={palette.gold}>{p.badge}</AppText> : null}
           </View>
           {busy === p.id ? (
             <ActivityIndicator color={palette.gold} style={{ width: 104 }} />
           ) : (
-            <Button label={p.price} variant="gold" size="sm" disabled={!!busy} onPress={() => void buy(p)} accessibilityLabel={`Buy ${p.label} for ${p.price}${purchaseService.isMock ? '. Demo, no charge' : ''}`} style={{ width: 104 }} />
+            <Button label={p.price} variant="gold" size="sm" disabled={!!busy} onPress={() => void buy(p)} accessibilityLabel={`Buy ${p.label}, ${plural(p.keys, 'key')}, for ${p.price}${purchaseService.isMock ? '. Demo, no charge' : ''}`} style={{ minWidth: 104 }} />
           )}
         </Card>
       ))}
