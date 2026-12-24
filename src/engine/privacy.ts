@@ -34,7 +34,7 @@ export const PRIVACY: readonly { title: string; text: string; list?: readonly st
   },
   {
     title: 'Permissions',
-    text: 'The game can vibrate, adjust its audio, use Google Play billing and use the network. Only Google Play billing needs the network. The game does not ask for your location, contacts, camera, microphone or files.',
+    text: 'The game can vibrate, adjust its audio, keep the phone awake while sound plays, use Google Play billing, and use the network and see whether there is one. Only Google Play billing needs the network. The game does not ask for your location, contacts, camera, microphone or files.',
   },
   {
     title: 'Deleting your data',
