@@ -19,18 +19,19 @@ Billing has its own page: `docs/BILLING.md`. Store texts and forms: `docs/store/
 
 | Rule | Needed | Here | State |
 |---|---|---|---|
-| [Target API](https://developer.android.com/google/play/requirements/target-sdk) | 36 for new apps since 2026-08-31 | 36, from React Native 0.88 | read from the installed version |
-| [16 KB pages](https://developer.android.com/guide/practices/page-sizes) | every 64-bit library | React Native 0.77 and later, uncompressed libraries | assumed: only a finished build proves it, see below |
+| [Target API](https://developer.android.com/google/play/requirements/target-sdk) | 36 for new apps since 2026-08-31 | 36, from React Native 0.88 | seen in the merged release manifest |
+| [16 KB pages](https://developer.android.com/guide/practices/page-sizes) | every 64-bit library | React Native 0.77 and later, uncompressed libraries | the 20 prebuilt libraries were checked and are aligned. The modules compiled from source ask for it. A finished AAB still has to prove it, see below |
 | Format | AAB | `production` profile | configured, never built |
-| [Billing Library](https://developer.android.com/google/play/billing/deprecation-faq) | 8 or later since 2026-08-31 | 9.1.0, inside `expo-iap` | read from the library's published dependencies |
+| [Billing Library](https://developer.android.com/google/play/billing/deprecation-faq) | 8 or later since 2026-08-31 | 9.1.0, inside `expo-iap` | seen in the merged release manifest |
 | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) | the form and a privacy policy link, even if nothing is collected | texts in `docs/store/` | you fill it in |
 | Content rating | the questionnaire | answers in `docs/store/` | you fill it in |
 | [Testing](https://support.google.com/googleplay/android-developer/answer/14151465) | personal accounts made after 2023-11-13: 12 testers opted in for 14 days in a row | | you |
 
 ## Permissions
 
-The game asks for `VIBRATE`, `MODIFY_AUDIO_SETTINGS` and Google Play's `BILLING`. Android asks the player about none of them. `INTERNET` stays because Expo's template and the billing library add it. The game itself
-sends nothing. Microphone, storage and "draw over other apps" come with Expo's template and libraries, and are blocked.
+The game asks for `VIBRATE`, `MODIFY_AUDIO_SETTINGS` and Google Play's `BILLING`. Libraries add `INTERNET` and `ACCESS_NETWORK_STATE`
+(billing) and `WAKE_LOCK` (Android's audio player). Android asks the player about none of them. The game itself sends nothing.
+Microphone, storage and "draw over other apps" come with Expo's template and libraries, and are blocked.
 
 `allowBackup` is on: Android may copy the save to the player's own Google account, which is what brings progress and keys to a new phone. The privacy policy says so.
 
