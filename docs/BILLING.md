@@ -1,6 +1,6 @@
 # Payments with Google Play
 
-**State on 2026-12-24: built and tested against a stand-in for Google, never against Google.** A real purchase needs the app in Play Console. Everything
+**State on 2026-12-24: tested against a stand-in for Google, never against Google.** The native module compiles, and the release manifest has the billing permission and Billing Library 9.1.0. A real purchase needs the app in Play Console. Everything
 marked *assumed* below is waiting for that. Until you add the licence key (step 3), a store build has an empty shop and cannot charge anyone.
 
 ## What is used

@@ -4,7 +4,8 @@
  *   node scripts/check-release.mjs
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { privacyPage } from './generate-store.mjs';
 
 /** Google Play since 2026-08-31. Raise it when Google does. */
 const MIN_TARGET_API = 36;
@@ -57,6 +58,21 @@ for (const file of [app.icon, android.adaptiveIcon.foregroundImage, android.adap
   const png = readFileSync(file);
   want(png.readUInt32BE(16) === 1024 && png.readUInt32BE(20) === 1024, `${file} is not 1024 by 1024`);
 }
+
+// The store page: Google's limits, words it rejects, and one privacy policy instead of two.
+for (const [name, max] of [['title', 30], ['short', 80], ['full', 4000]]) {
+  const text = readFileSync(`docs/store/listing/${name}.txt`, 'utf8').trim();
+  want(text.length > 0 && text.length <= max, `docs/store/listing/${name}.txt has ${text.length} characters, the limit is ${max}`);
+  if (name !== 'full') want(!/\b(best|free|top|no\.? ?1|#1|new|sale)\b/i.test(text), `docs/store/listing/${name}.txt has a word Google does not allow there`);
+}
+want(readFileSync('docs/privacy/index.html', 'utf8') === privacyPage(), 'docs/privacy/index.html is not the policy in the game. Run node scripts/generate-store.mjs --privacy');
+const picture = (file) => { const b = readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20), b[25], b.length]; };
+const [iw, ih, , ibytes] = picture('docs/store/graphics/icon-512.png');
+want(iw === 512 && ih === 512 && ibytes <= 1024 * 1024, 'the store icon must be 512 x 512 and at most 1 MB');
+const [fw, fh, kind] = picture('docs/store/graphics/feature.png');
+want(fw === 1024 && fh === 500 && kind === 2, 'the feature graphic must be 1024 x 500 without transparency');
+const phone = existsSync('docs/store/graphics/phone') ? readdirSync('docs/store/graphics/phone').filter((f) => f.endsWith('.jpg')) : [];
+want(phone.length >= 2 && phone.length <= 8, `Google takes 2 to 8 phone screenshots, not ${phone.length}`);
 
 if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join('\n'));

@@ -323,3 +323,12 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **A late payment never interrupts a game.** Milli mentions it on the menu.
 - **`billing-test` profile:** an APK with the real shop, for licence testers. `production` makes an AAB, which cannot be installed by hand.
 - **The shop says how many keys are in a pack.** It did not, and that would have been the first complaint.
+
+## 33. The store page (2026-12-24)
+
+- **One privacy policy, two places.** `src/engine/privacy.ts` is the screen in Settings and, through `scripts/generate-store.mjs`, the web page Google links to. The release check fails if they differ.
+- **It says what Google shows.** "The developer gets nothing" would be false: Google Play gives every developer install figures and crash reports. The policy says so.
+- **Texts are files with a checked length** (`docs/store/listing/`), so a change cannot be found too long only when it is pasted.
+- **No claims without proof** in the listing: no brain training, no "best", no numbers of players.
+- **Age 13 and over.** Below that, Google's rules for families apply, and nothing here was checked against them.
+- **Screenshots come from a script** (`scripts/store-jobs.json`), so they can be taken again after a change. They show the web build, which draws the same screens.

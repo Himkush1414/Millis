@@ -1,4 +1,5 @@
 /** Settings: sound, feel, accessibility, data. */
+import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -84,8 +85,9 @@ export default function SettingsScreen() {
         <Setting label="Visual sound cues" desc="Levels 13 and 48 are played by ear. This shows each sound too." k="visualSoundCues" />
       </Group>
       <Group icon="refresh" title="Your data">
-        <AppText variant="body" color={palette.textDim}>Everything is saved on this device only. No account, no server.</AppText>
+        <AppText variant="body" color={palette.textDim}>Everything is saved on this device. No account, no ads, no tracking.</AppText>
         {unsaved ? <AppText variant="body" color="#FF9C8A">Your last changes could not be saved. Free up some storage, then play a level.</AppText> : null}
+        <Button label="Privacy" variant="secondary" onPress={() => router.push('/privacy')} />
         <Button label="Erase my progress" variant="secondary" onPress={() => setAsking(true)} />
       </Group>
       <AppText variant="small" sign align="center">Millis {Constants.expoConfig?.version ?? '1.0.0'}</AppText>
