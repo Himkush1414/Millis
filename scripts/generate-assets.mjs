@@ -7,6 +7,7 @@
  *   assets/images/splash-icon.png, favicon.png
  *   assets/brand/banner.png                                 README banner
  *
+ *   node scripts/generate-assets.mjs --store (only the two Play Store pictures, for generate-store.mjs)
  *   node scripts/generate-assets.mjs        (the monochrome icon needs python3 with Pillow)
  */
 import { execFileSync } from 'node:child_process';
@@ -51,6 +52,14 @@ function png(body, [w, h], width, file) {
 
 const SQUARE = [1024, 1024];
 const icon = backdrop(1024, 1024, 512, 440, 372) + hero(512, 560, 1120);
+if (process.argv.includes('--store')) {
+  png(icon, SQUARE, 512, 'docs/store/graphics/icon-512.png');
+  // Google cuts the edges in some places, so everything that matters is in the middle.
+  png(backdrop(1024, 500, 290, 235, 180) + hero(290, 292, 480) + word(516, 196, 0.76), [1024, 500], 1024, 'docs/store/graphics/feature.png');
+  // The feature graphic may not have an alpha channel.
+  execFileSync('python3', ['-c', "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1], optimize=True)", join(ROOT, 'docs/store/graphics/feature.png')]);
+  process.exit(0);
+}
 png(icon, SQUARE, 1024, 'assets/images/icon.png');
 // Launchers show the middle two thirds of an adaptive icon, cut to any shape.
 png(hero(512, 546, 740), SQUARE, 1024, 'assets/images/android-icon-foreground.png');

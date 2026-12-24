@@ -10,6 +10,7 @@ import Splash from '@/app/index';
 import LevelMap from '@/app/map';
 import Menu from '@/app/menu';
 import Play from '@/app/play';
+import Privacy from '@/app/privacy';
 import SettingsScreen from '@/app/settings';
 import Shop from '@/app/shop';
 import Stats from '@/app/stats';
@@ -45,6 +46,7 @@ const VIEWS: Record<string, () => ReactElement> = {
   'shop screen': () => <Shop />,
   'stats screen': () => <Stats />,
   'settings screen': () => <SettingsScreen />,
+  'privacy screen': () => <Privacy />,
   hud: () => <Hud level={7} theme={theme} def={def} progress={3} target={9} streak={12} onPause={no} height={96} />,
   intro: () => <IntroCard level={1} def={def} tier={tier} theme={theme} onReady={no} needsSoundWarning />,
   countdown: () => <Countdown onDone={no} label="Go" rule="Rule" />,

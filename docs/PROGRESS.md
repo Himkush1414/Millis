@@ -32,13 +32,14 @@ export on its own first.
 | [21](https://github.com/Himkush1414/Millis/pull/21) | `release/build-setup` | AAB profile, counted versions, permissions, release check and guide | merged 2026-12-24 |
 | [22](https://github.com/Himkush1414/Millis/pull/22) | `size/aac-audio` | Long sounds as AAC, lower size limits | merged 2026-12-24 |
 | [23](https://github.com/Himkush1414/Millis/pull/23) | `pay/play-billing` | Real purchases in store builds, test shop everywhere else | merged 2026-12-24 |
+| [24](https://github.com/Himkush1414/Millis/pull/24) | `store/play-pack` | Everything for the Play Store page, privacy screen | merged 2026-12-24 |
 
 ## Release round (2026-12-24)
 
 - [x] 1 Release build setup: PR 21. `docs/RELEASE.md`, DECISIONS §30.
 - [x] 2 App size: PR 22. Audio 13.2 to 5.7 MB, export limit 19 to 12 MB. DECISIONS §31.
 - [x] 3 Google Play Billing: PR 23. Tested against a stand-in, never against Google. `docs/BILLING.md`, DECISIONS §32.
-- [ ] 4 Store pack: `docs/store/`.
+- [x] 4 Store pack: PR 24. Texts, eight screenshots, graphics, privacy page and screen, form answers. `docs/store/`, DECISIONS §33.
 - [ ] 5 Safety: a full scan of the production build.
 
 ## Polish round 2 (from the owner's phone test)
