@@ -286,7 +286,7 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
   that sounded alike.
 - **Mono, 24 kHz.** Phones play music from one side or nearly so, and stereo would double 13 MB. The audio folder grew from 9 to 13 MB, for loops
   that are about twice as long and keep their highs. The download budget in `check-production.mjs` went from 15 to 19 MB for this, on purpose.
-- **WAV stays.** Compressed formats add silence at the loop point on some phones.
+- **WAV stays.** Compressed formats add silence at the loop point on some phones. (Changed for the long sounds in §31.)
 
 ## 30. A build for Google Play (2026-12-24)
 
@@ -297,3 +297,14 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Four permissions blocked:** microphone, both storage ones, and drawing over other apps. They come with Expo's template and libraries. A generated project showed them removed.
 - **Backup stays on.** With no accounts, Android's own backup is the only way progress and bought keys reach a new phone. The cost: someone can reinstall to get spent keys back. That hurts nobody.
 - **Every change goes through a pull request now,** docs included.
+
+## 31. Long sounds are AAC, and the size limit is lower again (2026-12-24)
+
+- **What:** the six loops and the six moments over two seconds are AAC in .m4a at 80 kbit/s. Audio went from 13.2 to 5.7 MB, the web export from 18.7 to about 11 MB.
+  Limits: 12 MB for the export (it was 19, and 15 before that) and 6.2 MB for audio.
+- **Short sounds stay WAV.** A cue must start at once, and up to 40 players are kept ready. Android would open a decoder for each compressed one, and phones allow only so many. WAV needs none.
+- **The loop has no gap.** §29 feared the silence an encoder puts in front. The .m4a says how much to skip (one edit, 1024 samples), and the source of
+  Media3, Android's player, turns exactly that into a trim. 32 s at 24 kHz is also exactly 750 AAC frames, so nothing is left over at the end. Each loop is encoded with its own end in front of it, so the join is coded like any other moment.
+- **AAC, not Ogg.** In Media3's Vorbis reader I found no trimming at the end, and iOS does not play Ogg.
+- **Measured:** loudness moved by 0.06 dB at most, peaks by 0.4 dB, all under −1 dBTP (`docs/AUDIO-REPORT.md`). Chromium decodes a loop to exactly 768,000 samples. A real phone has not played one: listen for the join every 32 s.
+- **ffmpeg** is needed to make the long sounds, not to build or run the game. Without it `check-audio.mjs` checks them by fingerprint.

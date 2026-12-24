@@ -1,6 +1,7 @@
 /** Reads the finished files back and measures them, and plays sixteen seconds of each game on paper to measure the mix. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { decode, FFMPEG } from './aac.mjs';
 import { filter, lufs, loudness, OUT_SR, sharpness, truePeak, unwav } from './dsp.mjs';
 
 /** What the app multiplies by with the default settings: src/audio/index.ts and src/engine/save.ts. */
@@ -8,9 +9,11 @@ export const APP = { sfx: 0.9 * 0.9, music: 0.9 * 0.6 * 0.85 };
 
 export function readAll(dir) {
   const out = {};
-  for (const f of readdirSync(dir).filter((n) => n.endsWith('.wav')).sort()) {
+  for (const f of readdirSync(dir).filter((n) => /\.(wav|m4a)$/.test(n)).sort()) {
     const b = readFileSync(join(dir, f));
-    out[f.slice(0, -4)] = { ...unwav(b), bytes: b.length };
+    if (f.endsWith('.wav')) out[f.slice(0, -4)] = { ...unwav(b), bytes: b.length };
+    // Without ffmpeg there is nothing to measure: x stays out, and the caller has to cope.
+    else out[f.slice(0, -4)] = { sr: OUT_SR, x: FFMPEG ? decode(join(dir, f)) : undefined, bytes: b.length, file: b };
   }
   return out;
 }

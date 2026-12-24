@@ -1,0 +1,98 @@
+{
+  "beyond_human": {
+    "from": {
+      "bytes": 187170,
+      "lufs": -15.326541282529696,
+      "peak": -1.5091258972239134
+    },
+    "sha256": "96278d93649ca5a9eb9c549fc0495a30e26fc297aa2156223027484280eb505a"
+  },
+  "milestone_major": {
+    "from": {
+      "bytes": 161194,
+      "lufs": -13.449109393452114,
+      "peak": -1.5122861538763916
+    },
+    "sha256": "d05a0fd02c5713dddd3ddce115d6d5f5c65ffaad6aca26f12210409c465b8738"
+  },
+  "music_beast": {
+    "from": {
+      "bytes": 1536044,
+      "lufs": -16.625869641263535,
+      "peak": -2.974662739502771
+    },
+    "sha256": "2e12f74020b43caeed8b49cd964e8e963da33030a1aa9f8a53ad9a050378c125"
+  },
+  "music_calm": {
+    "from": {
+      "bytes": 1536044,
+      "lufs": -16.154082082102594,
+      "peak": -3.030947325961533
+    },
+    "sha256": "6093f674320ef12db595889acd3229f7f869d8e3bb823456fa702c9e001a2cfe"
+  },
+  "music_legendary": {
+    "from": {
+      "bytes": 1536044,
+      "lufs": -16.052845887326924,
+      "peak": -3.0879479343109533
+    },
+    "sha256": "a1e9aa9dcb1bc5696f019e7d45f41683a9d9c885a80915c78492874a98a433a6"
+  },
+  "music_legendary_layer": {
+    "from": {
+      "bytes": 1536044,
+      "lufs": -23.00256573493721,
+      "peak": -5.852960226787088
+    },
+    "sha256": "b89c282c3e7ffd62b05440d38037075c5507e5c86b2e581d0f52bd98e0f4dd92"
+  },
+  "music_menu": {
+    "from": {
+      "bytes": 1536044,
+      "lufs": -16.151737769690346,
+      "peak": -3.0837348914750784
+    },
+    "sha256": "c73d082f68a1c4fdb8802f1aa50b51af59773278fc13b8c354ea69ed4cd5984c"
+  },
+  "music_rising": {
+    "from": {
+      "bytes": 1536044,
+      "lufs": -16.256077651559387,
+      "peak": -2.9620455390374767
+    },
+    "sha256": "f3397f394bfad6417a09f64a58c5601628f90f0964cfc78b32e084a1b7602556"
+  },
+  "splash_logo": {
+    "from": {
+      "bytes": 97830,
+      "lufs": -14.257778109993906,
+      "peak": -1.5092333444124308
+    },
+    "sha256": "651243d8691bb0aa309a29b0b69318698f28a2d9f362c9dfdc1a9ccbe4dd351a"
+  },
+  "stinger_beyond": {
+    "from": {
+      "bytes": 145938,
+      "lufs": -12.559521769552324,
+      "peak": -1.5015399003988559
+    },
+    "sha256": "7d150267a597c7c6ebceeda78d6736e930f6056b18db49d3171e4ea07f50edff"
+  },
+  "stinger_legendary": {
+    "from": {
+      "bytes": 133870,
+      "lufs": -10.255371526076875,
+      "peak": -1.5050888245103087
+    },
+    "sha256": "0a0ec2532b8c7c70236e9edac6f11ab641f4b2301043623509cec599350b6010"
+  },
+  "ultimate": {
+    "from": {
+      "bytes": 245846,
+      "lufs": -11.680077426679558,
+      "peak": -1.5051275047593047
+    },
+    "sha256": "1333ce80f7e50060f23c46e0192ba4b86adf3c2f0650e762eea48b32abe2a26f"
+  }
+}

@@ -7,16 +7,31 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loudness } from './audio/dsp.mjs';
+import { FFMPEG, readRecord, sha, skipped } from './audio/aac.mjs';
+import { loudness, lufs } from './audio/dsp.mjs';
 import { measure, readAll } from './audio/measure.mjs';
 import { mixOf } from './audio/report.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MAX_MB = 14;
+const MAX_MB = 6.2;
 const problems = [];
 const sounds = readAll(join(ROOT, 'assets', 'audio'));
 const count = Object.keys(sounds).length;
 const bytes = Object.values(sounds).reduce((s, x) => s + x.bytes, 0);
+
+// The long sounds are AAC: nobody changed one by hand, the player will skip the encoder's silence, and they sound as loud as before.
+const record = readRecord();
+const missing = new Set();
+for (const [name, { file, x, sr }] of Object.entries(sounds)) {
+  if (!file) continue;
+  const was = record[name];
+  if (sha(file) !== was?.sha256) problems.push(`${name}: not the file the generator made. Run npm run gen:audio`);
+  if (skipped(file) !== 1024) problems.push(`${name}: the file does not say how much silence to skip, so a loop would have a gap`);
+  if (!x) missing.add(name);
+  else if (was && Math.abs(lufs(x, sr) - was.from.lufs) > 0.2) problems.push(`${name}: compression changed its loudness`);
+}
+// Only a computer without ffmpeg gets here with sounds missing. The fingerprint says they are the ones that were measured.
+for (const name of missing) delete sounds[name];
 
 for (const [name, s] of Object.entries(sounds)) {
   const { x, sr } = s;
@@ -39,7 +54,7 @@ for (const [name, s] of Object.entries(sounds)) {
   }
 }
 if (bytes > MAX_MB * 1048576) problems.push(`${(bytes / 1048576).toFixed(1)} MB of audio, over the ${MAX_MB} MB budget`);
-for (const { tier, rounds } of mixOf(sounds)) for (const r of rounds) {
+if (!missing.size) for (const { tier, rounds } of mixOf(sounds)) for (const r of rounds) {
   if (r.lufs < -20.5 || r.lufs > -15.5) problems.push(`${tier}, ${r.id}: the mix is at ${r.lufs.toFixed(1)} LUFS, outside -18 give or take 2.5`);
   if (r.peak > 0) problems.push(`${tier}, ${r.id}: the mix peaks at ${r.peak.toFixed(1)} dBTP`);
   if (r.clear !== null && r.clear < 5) problems.push(`${tier}, ${r.id}: the cue is only ${r.clear.toFixed(1)} dB above the music`);
@@ -89,7 +104,7 @@ const code = readdirSync(join(ROOT, 'src'), { recursive: true })
   .filter((f) => /\.tsx?$/.test(f) && !/manifest\.ts$|__tests__|[\\/]dev[\\/]/.test(f))
   .map((f) => readFileSync(join(ROOT, 'src', f), 'utf8'));
 const all = code.join('\n');
-for (const name of Object.keys(sounds)) {
+for (const name of [...Object.keys(sounds), ...missing]) {
   const game = /^g_([a-z-]+)_(cue|ok)$/.exec(name);
   const used = game
     ? game[2] !== 'cue' || code.some((c) => c.includes(`id: '${game[1]}'`) && /sfx\([^)]*'cue'/.test(c))
@@ -105,4 +120,4 @@ if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join('\n'));
   process.exit(1);
 }
-console.log(`audio ok: ${count} sounds, ${(bytes / 1048576).toFixed(1)} MB`);
+console.log(`audio ok: ${count} sounds, ${(bytes / 1048576).toFixed(1)} MB${FFMPEG ? '' : `. No ffmpeg here: ${missing.size} long sounds and the mix were checked by fingerprint only`}`);
