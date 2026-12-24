@@ -72,6 +72,10 @@ const config: ExpoConfig = {
   experiments: {
     typedRoutes: true,
   },
+  extra: {
+    // Which project on Expo's servers the builds belong to. Not a secret.
+    eas: { projectId: 'f1d8db28-4263-44d5-8897-05cb1524e3f1' },
+  },
 };
 
 export default config;

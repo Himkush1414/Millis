@@ -34,6 +34,7 @@ export on its own first.
 | [23](https://github.com/Himkush1414/Millis/pull/23) | `pay/play-billing` | Real purchases in store builds, test shop everywhere else | merged 2026-12-24 |
 | [24](https://github.com/Himkush1414/Millis/pull/24) | `store/play-pack` | Everything for the Play Store page, privacy screen | merged 2026-12-24 |
 | [25](https://github.com/Himkush1414/Millis/pull/25) | `safety/android-gate` | Production scan for the Android bundle, notes for tomorrow | merged 2026-12-24 |
+| [26](https://github.com/Himkush1414/Millis/pull/26) | `release/eas-project-id` | EAS project ID, tomorrow's steps | merged 2026-12-24 |
 
 ## Release round (2026-12-24)
 
@@ -70,17 +71,19 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 ## Exact next step
 
-**Done:** the release round, tasks 1 to 5. No pull request is open and nothing is half-done.
+**Done:** the release round, tasks 1 to 5, and the EAS project ID in `app.config.ts`. No pull request is open and nothing is half-done.
 
-**Left, and only a person can do it.** Details: `docs/RELEASE.md`.
+**Tomorrow, in this order.** Details: `docs/RELEASE.md`.
 
-1. Make a new GitHub token, put it in `.env`, delete the old one.
-2. Phone test in Expo Go: `git pull`, `npm install`, `npx expo start`. Play a run. Listen to the music for a gap every 32 seconds: the loops are compressed now.
-3. `eas login`, `eas init`, copy the project id into `app.config.ts`, then `eas build -p android --profile preview` and install the APK.
-4. Play Console: account, app, licence key into `src/engine/products.ts`, first upload, products. `docs/BILLING.md`.
-5. Turn on GitHub Pages for the privacy policy, then fill in the store page from `docs/store/README.md`.
-6. Real purchases with a test account: the table in `docs/BILLING.md`.
-7. A closed test with 12 people for 14 days, if the account needs it.
+1. Build the preview APK: `npx eas-cli build -p android --profile preview`. Install it on the phone and play a full run.
+   Listen for a gap in the music every 32 seconds: the loops are compressed now.
+2. Replace the GitHub token: make a new one, put it in `.env`, delete the old one on GitHub.
+3. Create the Play Console account and start the 14-day closed test with 12 testers.
+4. Replace the store screenshots in `docs/store/graphics/phone/` with real ones from the phone. The present ones come from the web build,
+   and a test hook set the scores in the first two.
+
+**For the Play Console part (step 3):** the licence key, first upload, products and test purchases are in `docs/BILLING.md`.
+GitHub Pages for the privacy policy and the store page are in `docs/store/README.md`.
 
 ## Working rules
 
