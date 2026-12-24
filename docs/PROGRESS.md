@@ -101,4 +101,5 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 
 - Nothing has been tested on a real phone, and nobody has listened to the sounds.
 - No real purchase has been made. `docs/BILLING.md` lists what is assumed.
-- No EAS build has been run, so 16 KB pages are checked only as far as the settings go. Play Console shows it after the upload.
+- No complete app build has been made, by EAS or here. A local Gradle run compiled the billing module and merged the release manifest (API 36, Billing 9.1.0).
+  The 20 prebuilt native libraries are aligned for 16 KB pages. Play Console confirms the rest after the upload.
