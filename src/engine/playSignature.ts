@@ -3,7 +3,27 @@
  * app's public licence key. Plain code, so no native crypto library is needed. It runs on the player's own phone, so
  * it stops forged purchase data, not someone who changes the app itself. See docs/BILLING.md.
  */
-const bytesOf = (base64: string) => Uint8Array.from(atob(base64.replace(/\s+/g, '')), (c) => c.charCodeAt(0));
+const DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+// Not atob or TextEncoder: a phone's JavaScript engine may lack them, and then every honest purchase would be refused.
+function bytesOf(base64: string): Uint8Array {
+  const text = base64.replace(/\s+/g, '').replace(/=+$/, '');
+  const out = new Uint8Array(Math.floor((text.length * 3) / 4));
+  let bits = 0;
+  let held = 0;
+  let n = 0;
+  for (const c of text) {
+    const v = DIGITS.indexOf(c);
+    if (v < 0) throw new Error('not base64');
+    held = ((held << 6) | v) & 0xffff;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out[n++] = (held >> bits) & 0xff;
+    }
+  }
+  return out;
+}
+const utf8 = (text: string) => Uint8Array.from(encodeURIComponent(text).match(/%..|./g) ?? [], (c) => (c.length > 1 ? parseInt(c.slice(1), 16) : c.charCodeAt(0)));
 
 export function sha1(message: Uint8Array): Uint8Array {
   const size = ((message.length + 8) >> 6) + 1;
@@ -84,7 +104,7 @@ export function signedByPlay(json: string, signature: string, licenseKey: string
       if (e & BigInt(1)) result = (result * base) % key.n;
       base = (base * base) % key.n;
     }
-    const tail = `00${SHA1_PREFIX}${hex(sha1(new TextEncoder().encode(json)))}`;
+    const tail = `00${SHA1_PREFIX}${hex(sha1(utf8(json)))}`;
     // The whole block has to match, padding included: checking only the end would let forged signatures pass.
     const expected = `0001${tail.padStart(key.size * 2 - 4, 'f')}`;
     return result.toString(16).padStart(key.size * 2, '0') === expected;
