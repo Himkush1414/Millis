@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 
 /** Google Play since 2026-08-31. Raise it when Google does. */
 const MIN_TARGET_API = 36;
-/** All the game asks for. The second one comes with expo-audio. */
-const ALLOWED = ['android.permission.VIBRATE', 'android.permission.MODIFY_AUDIO_SETTINGS'];
+/** All the game asks for. The second comes with expo-audio, the third with expo-iap. */
+const ALLOWED = ['android.permission.VIBRATE', 'android.permission.MODIFY_AUDIO_SETTINGS', 'com.android.vending.BILLING'];
 const BLOCKED = ['RECORD_AUDIO', 'SYSTEM_ALERT_WINDOW', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE'];
 
 const problems = [];
@@ -30,7 +30,7 @@ const { preview, production } = eas.build;
 want(eas.cli.appVersionSource === 'remote' && production.autoIncrement === true, 'production builds do not count versionCode up');
 want(production.android.buildType === 'app-bundle', 'production does not build an AAB');
 want(preview.android.buildType === 'apk', 'preview does not build an APK');
-want(!production.env?.EXPO_PUBLIC_TEST_SHOP && !production.extends, 'production could get the test shop');
+for (const [name, b] of Object.entries(eas.build)) want(name === 'preview' || (!b.env?.EXPO_PUBLIC_TEST_SHOP && !b.extends), `${name} could get the test shop`);
 let refused = false;
 try {
   evalConfig({ EAS_BUILD_PROFILE: 'production', EXPO_PUBLIC_TEST_SHOP: '1' });
@@ -38,6 +38,16 @@ try {
   refused = true;
 }
 want(refused, 'a production build with the test shop is not refused');
+
+// The shop must sell with a Billing Library that Google accepts, for the app that is really built.
+const MIN_BILLING = 8;
+const openiap = JSON.parse(readFileSync('node_modules/expo-iap/openiap-versions.json', 'utf8')).google;
+const KNOWN_BILLING = { '4.5.0': '9.1.0' }; // openiap-google's own dependency list on Maven Central
+want(Number.parseInt(KNOWN_BILLING[openiap] ?? '0', 10) >= MIN_BILLING, `look up which Billing Library openiap-google ${openiap} uses, and add it to KNOWN_BILLING`);
+const products = readFileSync('src/engine/products.ts', 'utf8');
+want(products.includes(`PACKAGE_NAME = '${android.package}'`), 'the shop checks purchases for another package');
+const licence = /PLAY_LICENSE_KEY = '([^']*)'/.exec(products)?.[1];
+want(licence === '' || /^MII[A-Za-z0-9+/=]{300,}$/.test(licence ?? ''), 'PLAY_LICENSE_KEY is not a licence key');
 
 const versions = readFileSync('node_modules/react-native/gradle/libs.versions.toml', 'utf8');
 const target = Number(/^targetSdk = "(\d+)"/m.exec(versions)?.[1]);
@@ -52,4 +62,4 @@ if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join('\n'));
   process.exit(1);
 }
-console.log(`release ok: ${android.package} ${app.version}, target API ${target}`);
+console.log(`release ok: ${android.package} ${app.version}, target API ${target}, Billing ${KNOWN_BILLING[openiap]}, ${licence ? 'shop open' : 'shop closed until PLAY_LICENSE_KEY is set'}`);

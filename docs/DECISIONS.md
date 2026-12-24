@@ -6,7 +6,7 @@ Short records of choices that shape the code, and why. Newest last.
 
 - **Choice:** Expo SDK 58, TypeScript strict, file-based routing in `src/app/`.
 - **Why:** one codebase for Android and web, EAS builds an APK without a local Android SDK, and the web build makes headless screenshots and quick checks possible.
-- **Cost:** no custom native modules beyond what Expo ships.
+- **Cost:** no custom native modules beyond what Expo ships. (One since §32: `expo-iap`, in store builds.)
 
 ## 2. Pure engine, separate from the UI
 
@@ -39,6 +39,8 @@ Short records of choices that shape the code, and why. Newest last.
 - **Why:** the game uses flashes for tier changes and Beast Mode; the limit is enforced in one place so no game can exceed it.
 
 ## 8. Mock purchases only
+
+*Store builds have real billing now: see §32. The test shop is still what development and previews use.*
 
 - **Choice:** development and preview builds have a test shop (`src/engine/testShop.ts`). It never charges anyone, never contacts a store, and says so. A production build has nothing to sell: it must not show prices it does not charge or give keys away. `EXPO_PUBLIC_TEST_SHOP` in `eas.json` turns the test shop on for previews.
 - **Why:** real billing needs a Play Console app, products and a backend check of receipts. The `PurchaseService` interface is the seam for that.
@@ -308,3 +310,16 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **AAC, not Ogg.** In Media3's Vorbis reader I found no trimming at the end, and iOS does not play Ogg.
 - **Measured:** loudness moved by 0.06 dB at most, peaks by 0.4 dB, all under −1 dBTP (`docs/AUDIO-REPORT.md`). Chromium decodes a loop to exactly 768,000 samples. A real phone has not played one: listen for the join every 32 s.
 - **ffmpeg** is needed to make the long sounds, not to build or run the game. Without it `check-audio.mjs` checks them by fingerprint.
+
+## 32. Google Play Billing (2026-12-24)
+
+- **`expo-iap`.** Expo's guide names two libraries. The other one, RevenueCat, needs an account with a third party and sends purchases to it, and this game promises that nothing leaves the phone.
+  `react-native-iap`, which §8 suggested, needs an extra native runtime. `expo-iap` 6.8 has Billing Library 9.1.0 and was made against Expo SDK 58.
+- **Check, save, then consume.** In any other order, a crash can lose keys that were paid for or pay them out twice. The save keeps the last 50 purchase tokens, also when progress is erased.
+- **The service delivers the keys, not the screen.** Before, the shop screen added them. A payment that clears an hour later has no shop screen.
+- **Google's signature is checked on the phone,** in 100 lines of plain code (`playSignature.ts`), so no crypto library. The game acts only on the signed text. What this cannot stop is in `docs/BILLING.md`.
+- **No licence key, no shop.** What cannot be checked must not be sold, so a store build made before the key is set shows no products.
+- **No made-up comfort.** "Nothing was charged" is only said when the player closed Google's window. The other messages say what will happen.
+- **A late payment never interrupts a game.** Milli mentions it on the menu.
+- **`billing-test` profile:** an APK with the real shop, for licence testers. `production` makes an AAB, which cannot be installed by hand.
+- **The shop says how many keys are in a pack.** It did not, and that would have been the first complaint.

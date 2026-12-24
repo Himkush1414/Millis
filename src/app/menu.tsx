@@ -16,6 +16,7 @@ import { tierFor } from '@/engine/tiers';
 import { gameForLevel } from '@/games/registry';
 import { contentWidth } from '@/stage/layout';
 import { useScreen, Zoom } from '@/stage/zoom';
+import { clearArrivedKeys, useArrivedKeys } from '@/store/purchases';
 import { getSave, useSave } from '@/store/store';
 import { fonts, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
@@ -53,6 +54,14 @@ function Front() {
     return pickLine(fresh ? 'welcome' : 'greet', { level: p.highestReached, unlocked: p.unlockedCast, seed: Date.now() % 9973, prefer: 'milli', vars: { checkpoint } });
   });
 
+  // Keys from a payment that took its time. Milli says so once, for long enough to read.
+  const arrived = useArrivedKeys();
+  useEffect(() => {
+    if (!arrived) return;
+    const t = setTimeout(clearArrivedKeys, 12000);
+    return () => clearTimeout(t);
+  }, [arrived]);
+
   const journey = !fresh && (height >= 700 || width > height);
 
   // Landscape: the stage on the left, the buttons on the right. Portrait: stacked.
@@ -81,7 +90,7 @@ function Front() {
         {showLine ? (
           <View style={{ position: 'absolute', left: centre - cw / 2, width: cw, bottom: foot + 10, alignItems: 'center' }}>
             <Appear delay={MOTION.stagger}>
-              <SpeechBubble speaker="milli" text={hello.text} voice={false} align="center" />
+              <SpeechBubble key={arrived} speaker="milli" text={arrived ? `Your ${plural(arrived, 'key')} just came in!` : hello.text} voice={false} align="center" />
             </Appear>
           </View>
         ) : null}

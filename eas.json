@@ -9,6 +9,10 @@
       "android": { "buildType": "apk" },
       "env": { "EXPO_PUBLIC_TEST_SHOP": "1" }
     },
+    "billing-test": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
     "production": {
       "distribution": "store",
       "autoIncrement": true,

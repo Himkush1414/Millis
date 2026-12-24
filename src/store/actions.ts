@@ -1,7 +1,7 @@
 /** Game-facing store actions. Pure rules live in src/engine; this file applies them. */
 import { clearLevel, reachLevel, registerFail, addKeys, type CastId, type TitleId } from '@/engine/progress';
-import { recordReaction, type Settings } from '@/engine/save';
-import { getSave, updateSave } from './store';
+import { MAX_RECEIPTS, recordReaction, type Settings } from '@/engine/save';
+import { flushSave, getSave, hasSaveProblem, isSaveLoaded, updateSave } from './store';
 
 export function ackPhotoWarning() {
   updateSave((s) => ({ ...s, photoWarningAck: true }));
@@ -106,13 +106,19 @@ export function spendKeyForRevive(): boolean {
   return true;
 }
 
-/** Called by the shop after a (mock) purchase succeeds. */
-export function grantPurchasedKeys(count: number) {
-  updateSave((s) => ({
-    ...s,
-    progress: addKeys(s.progress, count),
-    stats: { ...s.stats, keysBought: s.stats.keysBought + count },
-  }));
+/** Adds bought keys and remembers the purchase, in one write. The same receipt never counts twice. */
+export async function deliverKeys(count: number, receipt: string): Promise<{ added: boolean; saved: boolean }> {
+  const added = !getSave().receipts.includes(receipt);
+  if (added) {
+    updateSave((s) => ({
+      ...s,
+      progress: addKeys(s.progress, count),
+      stats: { ...s.stats, keysBought: s.stats.keysBought + count },
+      receipts: [...s.receipts, receipt].slice(-MAX_RECEIPTS),
+    }));
+  }
+  await flushSave();
+  return { added, saved: isSaveLoaded() && !hasSaveProblem() };
 }
 
 /** Debug-menu only: grant keys without a purchase. */

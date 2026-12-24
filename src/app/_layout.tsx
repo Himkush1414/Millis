@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { setGaze } from '@/characters/gaze';
 import { Audio, useAudioSettingsSync } from '@/audio';
 import { applyOrientationPolicy } from '@/stage/orientation';
+import { startPurchases } from '@/store/purchases';
 import { loadSave } from '@/store/store';
 import { palette } from '@/theme/tokens';
 import { FONT_MAP } from '@/ui/fonts';
@@ -40,7 +41,7 @@ export default function RootLayout() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    void Promise.allSettled([loadSave(), Audio.init(), applyOrientationPolicy()]).then(() => setReady(true));
+    void Promise.allSettled([loadSave().then(startPurchases), Audio.init(), applyOrientationPolicy()]).then(() => setReady(true));
   }, []);
 
   const go = (fontsLoaded || !!fontError) && ready;
