@@ -74,6 +74,18 @@ describe('Google\'s signature', () => {
   });
 });
 
+it('needs nothing from the JavaScript engine that a phone might not have', () => {
+  const had = { atob: globalThis.atob, TextEncoder: globalThis.TextEncoder };
+  const json = '{"name":"Schlüssel 鍵 🔑"}';
+  const good = signature(json);
+  try {
+    Object.assign(globalThis, { atob: undefined, TextEncoder: undefined });
+    expect(signedByPlay(json, good, KEY)).toBe(true);
+  } finally {
+    Object.assign(globalThis, had);
+  }
+});
+
 describe('the Google Play shop', () => {
   it('does not open without a licence key', () => expect(openPlayShop('')).toBeNull());
 
