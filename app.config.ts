@@ -4,6 +4,11 @@ const BG = '#12103A';
 /** The icon's night blue, so the icon opens into the splash. `brand.night` in src/theme/tokens.ts. */
 const NIGHT = '#0D1138';
 
+// The test shop hands out keys for free, so it must never be in a build for the store.
+if (process.env.EAS_BUILD_PROFILE === 'production' && process.env.EXPO_PUBLIC_TEST_SHOP) {
+  throw new Error('EXPO_PUBLIC_TEST_SHOP is set for a production build. Remove it from eas.json and from the EAS environment.');
+}
+
 const config: ExpoConfig = {
   name: 'Millis',
   slug: 'millis',
@@ -18,7 +23,7 @@ const config: ExpoConfig = {
   backgroundColor: BG,
   android: {
     package: 'com.himkush1414.millis',
-    versionCode: 1,
+    // No versionCode: EAS counts it (appVersionSource "remote" in eas.json).
     adaptiveIcon: {
       backgroundColor: NIGHT,
       foregroundImage: './assets/images/android-icon-foreground.png',
@@ -26,8 +31,16 @@ const config: ExpoConfig = {
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
-    permissions: ['VIBRATE'],
-    blockedPermissions: ['android.permission.RECORD_AUDIO'],
+    permissions: ['android.permission.VIBRATE'],
+    // Asked for by Expo's template and libraries, used by nothing in the game.
+    blockedPermissions: [
+      'android.permission.RECORD_AUDIO',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
+    // There are no accounts: Android's own backup is what brings progress and keys to a new phone.
+    allowBackup: true,
   },
   ios: {
     // iOS is not a target yet, but nothing here blocks it later.

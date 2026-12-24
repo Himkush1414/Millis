@@ -28,7 +28,8 @@ run unit-2 $JEST 'src/(engine|store|stage|anim)/' & u=$!
 run unit-3 $JEST --testPathIgnorePatterns 'src/(games|engine|store|stage|anim)/' & v=$!
 q=(); for i in 1 2 3 4; do run "games-$i" $JEST "(bots|strict-captures)-$i" & q+=($!); done
 run audio node scripts/check-audio.mjs & h=$!
-wait_all $a $b $g $c $u $v $w $h "${q[@]}"
+run release node scripts/check-release.mjs & r=$!
+wait_all $a $b $g $c $u $v $w $h $r "${q[@]}"
 if [[ "${1:-}" == "--full" ]]; then
   # Second group, so the machine never holds all five in memory at once.
   run export node node_modules/expo/bin/cli export -p web --max-workers 4 --output-dir "${EXPORT_DIR:-dist}" & d=$!
