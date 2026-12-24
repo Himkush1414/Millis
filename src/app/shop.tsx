@@ -1,16 +1,15 @@
 /**
- * Key shop. The test shop (src/engine/purchase.ts) shows in development and preview builds only.
- * No real money is involved. See docs/DECISIONS.md for adding Google Play Billing.
+ * Key shop. Which shop stands behind it is decided in src/engine/purchase.ts: the test shop in development and
+ * preview builds, Google Play in store builds. The keys are already in the save when a purchase says ok.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
 import { Character } from '@/characters/Character';
 import { SpeechBubble } from '@/characters/SpeechBubble';
 import { plural } from '@/engine/plural';
-import { purchaseService, type KeyProduct } from '@/engine/purchase';
-import { grantPurchasedKeys } from '@/store/actions';
+import { purchaseService, ShopError, type KeyProduct, type ShopTrouble } from '@/engine/purchase';
 import { useSave } from '@/store/store';
 import { palette } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
@@ -32,30 +31,66 @@ function KeyPile({ n }: { n: number }) {
   );
 }
 
+/** What Milli says. Nobody hears "you weren't charged" unless that is certain. */
+const TROUBLE: Record<ShopTrouble, string> = {
+  cancelled: 'No problem. Nothing was charged.',
+  pending: 'Your payment is on its way. The keys come as soon as it clears.',
+  offline: 'I can\'t reach Google Play. Check your connection and try again.',
+  unavailable: 'Google Play can\'t sell this here right now.',
+  unverified: 'I couldn\'t check that purchase, so no keys yet. Google refunds it within three days.',
+  error: 'That didn\'t go through. If you did pay, your keys will come by themselves.',
+};
+
 export default function Shop() {
   const keys = useSave((s) => s.progress.keys);
   const [products, setProducts] = useState<KeyProduct[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; happy: boolean } | null>(null);
+  const [closed, setClosed] = useState<ShopTrouble | null>(null);
   const alive = useRef(true);
+
+  const load = useCallback(async () => {
+    setClosed(null);
+    try {
+      const list = await purchaseService.listProducts();
+      if (alive.current) setProducts(list);
+    } catch (e) {
+      if (alive.current) setClosed(e instanceof ShopError ? e.reason : 'error');
+    }
+  }, []);
 
   useEffect(() => {
     alive.current = true;
-    void purchaseService.listProducts().then((p) => alive.current && setProducts(p));
+    void load();
     return () => {
       alive.current = false;
     };
-  }, []);
+  }, [load]);
+
+  const say = (text: string, happy: boolean) => {
+    if (!alive.current) return;
+    setBusy(null);
+    Audio.play(happy ? 'purchase' : 'ui_error');
+    if (happy) haptic('clear');
+    setNote({ text, happy });
+  };
 
   const buy = async (p: KeyProduct) => {
     setBusy(p.id);
     const res = await purchaseService.purchase(p.id);
-    if (res.ok) grantPurchasedKeys(res.keys);
-    if (!alive.current) return;
-    setBusy(null);
-    Audio.play(res.ok ? 'purchase' : 'ui_error');
-    if (res.ok) haptic('clear');
-    setNote(res.ok ? { text: `Shiny! ${plural(res.keys, 'key')} for you.`, happy: true } : { text: 'That didn\'t go through. You weren\'t charged.', happy: false });
+    if (res.ok) say(`Shiny! ${plural(res.keys, 'key')} for you.`, true);
+    else say(TROUBLE[res.reason], false);
+  };
+
+  const restore = async () => {
+    setBusy('restore');
+    try {
+      const { keys: found, pending } = await purchaseService.restore();
+      if (found) say(`Found them! ${plural(found, 'key')} for you.`, true);
+      else say(pending ? TROUBLE.pending : 'Nothing is missing. Every key you bought is here.', false);
+    } catch (e) {
+      say(TROUBLE[e instanceof ShopError ? e.reason : 'error'], false);
+    }
   };
 
   return (
@@ -89,6 +124,14 @@ export default function Shop() {
           )}
         </Card>
       ))}
+
+      {closed ? (
+        <Card style={{ gap: 12 }}>
+          <AppText variant="body" color={palette.textDim}>{TROUBLE[closed === 'error' ? 'offline' : closed]}</AppText>
+          <Button label="Try again" variant="secondary" size="sm" onPress={() => void load()} />
+        </Card>
+      ) : null}
+      {products.length > 0 ? <Button label={busy === 'restore' ? 'Looking…' : 'Missing keys you paid for?'} variant="ghost" size="sm" disabled={!!busy} onPress={() => void restore()} /> : null}
 
       {purchaseService.notice ? <AppText variant="small" sign align="center">{purchaseService.notice}</AppText> : null}
     </Screen>

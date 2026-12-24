@@ -55,7 +55,11 @@ export interface SaveData {
   /** Total attempts per level, used to seed each attempt differently. */
   attempts: Record<string, number>;
   createdAt: number;
+  /** Purchases whose keys are already counted, newest last. Stops one purchase from paying out twice. */
+  receipts: string[];
 }
+
+export const MAX_RECEIPTS = 50;
 
 export function defaultSettings(): Settings {
   return {
@@ -99,6 +103,7 @@ export function defaultSave(nowMs = Date.now()): SaveData {
     seenCast: [],
     attempts: {},
     createdAt: nowMs,
+    receipts: [],
   };
 }
 
@@ -193,6 +198,7 @@ export function sanitizeSave(raw: unknown, nowMs = Date.now()): SaveData {
     seenCast: Array.isArray(raw.seenCast) ? raw.seenCast.filter((c): c is CastId => CAST_IDS.includes(c as CastId)) : [],
     attempts,
     createdAt: num(raw.createdAt, nowMs, 0),
+    receipts: Array.isArray(raw.receipts) ? raw.receipts.filter((r): r is string => typeof r === 'string').slice(-MAX_RECEIPTS) : [],
   };
 }
 

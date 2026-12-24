@@ -2,19 +2,22 @@
  * The test shop. It never charges anyone and never talks to a store: it waits a moment and says
  * yes. Only development and preview builds load this file (see ./purchase.ts).
  */
-import type { KeyProduct, PurchaseResult, PurchaseService } from './purchase';
+import { KEY_PACKS } from './products';
+import type { Deliver, KeyProduct, PurchaseResult, PurchaseService } from './purchase';
 
-export const KEY_PRODUCTS: readonly KeyProduct[] = [
-  { id: 'keys_1', keys: 1, price: '$0.99', label: 'Single Key' },
-  { id: 'keys_5', keys: 5, price: '$3.99', label: 'Key Ring' },
-  { id: 'keys_12', keys: 12, price: '$7.99', label: 'Key Vault', badge: 'Best value' },
-];
+const PRICES: Record<string, string> = { keys_1: '$0.99', keys_5: '$3.99', keys_12: '$7.99' };
+export const KEY_PRODUCTS: readonly KeyProduct[] = KEY_PACKS.map((p) => ({ ...p, price: PRICES[p.id] ?? '$0.00' }));
 
 export class MockPurchaseService implements PurchaseService {
   readonly isMock = true;
   readonly notice = 'Test shop: nothing is charged.';
   private counter = 0;
+  private deliver: Deliver | null = null;
   constructor(private readonly delayMs = 900) {}
+
+  start(deliver: Deliver) {
+    this.deliver = deliver;
+  }
 
   async listProducts(): Promise<KeyProduct[]> {
     return KEY_PRODUCTS.slice();
@@ -25,6 +28,12 @@ export class MockPurchaseService implements PurchaseService {
     if (!product) return { ok: false, reason: 'unavailable', message: 'Unknown product' };
     await new Promise((r) => setTimeout(r, this.delayMs));
     this.counter += 1;
-    return { ok: true, productId, keys: product.keys, transactionId: `MOCK-${Date.now()}-${this.counter}` };
+    const transactionId = `MOCK-${Date.now()}-${this.counter}`;
+    await this.deliver?.(product.keys, transactionId);
+    return { ok: true, productId, keys: product.keys, transactionId };
+  }
+
+  async restore() {
+    return { keys: 0, pending: 0 };
   }
 }

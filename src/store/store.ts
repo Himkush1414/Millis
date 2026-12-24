@@ -113,8 +113,9 @@ export async function loadSave(): Promise<SaveData> {
 
 /** Wipes local progress (Settings → Reset progress). Settings are kept. */
 export async function resetProgress(): Promise<void> {
-  const settings = state.settings;
-  state = { ...defaultSave(), settings, photoWarningAck: true };
+  const { settings, receipts } = state;
+  // Receipts stay: without them, a purchase that is not closed yet would pay out again.
+  state = { ...defaultSave(), settings, receipts, photoWarningAck: true };
   unread = false; // the player asked for a clean start
   emit();
   await flushSave();
