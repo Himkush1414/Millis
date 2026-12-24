@@ -1,6 +1,7 @@
 /** Writes docs/AUDIO-REPORT.md: loudness, true peak and sharpness of every group, and of the mix in every game. */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readRecord } from './aac.mjs';
 import { CHAPTERS } from './games.mjs';
 import { measure, readAll, round } from './measure.mjs';
 
@@ -43,6 +44,14 @@ export function report(root) {
     '| Loop | Seconds | LUFS | dBTP |',
     '|---|---|---|---|',
     ...all.filter((m) => m.name.startsWith('music_')).map((m) => `| ${m.name} | ${m.sec.toFixed(1)} | ${f1(m.lufs)} | ${f1(m.peak)} |`),
+    '',
+    '## Compressed files, before and after',
+    '',
+    'Sounds over two seconds are AAC at 80 kbit/s, measured here after decoding. Before is the same sound uncompressed.',
+    '',
+    '| File | KB before | KB after | LUFS before | LUFS after | dBTP before | dBTP after |',
+    '|---|---|---|---|---|---|---|',
+    ...Object.entries(readRecord()).map(([name, { from }]) => { const m = all.find((s) => s.name === name); return `| ${name} | ${(from.bytes / 1024).toFixed(0)} | ${(m.bytes / 1024).toFixed(0)} | ${from.lufs.toFixed(2)} | ${m.lufs.toFixed(2)} | ${from.peak.toFixed(2)} | ${m.peak.toFixed(2)} |`; }),
     '',
     '## The mix',
     '',

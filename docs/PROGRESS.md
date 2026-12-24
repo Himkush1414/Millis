@@ -30,11 +30,12 @@ export on its own first.
 | [19](https://github.com/Himkush1414/Millis/pull/19) | `design/audio` | Sound planned and measured: new synthesis, one key and tempo, LUFS targets, fewer sounds | merged 2026-12-23 |
 | [20](https://github.com/Himkush1414/Millis/pull/20) | `docs/round-2-done` | This page: round 2 closed | merged 2026-12-23 |
 | [21](https://github.com/Himkush1414/Millis/pull/21) | `release/build-setup` | AAB profile, counted versions, permissions, release check and guide | merged 2026-12-24 |
+| [22](https://github.com/Himkush1414/Millis/pull/22) | `size/aac-audio` | Long sounds as AAC, lower size limits | merged 2026-12-24 |
 
 ## Release round (2026-12-24)
 
 - [x] 1 Release build setup: PR 21. `docs/RELEASE.md`, DECISIONS §30.
-- [ ] 2 App size: long sounds to AAC, lower limits.
+- [x] 2 App size: PR 22. Audio 13.2 to 5.7 MB, export limit 19 to 12 MB. DECISIONS §31.
 - [ ] 3 Google Play Billing: `expo-iap`, `docs/BILLING.md`.
 - [ ] 4 Store pack: `docs/store/`.
 - [ ] 5 Safety: a full scan of the production build.

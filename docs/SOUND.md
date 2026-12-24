@@ -53,6 +53,7 @@ notes stepping down.
 Drawn at 48 kHz, so FM and saturation stay clean, and stored at 24 kHz through a steep filter. The parts: band-limited oscillators, two-operator
 FM, modal synthesis (struck objects built from their real modes, each with a detuned twin so that it moves), plucked strings, pink noise, shelves,
 and a room of eight delay lines that feed each other. Mastering takes off rumble, rounds the top, sets loudness and limits true peaks.
+Sounds over two seconds are then stored as AAC (`scripts/audio/aac.mjs`, needs ffmpeg), the rest as WAV. Why: `docs/DECISIONS.md` §31.
 
 ## Hear it
 
