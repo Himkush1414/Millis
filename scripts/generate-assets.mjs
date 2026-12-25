@@ -5,6 +5,7 @@
  *   assets/images/android-icon-{foreground,background,monochrome}.png
  *   assets/images/splash-icon.png, favicon.png
  *   docs/assets/logo.svg and logo.png                       mark and name, for documents
+ *   docs/assets/logo-tile.svg and logo-tile.png             the mark on its tile, clear outside the corners, for the README
  *
  *   node scripts/generate-assets.mjs --store (only the two Play Store pictures, for generate-store.mjs)
  *   node scripts/generate-assets.mjs        (the monochrome icon needs python3 with Pillow)
@@ -74,6 +75,14 @@ png(tile(0, 0, 1024), SQUARE, 196, 'assets/images/favicon.png');
 const logo = `<rect width="1000" height="320" rx="56" fill="${NIGHT}"/>${tile(56, 56, 208)}${word(324, 66, 1.36)}`;
 writeFileSync(join(ROOT, 'docs/assets/logo.svg'), svg(1000, 320, logo));
 png(logo, [1000, 320], 1600, 'docs/assets/logo.png');
+
+// The README stands on white or on near-black, so this tile carries its own fine edge and is empty around the corners.
+const EDGE = 12;
+const card = `<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B72F2"/><stop offset="1" stop-color="#2338B8"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB4FF"/><stop offset="1" stop-color="#3E57D6"/></linearGradient>
+<rect x="${EDGE / 2}" y="${EDGE / 2}" width="${1024 - EDGE}" height="${1024 - EDGE}" rx="${1024 * 0.22}" fill="url(#card)" stroke="url(#edge)" stroke-width="${EDGE}"/>${mark(512, 512, 640)}`;
+writeFileSync(join(ROOT, 'docs/assets/logo-tile.svg'), svg(1024, 1024, card));
+png(card, SQUARE, 640, 'docs/assets/logo-tile.png');
 
 // Themed icon: Android keeps only the alpha, so so it is the mark in one colour.
 const mono = join(ROOT, 'assets/images/android-icon-monochrome.png');

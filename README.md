@@ -1,6 +1,8 @@
-<p align="center"><img src="docs/assets/logo.png" alt="Millis" width="560"></p>
+<p align="center"><img src="docs/assets/logo-tile.png" alt="Millis logo" width="160"></p>
 
-<p align="center"><b>Fifty tiny reaction games. How fast are you?</b></p>
+<h3 align="center">MILLIS</h3>
+
+<p align="center">50 levels. One human limit.</p>
 
 <p align="center">
   <img src="docs/assets/screen-1.jpg" alt="Level 5: draw through a chain of lamps" width="30%">
@@ -36,7 +38,7 @@ Press `w` to play in a browser, or `a` for an Android device or emulator.
 
 ## Built with
 
-Expo, React Native and TypeScript. All art and sound is original and made by code in this repository.
+TypeScript, React Native, Expo, Expo Router, Reanimated, React Native SVG and Jest.
 Notes for developers are in [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
 ## License

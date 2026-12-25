@@ -67,6 +67,7 @@ export on its own first.
 | [37](https://github.com/Himkush1414/Millis/pull/37) | `polish/last-touches` | How to play, a tip from the second miss on, copy | merged 2026-12-25 |
 | [38](https://github.com/Himkush1414/Millis/pull/38) | `docs/readme` | README for players, QR code, release notes, developer notes | merged 2026-12-25 |
 | [39](https://github.com/Himkush1414/Millis/pull/39) | `docs/complete` | This page: the project closed | merged 2026-12-25 |
+| [40](https://github.com/Himkush1414/Millis/pull/40) | `docs/readme-header` | README top: the mark on a tile, name, tagline, built with | merged 2026-12-25 |
 
 ## Final round (2026-12-25)
 
