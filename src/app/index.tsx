@@ -1,6 +1,6 @@
 /**
- * Splash: picks up exactly where the system splash leaves off (Milli on night blue), then Milli
- * steps forward, the wordmark lands on the beat of the logo sound, and Milli cheers.
+ * Splash: picks up exactly where the system splash leaves off (the mark on night blue), then the
+ * mark glides to its place as the first letter and the name appears on the beat of the logo sound.
  */
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -9,17 +9,16 @@ import Animated, { useSharedValue, withDelay, withTiming } from 'react-native-re
 import { Appear, ease, MOTION, useReduceMotion } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
-import { Character } from '@/characters/Character';
 import { getSave } from '@/store/store';
 import { Light } from '@/fx/Light';
 import { brand } from '@/theme/tokens';
-import { Wordmark } from '@/ui/Logo';
+import { Mark, markInWordmark, Wordmark, wordmarkHeight } from '@/ui/Logo';
 import { AppText } from '@/ui/Text';
 
 /** Browsers stay silent until the first touch, so the web build waits for one. */
 const NEEDS_GESTURE = Platform.OS === 'web';
-/** The size Milli has in the system splash picture (app.config.ts). */
-const SYSTEM_MILLI = 150;
+/** The size of the mark in the system splash picture (scripts/generate-assets.mjs). */
+const SYSTEM_MARK = 112;
 /** The hit in the logo sound. */
 const BEAT = 620;
 const LEAVE_AT = 2000;
@@ -28,9 +27,13 @@ export default function Splash() {
   const { width, height } = useWindowDimensions();
   const reduce = useReduceMotion();
   const wordW = Math.min(width * 0.76, height * 0.62, 560);
-  const wordH = wordW * 0.28;
-  const milli = Math.min(width * 0.72, height * 0.4, 460);
-  const up = wordH * 0.72;
+  const wordH = wordmarkHeight(wordW);
+  // The mark is the first letter of the name, so it glides there and becomes it.
+  const m = markInWordmark(wordW);
+  const mark = Math.max(SYSTEM_MARK, m.size);
+  const toX = m.x - wordW / 2;
+  const toY = m.y - wordH / 2;
+  const glow = wordW * 1.9;
 
   const [landed, setLanded] = useState(false);
   const left = useRef(false);
@@ -59,26 +62,29 @@ export default function Splash() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const from = reduce ? 1 : SYSTEM_MILLI / milli;
-  const milliStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -up * step.value }, { scale: from + (1 - from) * step.value }] }));
-  const lift = reduce ? 0 : MOTION.slidePx;
-  const wordStyle = useAnimatedStyle(() => ({ opacity: stamp.value, transform: [{ translateY: lift * (1 - stamp.value) }] }));
+  const small = SYSTEM_MARK / mark;
+  const end = m.size / mark;
+  const markStyle = useAnimatedStyle(() => ({
+    opacity: reduce ? 1 - Math.min(1, stamp.value * 2) : 1 - Math.max(0, (stamp.value - 0.5) * 2),
+    transform: reduce ? [{ scale: small }] : [{ translateX: toX * step.value }, { translateY: toY * step.value }, { scale: small + (end - small) * step.value }],
+  }));
+  const wordStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, stamp.value * 2) }));
   const raysStyle = useAnimatedStyle(() => ({ opacity: step.value }));
   const outStyle = useAnimatedStyle(() => ({ opacity: out.value }));
 
   return (
     <Pressable style={styles.root} onPress={leave} accessibilityRole="button" accessibilityLabel="Millis. Tap to start">
       <Animated.View style={[StyleSheet.absoluteFill, raysStyle]}>
-        <Backdrop width={width} cy={height / 2 - up} size={milli} />
+        <Light kind="glow" color={brand.light} opacity={0.6} style={{ left: (width - glow) / 2, top: (height - glow) / 2, width: glow, height: glow }} />
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, outStyle]}>
-        <Animated.View style={[{ position: 'absolute', left: (width - milli) / 2, top: (height - milli) / 2 }, milliStyle]}>
-          <Character id="milli" expression={landed ? 'cheer' : 'idle'} size={milli} still />
-        </Animated.View>
-        <Animated.View style={[{ position: 'absolute', left: 0, right: 0, alignItems: 'center', top: height / 2 - up + milli * 0.46 }, wordStyle]}>
+        <Animated.View style={[{ position: 'absolute', left: 0, right: 0, alignItems: 'center', top: (height - wordH) / 2 }, wordStyle]}>
           <Wordmark height={wordH} />
         </Animated.View>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: height / 2 - up + milli * 0.46 + wordH + 14 }}>
+        <Animated.View style={[{ position: 'absolute', left: (width - mark) / 2, top: (height - mark) / 2 }, markStyle]}>
+          <Mark size={mark} />
+        </Animated.View>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: (height + wordH) / 2 + 18 }}>
           {landed ? (
             <Appear>
               <AppText variant="heading" color="#FFFFFF" align="center" style={{ fontSize: Math.max(18, wordH * 0.24), lineHeight: Math.max(24, wordH * 0.32) }}>
@@ -89,19 +95,6 @@ export default function Splash() {
         </View>
       </Animated.View>
     </Pressable>
-  );
-}
-
-/** The light behind Milli and its fine ring, the same scene as the app icon. */
-function Backdrop({ width, cy, size }: { width: number; cy: number; size: number }) {
-  const glow = size * 2.6;
-  const ring = size * 0.98;
-  const face = cy - size * 0.1;
-  return (
-    <>
-      <Light kind="glow" color={brand.light} opacity={0.75} style={{ left: (width - glow) / 2, top: face - glow / 2, width: glow, height: glow }} />
-      <Light kind="halo" color="#BFEFFF" opacity={0.42} style={{ left: (width - ring) / 2, top: face - ring / 2, width: ring, height: ring }} />
-    </>
   );
 }
 
