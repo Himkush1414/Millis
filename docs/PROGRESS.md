@@ -46,6 +46,7 @@ export on its own first.
 | [35](https://github.com/Himkush1414/Millis/pull/35) | `play/forgiving` | Second chances, gentler first levels, tests with clumsy people, all 50 levels checked | merged 2026-12-25 |
 | [36](https://github.com/Himkush1414/Millis/pull/36) | `design/logo` | New mark and name, icon, Android layers, splash | merged 2026-12-25 |
 | [37](https://github.com/Himkush1414/Millis/pull/37) | `polish/last-touches` | How to play, a tip from the second miss on, copy | merged 2026-12-25 |
+| [38](https://github.com/Himkush1414/Millis/pull/38) | `docs/readme` | README for players, QR code, release notes, developer notes | merged 2026-12-25 |
 
 ## Polish round 3 (2026-12-25, from research)
 

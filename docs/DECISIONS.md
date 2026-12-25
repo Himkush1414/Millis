@@ -419,3 +419,13 @@ The owner could not get past level 3 or 4 on a real phone. The full story and th
 Four small ones, no new permission or library: a one-page **How to play** in Settings; from the second miss on a level,
 the fail screen adds that level's **tip**; the shop and Pattern Flash texts match second chances and the new cell counts;
 and the accessibility check now covers How to play, the tip and a second chance.
+
+## 44. README and release (final round)
+
+- **README is for someone who wants to play.** Everything for developers moved to `docs/DEVELOPING.md`, nothing was lost.
+- **Its pictures come from games that were really played**, with touches sent through the normal input path in a browser.
+  The test hook that sets a score was not used. The caption says that they are from a browser.
+- **The QR code is drawn here** by `scripts/generate-qr.mjs`, with the QR library that Expo already installs, and was read
+  back with a separate decoder to be sure of the address.
+- **No release was made.** The link and the code work once the owner publishes one; the text is in
+  `docs/RELEASE-NOTES-v1.0.0.md`.
