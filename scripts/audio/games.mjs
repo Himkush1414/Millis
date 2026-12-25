@@ -72,7 +72,7 @@ export const CHAPTERS = {
     'shape-shift': { cue: () => glass('G5', 0.2), ok: () => hit(run(glass, ['A4', 'C5', 'E5'], 0.035, 0.42)) },
     'sand-tower': { cue: () => mix([grain(0.22, 900, 50)], [mallet('E4', 0.22), 0, 0.4]), ok: () => hit(mix([kick(0.16), 0, 0.8], [grain(0.18, 900, 51), 0, 0.8], [bowl('A4', 0.5), 0.03, 0.5]), 0.6) },
     'orb-catcher': { cue: () => pluck('C5', 0.2, 0.5), ok: () => hit(mix([wood('G3', 0.1)], [pluck('G4', 0.45, 0.5), 0.02], [pluck('C5', 0.4, 0.5), 0.05, 0.5]), 0.7) },
-    'clean-cut': { cue: () => mix([swish(500, 1500, 0.16), 0, 0.7], [glass('E4', 0.2), 0.02, 0.5]), ok: () => hit(mix([swish(2600, 900, 0.1), 0, 0.9], [run(glass, ['E5', 'A5'], 0.03, 0.4), 0.03, 0.8], [stone('A3', 0.07), 0.02, 0.6]), 0.5) },
+    'clean-cut': { cue: () => mix([stone('D4', 0.09), 0, 0.7], [run(glass, ['D4', 'A4'], 0.06, 0.22), 0.03, 0.8]), ok: () => hit(mix([swish(1900, 700, 0.1), 0, 0.8], [run(glass, ['E5', 'A5'], 0.03, 0.4), 0.03, 0.9], [stone('A3', 0.07), 0.02, 0.6]), 0.5) },
     'pattern-flash': { cue: () => bowl('C5', 0.26), ok: () => hit(run(mallet, ['C4', 'E4', 'C5'], 0.04, 0.32)) },
     'gap-hop': { cue: () => mix([sine('E4', 0.14)], [swish(1000, 2000, 0.13), 0, 0.5]), ok: () => hit(mix([drum('E3', 0.12), 0, 0.7], [sine('E4', 0.2, 3)], [glass('E5', 0.3), 0.05, 0.4]), 0.7) },
     'zeniths-trial': { cue: () => run(bowl, ['A4', 'E5'], 0.03, 0.34), ok: () => hit(mix([drum('A2', 0.24), 0, 0.8], [bowl('A4', 0.5)], [bowl('E5', 0.45), 0.02, 0.7]), 1),
