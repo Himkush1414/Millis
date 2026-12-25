@@ -35,6 +35,17 @@ export on its own first.
 | [24](https://github.com/Himkush1414/Millis/pull/24) | `store/play-pack` | Everything for the Play Store page, privacy screen | merged 2026-12-24 |
 | [25](https://github.com/Himkush1414/Millis/pull/25) | `safety/android-gate` | Production scan for the Android bundle, notes for tomorrow | merged 2026-12-24 |
 | [26](https://github.com/Himkush1414/Millis/pull/26) | `release/eas-project-id` | EAS project ID, tomorrow's steps | merged 2026-12-24 |
+| [27](https://github.com/Himkush1414/Millis/pull/27) | `research/round3` | Round 3 research, 61 sources opened | merged 2026-12-25 |
+| 28 | `docs/gaps-round3` | Before pictures, ranked gaps, bots measure pace | open |
+
+## Polish round 3 (2026-12-25, from research)
+
+Nobody has played this round on a phone. What was seen in a browser or measured is marked verified in each document.
+
+- [x] 1 Research: `docs/RESEARCH-ROUND3.md`. PR 27.
+- [x] 2 Gaps: 128 pictures in `docs/screens/round3/before/`, twenty gaps, worst first, in `docs/GAPS-ROUND3.md`. PR 28.
+- [ ] 3 Changes, worst gaps first.
+- [ ] 4 Proof: after pictures, side by side sheets, three review rounds.
 
 ## Release round (2026-12-24)
 
