@@ -54,7 +54,7 @@ const VIEWS: Record<string, () => ReactElement> = {
   clear: () => <ClearBanner level={4} theme={theme} avgMs={231} bestMs={201} showComparison />,
   'next game': () => <NextFlash level={2} def={def} theme={theme} reduceFlashing={false} onDone={no} />,
   toast: () => <Toasts items={[{ id: 1, icon: 'key', text: 'A key', color: '#FFFFFF' }]} hold={false} onDone={no} />,
-  pause: () => <PauseMenu theme={theme} level={3} title="Game" progress={2} target={8} onResume={no} onQuit={no} quitNote="Note" />,
+  pause: () => <PauseMenu theme={theme} level={3} title="Game" rule="Tap it." progress={2} target={8} onResume={no} onQuit={no} quitNote="Note" />,
   breather: () => <Breather cleared={5} next={6} nextDef={def} tier={tier} nextTier={tier} theme={theme} talk={talk} avgMs={240} showComparison milestone reduceMotion={false} onReady={no} />,
   milestone: () => <Milestone level={25} theme={theme} talk={talk} major checkpoint reduceMotion={false} onDone={no} />,
   fail: () => <FailPanel level={4} def={def} reason="Missed" lateByMs={12} avgMs={250} progress={4} target={7} keys={2} canRevive retryLevel={1} talk={talk} onRevive={no} onRetry={no} onMenu={no} />,

@@ -6,8 +6,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Audio } from '@/audio';
 import { haptic } from '@/audio/haptics';
-import { Character } from '@/characters/Character';
-import { SpeechBubble } from '@/characters/SpeechBubble';
 import { plural } from '@/engine/plural';
 import { purchaseService, ShopError, type KeyProduct, type ShopTrouble } from '@/engine/purchase';
 import { useSave } from '@/store/store';
@@ -33,13 +31,13 @@ function KeyPile({ n }: { n: number }) {
 
 type Mood = 'cheer' | 'idle' | 'sad';
 
-/** What Milli says. Nobody hears "you weren't charged" unless that is certain. */
+/** What the shop says. Nobody reads "you weren't charged" unless that is certain. */
 const TROUBLE: Record<ShopTrouble, string> = {
   cancelled: 'No problem. Nothing was charged.',
   pending: 'Your payment is on its way. The keys come as soon as it clears.',
-  offline: 'I can\'t reach Google Play. Check your connection and try again.',
+  offline: 'Google Play can\'t be reached. Check your connection and try again.',
   unavailable: 'Google Play can\'t sell this here right now.',
-  unverified: 'I couldn\'t check that purchase, so no keys yet. Google refunds it within three days.',
+  unverified: 'That purchase could not be checked, so no keys yet. Google refunds it within three days.',
   error: 'That didn\'t go through. If you did pay, your keys will come by themselves.',
 };
 
@@ -82,7 +80,7 @@ export default function Shop() {
   const buy = async (p: KeyProduct) => {
     setBusy(p.id);
     const res = await purchaseService.purchase(p.id);
-    if (res.ok) say(`Shiny! ${plural(res.keys, 'key')} for you.`, 'cheer');
+    if (res.ok) say(`${plural(res.keys, 'key')} added. Thank you.`, 'cheer');
     else trouble(res.reason);
   };
 
@@ -90,7 +88,7 @@ export default function Shop() {
     setBusy('restore');
     try {
       const { keys: found, pending } = await purchaseService.restore();
-      if (found) say(`Found them! ${plural(found, 'key')} for you.`, 'cheer');
+      if (found) say(`Found. ${plural(found, 'key')} added.`, 'cheer');
       else if (pending) trouble('pending');
       else say('Nothing is missing. Every key you bought is here.', 'idle');
     } catch (e) {
@@ -100,12 +98,20 @@ export default function Shop() {
 
   return (
     <Screen title="Keys" right={<KeyCount keys={keys} />}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -10 }}>
-        <Character id="milli" expression={note?.mood ?? 'idle'} size={136} />
-        <View style={{ flex: 1 }}>
-          <SpeechBubble key={note?.text} speaker="milli" text={note?.text ?? 'Missed? A key puts you right back in. Once per run!'} />
-        </View>
+      {/* Facts only. Nobody from the cast stands here: a friend should not ask you for money. */}
+      <View style={{ gap: 4, paddingHorizontal: 4, paddingBottom: 2 }}>
+        <AppText variant="title" sign style={{ fontSize: 20 }}>What a key does</AppText>
+        <AppText variant="body" sign>After a miss, a key lets you carry on from that hit instead of the last checkpoint. One key per run. You never need one to finish the game.</AppText>
       </View>
+
+      {note ? (
+        <Card key={note.text} tint={note.mood === 'cheer' ? palette.good : note.mood === 'sad' ? palette.warn : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
+          <Icon name={note.mood === 'cheer' ? 'check' : note.mood === 'sad' ? 'warn' : 'key'} size={24} color={note.mood === 'cheer' ? palette.good : note.mood === 'sad' ? palette.warn : palette.gold} />
+          <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+            <AppText variant="body">{note.text}</AppText>
+          </View>
+        </Card>
+      ) : null}
 
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16 }}>
         <Icon name="flag" size={30} color={palette.gold} />

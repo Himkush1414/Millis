@@ -100,7 +100,7 @@ function Backdrop({ width, cy, size }: { width: number; cy: number; size: number
   return (
     <>
       <Light kind="glow" color={brand.light} opacity={0.75} style={{ left: (width - glow) / 2, top: face - glow / 2, width: glow, height: glow }} />
-      <Light kind="halo" color="#BFEFFF" opacity={0.8} style={{ left: (width - ring) / 2, top: face - ring / 2, width: ring, height: ring }} />
+      <Light kind="halo" color="#BFEFFF" opacity={0.42} style={{ left: (width - ring) / 2, top: face - ring / 2, width: ring, height: ring }} />
     </>
   );
 }

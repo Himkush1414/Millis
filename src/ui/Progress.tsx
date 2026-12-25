@@ -1,7 +1,7 @@
 /**
  * One way to show progress everywhere: a line of fine ticks. A tick is a hit in the HUD, the pause
  * card and the fail card; a level in a stretch between two checkpoints; a level of the whole
- * journey. Lit is done, bright is now, dark is ahead. Numbers are set in the mono face, labels small.
+ * journey. Lit is done, bright is now, dark is ahead. Numbers are set in digits of equal width, labels small.
  */
 import { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';

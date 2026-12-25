@@ -1,7 +1,8 @@
 /**
  * In-game HUD: one dark plate at the top, so it reads the same on every world and the
- * bottom of the screen stays free for play. Pause · level, title and rule · count, then one
- * tick per hit (src/ui/Progress.tsx) with the streak at its end.
+ * bottom of the screen stays free for play. Pause · level, title and rule · a count to read at a
+ * glance, then one tick per hit (src/ui/Progress.tsx). The rule leaves after two hits and waits in
+ * the pause card; the streak takes its place.
  */
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -22,6 +23,9 @@ const BAR_EASE = ease.enter;
 
 export const PROGRESS = '#FFE066';
 
+/** After this many hits you have shown that you know the rule, so it steps aside. */
+const KNOWS = 2;
+
 export function Hud({ level, theme, def, progress, target, streak = 0, onPause, height }: {
   level: number; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number;
 }) {
@@ -31,7 +35,7 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
         <View style={styles.row}>
           <IconButton icon="pause" label="Pause" onPress={onPause} size={44} />
           <View style={{ flex: 1 }}>
-            <Words level={level} theme={theme} def={def} />
+            <Words level={level} theme={theme} def={def} known={progress >= KNOWS} streak={streak} />
           </View>
           <View accessible accessibilityLabel={`Progress ${progress} of ${target}`}>
             <AppText style={styles.count}>
@@ -40,12 +44,7 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
             </AppText>
           </View>
         </View>
-        <View style={styles.barRow}>
-          <View style={{ flex: 1 }}>
-            <Hits progress={progress} target={target} color={PROGRESS} height={8} live />
-          </View>
-          <Streak n={streak} />
-        </View>
+        <Hits progress={progress} target={target} color={PROGRESS} height={8} live />
       </Plate>
     </Zoom>
   );
@@ -54,8 +53,11 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
 /** Phones wrap the rule over two lines; anything wider has room for one line in a bigger size. */
 const WIDE = 500;
 
-function Words({ level, theme, def }: { level: number; theme: TierTheme; def: GameDef }) {
+/** Level and name. Under them the rule, and once you know it, your streak in its place. */
+function Words({ level, theme, def, known, streak }: { level: number; theme: TierTheme; def: GameDef; known: boolean; streak: number }) {
   const wide = useScreen().width >= WIDE;
+  const rule = useAnimatedStyle(() => ({ opacity: withTiming(known ? 0 : 1, { duration: BAR_MS, easing: BAR_EASE }) }));
+  const settle = useAnimatedStyle(() => ({ opacity: withTiming(known && streak >= STREAK_FROM ? 1 : 0, { duration: BAR_MS, easing: BAR_EASE }) }));
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -63,7 +65,14 @@ function Words({ level, theme, def }: { level: number; theme: TierTheme; def: Ga
         <View style={styles.hair} />
         <AppText numberOfLines={1} style={[styles.title, wide && styles.titleWide]}>{def.title}</AppText>
       </View>
-      <AppText numberOfLines={wide ? 1 : 2} style={[styles.rule, wide && styles.ruleWide]}>{def.rule}</AppText>
+      <View style={{ height: 30 }}>
+        <Animated.View style={rule}>
+          <AppText numberOfLines={wide ? 1 : 2} style={[styles.rule, wide && styles.ruleWide]}>{def.rule}</AppText>
+        </Animated.View>
+        <Animated.View style={[styles.streak, settle]}>
+          <Streak n={streak} />
+        </Animated.View>
+      </View>
     </>
   );
 }
@@ -78,20 +87,19 @@ function Plate({ children }: { children: ReactNode }) {
 }
 
 /** The run streak. Appears at 3 and heats up. It counts across levels and resets on a mistake. */
+const STREAK_FROM = 3;
 function Streak({ n }: { n: number }) {
-  const show = n >= 3;
-  const vis = useAnimatedStyle(() => ({ opacity: withTiming(show ? 1 : 0, { duration: BAR_MS, easing: BAR_EASE }) }));
-  const hot = n >= 20 ? '#FFFFFF' : n >= 10 ? '#FFB84D' : '#FF8A5C';
+  const hot = n >= 20 ? '#FFFFFF' : n >= 10 ? '#FFB84D' : '#FF9A6C';
   return (
-    <Animated.View style={[styles.streak, vis]} accessible={show} accessibilityLabel={`Streak ${n}`}>
-      <Icon name="bolt" size={13} color={hot} />
-      <AppText style={{ ...numeral, fontSize: 14, lineHeight: 16 }} color={hot}>{n}</AppText>
-    </Animated.View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} accessible={n >= STREAK_FROM} accessibilityLabel={`Streak ${n}`}>
+      <Icon name="bolt" size={14} color={hot} />
+      <AppText style={{ ...numeral, fontSize: 15, lineHeight: 19 }} color={hot}>{n} in a row</AppText>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  plate: { borderRadius: 20, backgroundColor: 'rgba(16,12,40,0.66)', paddingHorizontal: 8, paddingTop: 7, paddingBottom: 8, gap: 5 },
+  plate: { borderRadius: 20, backgroundColor: 'rgba(16,12,40,0.66)', paddingLeft: 8, paddingRight: 14, paddingTop: 7, paddingBottom: 9, gap: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 50 },
   level: { ...numeral, fontSize: 17, lineHeight: 21 },
   hair: { width: 1, height: 13, backgroundColor: 'rgba(255,255,255,0.28)' },
@@ -99,8 +107,7 @@ const styles = StyleSheet.create({
   rule: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15 },
   titleWide: { fontSize: 18, lineHeight: 23 },
   ruleWide: { fontSize: 16.5, lineHeight: 22 },
-  count: { ...numeral, fontSize: 22, lineHeight: 26 },
-  of: { ...numeral, fontSize: 14 },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  streak: { width: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 },
+  count: { ...numeral, fontSize: 32, lineHeight: 38, letterSpacing: -0.5 },
+  of: { ...numeral, fontSize: 16, letterSpacing: 0 },
+  streak: { position: 'absolute', left: 0, top: 3 },
 });

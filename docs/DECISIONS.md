@@ -347,3 +347,13 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Nothing round, bright or ringed stands in the play area unless you can tap it.** Moons, fruit, a plate and a false spark are gone from games 1, 12, 14, 18, 26, 29, 45 and 48.
 - **The cartoon parts became machines and lights.** Moles are drills and bombs are mines (level 2, now Drill Down), hearts are gems (9), ghosts are lights (18, now Lost in the Crowd), the ball and the triangle lost their faces (20, 29). The rules did not change, and neither did the ids, so saved times stay.
 - **Two typefaces in place of three.** Numbers use the text face with digits of equal width. The programming face with a dot in its zero is gone, and with it a package.
+
+## 36. Fewer steps, clearer choices (round 3)
+
+- **A new player goes from the warning straight into level 1.** Two taps from the logo to the first spark: "tap to start" and "I understand". The countdown carries the game's name and rule, so no card is needed. The menu is where you come back to.
+- **"Try again" is always the gold button, at the bottom, in the same place.** It was gold only when you had no key; with a key, gold meant spending it. Spending is now the quiet second choice, and it says what it costs. This may sell fewer keys. A button that changes its meaning costs more trust than that is worth.
+- **A miss shows what went wrong, then the rule it broke**, 650 ms after it happened (850 before).
+- **The HUD shows a count you can read without looking at it** (32 dp, from 22). The rule leaves after two hits, because by then you know it, and stays on the pause card. The streak takes its place.
+- **The Ready button stands outside the scrolling part**, so no phone cuts it off. Between levels there is one result, one line and one next game; the scale of human times shows only where there is room.
+- **The map says how long you have to react** in each chapter, from the difficulty table itself, names the easier level after a checkpoint and marks the two finales. Difficulty is told before it is felt.
+- **Nobody sells.** Milli has left the shop. It says what a key does and that you never need one. Price per key was planned and is left out: Google sends the price as finished text in the player's own currency, and taking that text apart would be wrong in some countries.

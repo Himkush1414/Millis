@@ -13,6 +13,7 @@ import { Appear } from '@/anim/motion';
 import { Audio } from '@/audio';
 import { Portrait } from '@/characters/Character';
 import { isCheckpoint, retryLevelFor, type CastId } from '@/engine/progress';
+import { isRelief } from '@/engine/difficulty';
 import { tierFor, type TierId, type TierInfo } from '@/engine/tiers';
 import { Light } from '@/fx/Light';
 import { gameForLevel } from '@/games/registry';
@@ -24,13 +25,15 @@ import { Background } from '@/ui/Background';
 import { Button } from '@/ui/Button';
 import { GameCard } from '@/ui/GameCard';
 import { Icon } from '@/ui/Icon';
-import { CHAPTERS, GAP, HEAD, heightOf, offsetOf, PAD, ROW } from '@/ui/chapters';
+import { CHAPTERS, GAP, HEAD, heightOf, offsetOf, reactIn, ROW } from '@/ui/chapters';
 import { Journey } from '@/ui/Progress';
 import { Header, KeyCount } from '@/ui/Screen';
 import { AppText } from '@/ui/Text';
 import { TierThemeContext } from '@/ui/ThemeContext';
 
 const NODE = 46;
+/** The two levels that end something. */
+const FINALES: ReadonlySet<number> = new Set([30, 50]);
 
 /** Who keeps each chapter. */
 const KEEPER: Record<TierId, CastId> = { warmup: 'ohm', rising: 'milli', beast: 'surge', legendary: 'zenith', beyond: 'zenith' };
@@ -42,7 +45,7 @@ const Node = memo(function Node({ level, state, selected, best, joined, onPick }
   const cp = isCheckpoint(level);
   const open = state !== 'locked';
   const r = cp ? 14 : NODE / 2;
-  const face = state === 'here' ? palette.white : open ? mix(theme.primary, palette.ink, 0.12) : 'rgba(255,255,255,0.05)';
+  const face = state === 'here' ? palette.white : open ? mix(theme.primary, palette.ink, 0.12) : 'rgba(255,255,255,0.03)';
   return (
     <View style={styles.cell}>
       {joined ? <View style={[styles.join, { backgroundColor: open ? withAlpha(theme.primary, 0.7) : 'rgba(255,255,255,0.12)' }]} /> : null}
@@ -50,7 +53,7 @@ const Node = memo(function Node({ level, state, selected, best, joined, onPick }
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        accessibilityLabel={`Level ${level}, ${gameForLevel(level).title}${cp ? ', checkpoint' : ''}, ${state === 'cleared' ? `cleared${best !== null ? `, best ${best} milliseconds` : ''}` : state === 'here' ? 'you are here' : 'locked'}`}
+        accessibilityLabel={`Level ${level}, ${gameForLevel(level).title}${cp ? ', checkpoint' : ''}${FINALES.has(level) ? ', a finale' : ''}, ${state === 'cleared' ? `cleared${best !== null ? `, best ${best} milliseconds` : ''}` : state === 'here' ? 'you are here' : 'locked'}`}
         onPress={() => onPick(level)}
         hitSlop={5}
         style={{ width: NODE, height: NODE }}
@@ -60,7 +63,7 @@ const Node = memo(function Node({ level, state, selected, best, joined, onPick }
         </View>
         {cp ? (
           <View style={styles.flag}>
-            <Icon name="flag" size={12} color={open ? palette.gold : palette.textMute} />
+            <Icon name={FINALES.has(level) ? 'trophy' : 'flag'} size={12} color={open || FINALES.has(level) ? palette.gold : palette.textMute} />
           </View>
         ) : null}
       </Pressable>
@@ -76,6 +79,7 @@ const Chapter = memo(function Chapter({ tier, rows, n, picked, reached, cleared,
   const total = tier.lastLevel - tier.firstLevel + 1;
   const done = Math.max(0, Math.min(total, cleared - tier.firstLevel + 1));
   const open = reached >= tier.firstLevel;
+  const [first, last] = reactIn(tier);
   return (
     <View style={[styles.chapter, { height: heightOf(rows.length), borderColor: open ? withAlpha(theme.primary, 0.35) : EDGE.panel }]}>
       <LinearGradient colors={[withAlpha(theme.primary, open ? 0.32 : 0.1), withAlpha(theme.primary, open ? 0.08 : 0.03), withAlpha(theme.primary, 0)]} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
@@ -83,6 +87,10 @@ const Chapter = memo(function Chapter({ tier, rows, n, picked, reached, cleared,
         <View style={{ flex: 1 }}>
           <AppText variant="small" color={open ? theme.primary : palette.textMute} style={{ fontFamily: fonts.bodyBold }}>Chapter {n}</AppText>
           <AppText variant="title" color={open ? palette.text : palette.textDim} numberOfLines={1}>{tier.name}</AppText>
+          <View style={styles.pace} accessible accessibilityLabel={`From ${first} down to ${last} seconds to react`}>
+            <Icon name="timer" size={13} color={open ? palette.textDim : palette.textMute} />
+            <AppText variant="caption" color={open ? palette.textDim : palette.textMute} numberOfLines={1}>{first === last ? `${first} s to react` : `${first} to ${last} s to react`}</AppText>
+          </View>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <AppText style={styles.count} color={open ? palette.text : palette.textMute}>{done}<AppText style={styles.of} color={palette.textDim}>/{total}</AppText></AppText>
@@ -192,7 +200,7 @@ function Trail() {
               def={def}
               width={cw}
               bannerHeight={68}
-              kicker={`Level ${picked}`}
+              kicker={`Level ${picked}${isRelief(picked) ? ', an easier one' : FINALES.has(picked) ? ', a finale' : ''}`}
               right={locked ? <Icon name="lock" size={22} /> : best !== undefined ? <AppText sign style={{ ...numeral, fontSize: 18, lineHeight: 24 }}>{best} ms</AppText> : null}
             >
               {locked ? (
@@ -213,7 +221,8 @@ const styles = StyleSheet.create({
   head: { height: HEAD, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
   count: { ...numeral, fontSize: 19, lineHeight: 24 },
   of: { ...numeralSoft, fontSize: 14 },
-  row: { height: ROW, flexDirection: 'row', paddingHorizontal: PAD },
+  pace: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 1 },
+  row: { height: ROW, flexDirection: 'row', paddingHorizontal: 12 },
   cell: { flex: 1, alignItems: 'center' },
   join: { position: 'absolute', top: NODE / 2 - 1, height: 2, left: '-50%', right: '50%', marginHorizontal: NODE / 2 },
   glow: { top: NODE / 2 - 56, width: 112, height: 112 },
