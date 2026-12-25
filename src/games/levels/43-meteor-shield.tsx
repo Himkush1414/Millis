@@ -5,7 +5,7 @@
 import { View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { angleDiff } from '../kit/geometry';
@@ -56,9 +56,7 @@ function MeteorView({ m }: { m: Meteor }) {
         <Path d="M30 14L66 10L92 36L88 70L62 94L28 88L8 58L12 32Z" fill="#6B2F24" />
         <Path d="M30 8L66 4L92 30L88 62L62 86L28 80L8 52L12 26Z" fill={ROCK} />
         <Path d="M30 8L66 4L74 12L38 18L18 34L12 26Z" fill="#FFD0A6" />
-        <Circle cx={62} cy={40} r={11} fill="#C9693A" />
-        <Circle cx={36} cy={56} r={8} fill="#C9693A" />
-        <Circle cx={64} cy={67} r={6} fill="#C9693A" />
+        <Path d="M92 30L88 62L62 86L28 80L52 66L70 44Z" fill="#B4552F" />
       </Svg>
     </Animated.View>
   );
@@ -120,7 +118,7 @@ function MeteorShield({ api }: GameProps) {
       <View pointerEvents="none" style={{ position: 'absolute', left: CX - CORE - 20, top: CY - CORE - 20 }}>
         <Glyph shape="circle" size={CORE * 2 + 40} color="#3FA9F5" />
         <Svg width={CORE * 2 + 40} height={CORE * 2 + 40} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
-          <Path d="M26 34Q34 22 46 28Q56 34 48 44Q38 46 36 54Q26 52 26 34ZM58 52Q72 46 78 56Q76 72 62 76Q52 70 58 52ZM60 22Q70 22 74 32Q66 36 60 30Z" fill="#8BE36B" />
+          <Path d="M22 40Q50 54 78 40M20 56Q50 72 80 56" stroke="#BFE6FF" strokeOpacity={0.45} strokeWidth={3} strokeLinecap="round" fill="none" />
         </Svg>
       </View>
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 300, top: CY - 300, width: 600, height: 600 }, shieldStyle]}>

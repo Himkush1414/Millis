@@ -381,3 +381,11 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Music rests.** After two passes, 64 seconds in one place, it sinks to 45% over six seconds. The next level or screen lifts it in under one. Inside each play loop the drums and bass step out for two bars in the middle.
 - **The limit on sharpness is 7 dB, not 5.** The near-miss sound was over it and is softer now.
 - Loudness and peaks are measured again in `docs/AUDIO-REPORT.md`. Whether it is pleasant is still assumed: nobody has listened to it on a phone.
+
+## 40. What the last look changed (round 3)
+
+- **A cleared game leaves the stage.** Its labels used to show through behind your time. The world behind them stays.
+- **The countdown's plate stands still** and only the number changes. On tablets the leaving number was drawn in the wrong place, and a second moving thing was never needed.
+- **Text breaks into lines of even length**, everywhere, instead of leaving one word alone.
+- **Milli always greets you with a friendly face.** Stern looks are for boss moments.
+- **Store pictures are from this build.** The ones in `docs/store/graphics/` showed games and a HUD that no longer exist.

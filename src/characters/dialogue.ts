@@ -26,7 +26,7 @@ export const DIALOGUE: Record<CastId, Partial<Record<Situation, Line[]>>> = {
     greet: [
       ...L('cheer', 'You\'re back! I counted every millisecond.', 'Ready? I was born ready. 3 ms ago.', 'Same thumbs as last time? Perfect.'),
       ...L('idle', 'Stretch those thumbs. I\'ll wait. Briefly.', 'Level {level} has been asking about you.'),
-      ...L('determined', 'Today feels like a fast day.', 'One more run. We both know it\'s five.'),
+      ...L('cheer', 'Today feels like a fast day.', 'One more run. We both know it\'s five.'),
     ],
     cheer: [
       ...L('cheer', 'Clean! Not a scratch on us.', 'Did you see that? I saw that!', 'Those are some very good thumbs.', 'Easy. Well, you made it look easy.'),

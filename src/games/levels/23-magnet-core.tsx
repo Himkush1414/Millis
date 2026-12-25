@@ -139,7 +139,7 @@ export default defineGame({
   level: 23,
   title: 'Magnet Core',
   verb: 'Pop the spikes',
-  rule: 'Tap the spiky orbs. Let the smooth ones in.',
+  rule: 'Tap spiky orbs. Let smooth ones in.',
   hint: 'Smooth orbs are fuel. Spiky ones must never reach the core.',
   category: 'go-no-go',
   inputs: ['tap'],

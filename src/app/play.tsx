@@ -315,6 +315,11 @@ export default function Play() {
   const coverMs = covered ? MOTION.exitMs : MOTION.enterMs; // numbers, not MOTION itself: see src/anim/worklets.ts
   const gameLayerStyle = useAnimatedStyle(() => ({ opacity: withTiming(covered ? 0 : 1, { duration: coverMs }) }));
 
+  // A cleared game leaves the stage, so its labels never stand behind your time. Its world stays.
+  const pieces = step === 'clear' ? 0 : 1;
+  const piecesMs = MOTION.enterMs;
+  const piecesStyle = useAnimatedStyle(() => ({ opacity: withTiming(pieces, { duration: piecesMs }) }));
+
   const hud = HUD_STEPS.has(step);
   const hudMs = hud ? MOTION.enterMs : MOTION.exitMs;
   const hudStyle = useAnimatedStyle(() => ({ opacity: withTiming(hud ? 1 : 0, { duration: hudMs }) }));
@@ -330,7 +335,7 @@ export default function Play() {
           {/* Quiet corners: depth, and the eye stays on the play. */}
           <Corners color={palette.ink} strength={0.36} />
           {/* The whole screen under the HUD takes touches, not only the stage. */}
-          <View style={{ position: 'absolute', left: 0, right: 0, top: layout.hudTop, bottom: 0 }}>
+          <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: layout.hudTop, bottom: 0 }, piecesStyle]}>
             <GameHost
               key={`${level}-${seed}-${run.mountKey}`}
               def={def}
@@ -349,7 +354,7 @@ export default function Play() {
               onSuccess={handleSuccess}
               onFail={handleFail}
             />
-          </View>
+          </Animated.View>
 
           <Animated.View pointerEvents={hud ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, hudStyle]}>
             <Hud level={level} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} />
