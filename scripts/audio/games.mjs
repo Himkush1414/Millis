@@ -15,7 +15,7 @@
 import { decay, drive, echo, filter, fm, hz, mix, osc, pink, space, swell } from './dsp.mjs';
 import {
   air, bass, bowl, card, choir, chord, clap, current, drop, drum, felt, glass, gong, hat, horn, impact, keys, kick, knock, latch,
-  mallet, pluck, pulse, run, sine, snare, steel, stone, synth, tick, wood,
+  mallet, pluck, pulse, run, sine, steel, stone, synth, tick, wood,
 } from './instruments.mjs';
 
 /** What every hit shares: a small contact on top and a knock underneath. The game's own body is between them. */

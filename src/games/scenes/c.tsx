@@ -1,6 +1,6 @@
 /** Worlds for levels 35–50. */
 import { Circle, G, Path, Rect } from 'react-native-svg';
-import { B, box, disc, Glow, Hills, L, Mist, noise, Peaks, R, Rings, Specks, Stripes, Sun, T, Tiles } from './draw';
+import { B, box, disc, Glow, Hills, L, Mist, noise, Peaks, R, Rings, Specks, Stripes, T, Tiles } from './draw';
 import type { Scene } from './types';
 
 const Balloon = ({ x, y, s, c, d }: { x: number; y: number; s: number; c: string; d: string }) => (
