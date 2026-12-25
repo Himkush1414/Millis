@@ -374,3 +374,10 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Lengths moved toward each other.** Ten games changed their number of hits. Played by the bots, levels past 20 now take between 10 and 42 seconds (7 to 57 before), and the finale 52.
 - **The bots guard the pace.** The suite fails if a first hit takes more than 5 seconds, if any wait is longer than 8, or if a level past 20 is shorter than 10 or longer than 45. These are bot times. A person who misses, looks around or reads takes longer.
 - Lights Out had borrowed its abort sound from Reflex Duel. It has its own name now.
+
+## 39. Sound that can be heard five hundred times (round 3)
+
+- **A hit has three shades**, a few cents and a decibel apart, and never the same one twice in a row. They are made when the sound is played. Three recordings of all fifty hits would add about 2 MB, and the audio budget has 0.5 MB left.
+- **Music rests.** After two passes, 64 seconds in one place, it sinks to 45% over six seconds. The next level or screen lifts it in under one. Inside each play loop the drums and bass step out for two bars in the middle.
+- **The limit on sharpness is 7 dB, not 5.** The near-miss sound was over it and is softer now.
+- Loudness and peaks are measured again in `docs/AUDIO-REPORT.md`. Whether it is pleasant is still assumed: nobody has listened to it on a phone.

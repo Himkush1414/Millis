@@ -102,12 +102,12 @@ function GameHostImpl(props: GameHostProps) {
       const grade = q === undefined ? undefined : gradeFor(q);
       if (at) fx.current?.burst(at, def.accent, grade === 'Blazing' || grade === 'Perfect' ? palette.white : theme.primary, read, grade);
       if (grade === 'Close') {
-        Audio.play(soundName('ok'), 0.6);
+        Audio.hit(soundName('ok'), 0.6);
         Audio.play('near_miss');
       } else {
         // Under the hit a soft note climbs the scale as the level fills up, so the last hit always
         // lands on the top one. A long streak or a blazing hit brings it forward. Never a third sound.
-        Audio.play(soundName('ok'), 0.9);
+        Audio.hit(soundName('ok'), 0.9);
         Audio.play(rung(progress.current, target), grade === 'Blazing' ? 0.8 : 0.35 + 0.35 * Math.min(1, n / 12));
       }
       haptic(n % 10 === 0 ? 'streak' : grade === 'Close' ? 'close' : 'hit');

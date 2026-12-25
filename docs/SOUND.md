@@ -17,10 +17,12 @@ Calm, precise and close, like a good instrument and not like a toy. A hit is a c
 | Loudness of the mix | −18 LUFS at default volumes, −16 with every slider at the top | within 2.5, all 50 games |
 | Peaks | under −1 dBTP in a file, under 0 in the mix | yes |
 | Cue over music | at least 5 dB on a phone speaker | yes |
-| Sharpness | 2.5 to 6 kHz at least 5 dB under the rest | yes |
+| Sharpness | 2.5 to 6 kHz at least 7 dB under the rest | yes |
 | Tails | hits, cues, misses and buttons are gone in 0.55 s | yes |
 | Start | a cue or hit reaches the ear within 20 ms | yes |
 | Two games | never sound alike (fingerprint under 0.85) | yes |
+| Repeats | a hit has three shades of pitch (within 16 cents) and force. The same one never comes twice in a row | unit test |
+| Rest | drums and bass leave for two bars in the middle of each loop, menu apart. After two passes (64 s) the music sinks to 45% until the next level or screen | unit test for the sinking |
 | Glides | at most a third. No whistles, springs or beeps | by hand |
 
 ## Layers of a hit

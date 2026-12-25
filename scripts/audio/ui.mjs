@@ -50,7 +50,7 @@ export const UI = {
   stinger_beast: () => space(mix([impact(0.8, 78)], [run(drum, ['A2', 'A2', 'E2'], 0.14, 0.4), 0.2], [chord(['A2', 'E3', 'A3'], 0.5, 1900), 0.02], [chord(['Bb2', 'F3', 'Bb3'], 1, 2000), 0.62], [impact(0.6, 79), 0.62, 0.8], [steel('Bb2', 0.6), 0.62, 0.4]), { t60: 0.5, wet: 0.12, size: 0.9 }),
   stinger_legendary: () => hall(mix([gong('A2', 1.8), 0, 0.6], [choir('A3', 1.8), 0.05], [choir('E4', 1.7), 0.15, 0.8], [horns(['A3', 'E4', 'C4'], 1.4), 0.3], [run(bowl, ['A4', 'E5'], 0.2, 1.1), 0.34, 0.5]), 1.4, 0.24),
   stinger_beyond: () => hall(mix([gong('E1', 2.2), 0, 0.7], [choir('E4', 2)], [choir('B3', 1.9), 0.2], [sine('E3', 1.4, 0, 0.3), 0, 0.5], [run(glass, ['E5', 'G5', 'A5'], 0.18, 1.1), 0.4, 0.5]), 1.7, 0.26),
-  near_miss: () => mix([air(0.13, 1900, 600), 0, 0.9], [wood('C4', 0.06), 0.045, 0.5]),
+  near_miss: () => mix([air(0.13, 1500, 500), 0, 0.9], [wood('C4', 0.06), 0.045, 0.5]),
 };
 LADDER.forEach((n, i) => { UI[`streak_${i}`] = () => near(mix([glass(n, 0.4)], [felt(n, 0.34), 0, 0.6])); });
 
