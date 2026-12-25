@@ -7,12 +7,11 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Play from '@/app/play';
 import { sparesFor, targetFor } from '@/engine/difficulty';
-import { defaultSave, parseSave } from '@/engine/save';
+import { defaultSave, parseSave, SAVE_KEY } from '@/engine/save';
 import { GameHost, SLIP_MS } from '@/games/kit/GameHost';
 import { GAMES } from '@/games/registry';
 import { flushSave, getSave, updateSave, loadSave } from '@/store/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { SAVE_KEY } from '@/engine/save';
 
 const mockNav = { params: {} as Record<string, string>, went: [] as string[] };
 jest.mock('expo-router', () => ({
