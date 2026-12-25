@@ -11,7 +11,7 @@ The first three decide. People see them before they read a word.
 |---|---|---|---|
 | 1 | `1-play` | First Spark, in the middle of a hit | 50 games. One human limit. |
 | 2 | `2-time` | level cleared, your time in milliseconds | How fast are you, really? |
-| 3 | `3-beast` | Ghost Tracking, a Beast Mode game | Then it gets serious. |
+| 3 | `3-beast` | Lost in the Crowd, a Beast Mode game | Then it gets serious. |
 | 4 | `4-another` | Wire Defuse, which looks completely different | Every level is a new game. |
 | 5 | `5-map` | the map with five chapters | Five chapters to climb. |
 | 6 | `6-cast` | the four characters | They are on your side. |

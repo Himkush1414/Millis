@@ -6,7 +6,7 @@ Play Console, App content, Content rating. Category: **Game**. The questions cha
 
 | Topic | Answer | Why |
 |---|---|---|
-| Violence | mild, not realistic, no blood | In Mole Mash you whack cartoon moles and avoid bombs. In others you dodge walls, cut a wire on a detonator or block meteors. Nobody is hurt. If it asks about violence against cartoon characters or animals, say yes to that and no to the rest |
+| Violence | mild, not realistic, no blood | In Drill Down you knock back drills and avoid mines. In others you dodge walls, cut a wire on a detonator or block meteors. Nobody is hurt. If it asks about violence against cartoon characters or animals, say no: there are none |
 | Fear | none | |
 | Sexual content, nudity | none | |
 | Language | none | |
