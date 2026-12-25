@@ -144,6 +144,7 @@ export default defineGame({
   category: 'go-no-go',
   inputs: ['tap'],
   rtBase: 360,
+  targetScale: 1.4,
   accent: ACCENT,
   tall: { area: [900, 300, 1140] },
   burst: 'shard',

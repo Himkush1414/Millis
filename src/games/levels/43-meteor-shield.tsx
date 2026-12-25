@@ -147,6 +147,7 @@ export default defineGame({
   category: 'track',
   inputs: ['drag'],
   rtBase: 420,
+  targetScale: 1.25,
   accent: ACCENT,
   tall: { area: [900, 440, 1000] },
   burst: 'shard',

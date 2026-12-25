@@ -165,6 +165,7 @@ export default defineGame({
   category: 'multi-touch',
   inputs: ['multi-touch', 'tap'],
   rtBase: 470,
+  targetScale: 1.6,
   accent: ACCENT,
   tall: { spread: 0 },
   burst: 'drop',

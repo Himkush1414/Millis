@@ -157,6 +157,7 @@ export default defineGame({
   category: 'dodge',
   inputs: ['drag'],
   rtBase: 380,
+  targetScale: 1.4,
   accent: ACCENT,
   tall: { spread: 0.85 },
   burst: 'bubble',

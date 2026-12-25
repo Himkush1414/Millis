@@ -131,16 +131,18 @@ export const scenesB: Record<string, Scene> = {
       </>
     ),
   },
-  // Crossroads at sunset.
-  'arrow-clash': {
-    sky: ['#B83A7C', '#F07A5A'],
+  // A quarry at dusk, cut in steps.
+  'clean-cut': {
+    sky: ['#3A2C72', '#B0607E'],
     Art: () => (
       <>
-        <Sun x={450} y={860} r={210} fill="#FFC27A" />
-        <Peaks y={960} h={190} step={340} fill="#A03A78" shift={4} />
-        <Rect x={L} y={960} width={R - L} height={B} fill="#7E2C68" />
-        <Path d={`M420 960H480L1500 ${B}H-600Z`} fill="#5A1F54" />
-        <Path d="M444 1000h12l6 60h-24zM434 1120h32l10 100h-52zM418 1290h64l16 160h-96z" fill="#F6B08A" />
+        <Glow x={450} y={760} rx={1300} ry={360} fill="#FFC49A" opacity={0.55} />
+        <Peaks y={900} h={210} step={420} fill="#7A4678" shift={4} />
+        <Path d={`M${L} 860H-200l40 70H40l36 80h190l30 70H${R}V${B}H${L}Z`} fill="#5E3468" />
+        <Path d={`M${R} 900H1080l-46 74H870l-40 86H640l-36 84H${L}V${B}H${R}Z`} fill="#4A2A5C" />
+        <Path d={`M${L} 930H-164M46 1010H262M300 1080H600M640 1060H826M874 974H1030M1084 900H${R}M600 1144H${L}`} stroke="#A06A8E" strokeOpacity={0.5} strokeWidth={5} />
+        <Rect x={L} y={1230} width={R - L} height={B} fill="#331F48" />
+        <Glow x={450} y={1250} rx={900} ry={90} fill="#8A5A8C" opacity={0.4} />
       </>
     ),
   },

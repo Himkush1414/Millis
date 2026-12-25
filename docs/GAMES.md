@@ -53,7 +53,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | 24 | **Shape Shift** | Tap the instant it becomes the target shape. | tap (timing) | Tapping on the wrong shape, or letting the target pass | morph speed, shape count, near-miss shapes | timing / choice |
 | 25 | **Sand Tower** | Drop each block right on top of the tower. | tap | Dropping it too soon or too late, or never | swing speed, tolerance, the tower's lean | timing |
 | 26 | **Orb Catcher** | Catch the glowing orbs. Dodge the spiked ones. | drag | Missing a glowing orb, or catching a spiked one | fall speed, spawn rate, spike ratio | track / dodge |
-| 27 | **Arrow Clash** | Tap the side the arrow POINTS to, wherever it appears. | tap (choice) | Wrong side, or too slow | window, incongruent ratio | Simon effect |
+| 27 | **Clean Cut** | Slash the crystals while they are in the air. Leave the red spikes. | swipe | A crystal falls back, or cutting a spiked one | time in the air, spiked share, up to three at once | slash, go/no-go |
 | 28 | **Pattern Flash** | Memorise the flashed cells, then tap them all. | tap (memory) | Tapping a cell that was not lit, or too slow | cells lit, flash time, grid size | memory flash |
 | 29 | **Gap Hop** | Tap to hop out through the spinning ring's gap. | tap (timing) | Hitting a ring wall, or hesitating too long | ring speed, gap size, reversals | timing |
 | 30 | **Zenith's Trial** | Tap the star's side. Moons mean wait. | tap | Wrong side, tapping a moon, or too slow | three acts, one announced rule each | finale |
@@ -78,7 +78,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | 44 | **Beat Lanes** | Tap each lane as its note crosses the line. | tap (rhythm) | Off-beat tap, empty-lane tap, missed note | tempo, chords, tolerance | rhythm |
 | 45 | **Split Focus** | Left: GO lights. Right: sparks. Both at once. | multi-touch | Any mistake on either side | window, event overlap | dual task |
 | 46 | **Hot Swarm** | Tap balls that turn into stars. Never the diamonds. | tap (tracking) | Tapping a diamond or a plain ball, or a star cools off | swarm speed, decoy ratio, window | go/no-go / track |
-| 47 | **Reflex Duel** | Your rival feints. Tap only when it truly draws. | tap | Tapping on a feint, or losing the draw | window, feint count, feint realism | fake-out |
+| 47 | **Photo Finish** | Three boats race to the line. Tap the one that will be there first. | tap (judging speed) | Wrong boat, or none before the line | time to the line, lead of the winner | estimating arrival |
 | 48 | **Pitch Sort** | High tone: tap the top. Low tone: tap the bottom. | audio cue (choice) | Wrong half, or too slow | window, pitch gap, misleading arrows | audio cue / choice |
 | 49 | **Task Switch** | Circle frame: tap the bigger number. Square: the smaller. | tap (rule switch) | Wrong number, or too slow | window, switch rate | task switching |
 | 50 | **One Human Limit** | The final trial: every kind of reaction, one last time. | all | Any rule broken | all levers at their peak | finale |

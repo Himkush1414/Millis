@@ -45,10 +45,12 @@ function EchoRhythm({ api }: GameProps) {
     const p = sim.p;
     if (!p && t >= sim.nextAt && api.isActive()) {
       const unit = 300 / Math.sqrt(api.d.speed) + 90;
+      // The first pattern is three beats: long enough to learn what is asked.
+      const n = sim.id === 0 ? 3 : len;
       const offsets = [0];
-      for (let i = 1; i < len; i++) offsets.push((offsets[i - 1] as number) + unit * api.rng.pick([1, 1, 2, 1.5]));
-      const demoAt = t + 500;
-      sim.p = { id: ++sim.id, offsets, demoAt, turnAt: demoAt + (offsets[len - 1] as number) + 650, taps: [] };
+      for (let i = 1; i < n; i++) offsets.push((offsets[i - 1] as number) + unit * api.rng.pick([1, 1, 2, 1.5]));
+      const demoAt = t + 350;
+      sim.p = { id: ++sim.id, offsets, demoAt, turnAt: demoAt + (offsets[n - 1] as number) + 450, taps: [] };
       sim.demoIdx = 0;
       rerender();
       return;
@@ -61,7 +63,6 @@ function EchoRhythm({ api }: GameProps) {
     }
     if (t >= p.turnAt && sim.demoIdx === p.offsets.length) {
       sim.demoIdx++;
-      api.callout('Your turn', 'info');
       rerender();
     }
     if (p.taps.length > 0) {

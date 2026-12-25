@@ -28,12 +28,14 @@ interface Code {
 function CodeBurst({ api }: GameProps) {
   const rerender = useRerender();
   const sim = useSim(() => ({ c: null as Code | null, nextAt: api.firstEventAt, id: 0, shown: -1 }));
-  const len = Math.min(7, 4 + Math.round(api.d.complexity * 3));
+  const full = Math.min(7, 4 + Math.round(api.d.complexity * 3));
   const step = 260 + 340 * api.d.pace;
 
   useTicker((t) => {
     const c = sim.c;
     if (!c && t >= sim.nextAt && api.isActive()) {
+      // Four digits first, then the full length.
+      const len = sim.id === 0 ? 4 : full;
       const digits = Array.from({ length: len }, () => String(api.rng.int(0, 9)));
       const showAt = t + 400;
       sim.c = { id: ++sim.id, digits, showAt, step, inputAt: showAt + len * step, win: api.window(380 + len * 260), typed: 0 };
@@ -43,6 +45,7 @@ function CodeBurst({ api }: GameProps) {
       return;
     }
     if (!c) return;
+    const len = c.digits.length;
     const idx = t < c.showAt ? -1 : Math.min(len, Math.floor((t - c.showAt) / c.step));
     if (idx !== sim.shown) {
       sim.shown = idx;
@@ -81,6 +84,7 @@ function CodeBurst({ api }: GameProps) {
   });
 
   const c = sim.c;
+  const len = c?.digits.length ?? full;
   const input = !!c && sim.shown >= len;
   return (
     <>
