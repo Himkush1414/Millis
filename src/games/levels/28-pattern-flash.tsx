@@ -118,7 +118,7 @@ export default defineGame({
   title: 'Pattern Flash',
   verb: 'Remember',
   rule: 'Remember the cells that flash. Tap them all.',
-  hint: 'Any order is fine. One wrong cell ends it.',
+  hint: 'Any order is fine. It starts with three and grows.',
   category: 'memory',
   inputs: ['tap'],
   rtBase: 400,

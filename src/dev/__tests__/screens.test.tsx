@@ -7,6 +7,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import CastScreen from '@/app/cast';
 import Splash from '@/app/index';
+import HowToPlay from '@/app/how';
 import LevelMap from '@/app/map';
 import Menu from '@/app/menu';
 import Play from '@/app/play';
@@ -46,6 +47,7 @@ const VIEWS: Record<string, () => ReactElement> = {
   'shop screen': () => <Shop />,
   'stats screen': () => <Stats />,
   'settings screen': () => <SettingsScreen />,
+  'how to play screen': () => <HowToPlay />,
   'privacy screen': () => <Privacy />,
   hud: () => <Hud level={7} theme={theme} def={def} progress={3} target={9} streak={12} onPause={no} height={96} />,
   intro: () => <IntroCard level={1} def={def} tier={tier} theme={theme} onReady={no} needsSoundWarning />,

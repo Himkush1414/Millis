@@ -203,8 +203,8 @@ export function Milestone({ level, theme, talk, major, checkpoint, onDone, reduc
 
 // ───────────────────────────── fail ─────────────────────────────
 
-export function FailPanel({ level, def, reason, lateByMs, avgMs, progress, target, keys, canRevive, retryLevel, talk, onRevive, onRetry, onMenu }: {
-  level: number; def: GameDef; reason: string; lateByMs?: number; avgMs: number | null; progress: number; target: number; keys: number; canRevive: boolean; retryLevel: number; talk: Talk | null;
+export function FailPanel({ level, def, reason, lateByMs, tip, avgMs, progress, target, keys, canRevive, retryLevel, talk, onRevive, onRetry, onMenu }: {
+  level: number; def: GameDef; reason: string; lateByMs?: number; /** From the second miss on: how to do better. */ tip?: string; avgMs: number | null; progress: number; target: number; keys: number; canRevive: boolean; retryLevel: number; talk: Talk | null;
   onRevive: () => void; onRetry: () => void; onMenu: () => void;
 }) {
   const { width, height, insets } = useScreen();
@@ -232,6 +232,7 @@ export function FailPanel({ level, def, reason, lateByMs, avgMs, progress, targe
                 <AppText variant="title" align="center">{reason}</AppText>
                 {/* What went wrong, then the rule it broke: the one thing worth reading before the next try. */}
                 <AppText variant="body" align="center" color={palette.textDim}>{def.rule}</AppText>
+                {tip ? <AppText variant="body" align="center" color={palette.gold}>{tip}</AppText> : null}
               </View>
               <View style={{ gap: 7 }}>
                 <Hits progress={progress} target={target} color={PROGRESS} height={8} missed />

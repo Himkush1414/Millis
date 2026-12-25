@@ -82,8 +82,9 @@ export default function Play() {
   const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
   const [slip, setSlip] = useState<{ reason: string; n: number } | null>(null);
-  /** The first tries at a level leave more time to read the rule. */
-  const [learning, setLearning] = useState(true);
+  /** How often this level was played before. The first two times leave longer to read the rule. */
+  const [tries, setTries] = useState(0);
+  const learning = tries < 2;
   const [newBest, setNewBest] = useState<number | null>(null);
   const beat = useRef<Beat | null>(null);
   const stingerNext = useRef<() => void>(() => undefined);
@@ -136,7 +137,7 @@ export default function Play() {
     const g = gameForLevel(lvl);
     const attempt = nextAttempt(lvl);
     setSeed(attemptSeed(lvl, attempt));
-    setLearning(attempt < 2);
+    setTries(attempt);
     const ev = onLevelStart(lvl, g.id);
     setJustRevived(false);
     const t = tierFor(lvl);
@@ -440,6 +441,7 @@ export default function Play() {
             target={run.target}
             reason={run.fail?.reason ?? 'Missed'}
             lateByMs={run.fail?.lateByMs}
+            tip={tries > 0 ? def.hint : undefined}
             avgMs={avgMs}
             keys={keys}
             canRevive={canRevive(run, keys)}

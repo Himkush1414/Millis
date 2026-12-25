@@ -413,3 +413,9 @@ The owner could not get past level 3 or 4 on a real phone. The full story and th
   `docs/assets/logo.svg`, so they cannot drift apart.
 - **The splash continues the system's own.** The mark starts where Android shows it, glides to its place and becomes the
   first letter. With Reduce motion it fades.
+
+## 43. Last touches (final round)
+
+Four small ones, no new permission or library: a one-page **How to play** in Settings; from the second miss on a level,
+the fail screen adds that level's **tip**; the shop and Pattern Flash texts match second chances and the new cell counts;
+and the accessibility check now covers How to play, the tip and a second chance.
