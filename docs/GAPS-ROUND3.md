@@ -51,7 +51,7 @@ Written from the 128 pictures in `docs/screens/round3/before/` (16 screens at 3 
 | 14 | Mirror Tap | A moon where the reflection may be | 1.1, 3.5, 15 |
 | 18 | Ghost Tracking | Cartoon ghosts, graves, a moon behind them | 4.3, 4.2, 24 |
 | 20 | Gravity Flip | A face on the player, flat cave | 1.9, 0.8, 12 |
-| 23 | Magnet Core | The core holds a red spike like the ones to tap | 1.1, 1.1, 9 |
+| 23 | Magnet Core | Red and blue magnet blocks louder than the orbs | 1.1, 1.1, 9 |
 | 26 | Orb Catcher | Moon and fruit look like orbs | 1.8, 1.6, 9 |
 | 27 | Arrow Clash | Too close to 30 | 1.1, 0.8, 13 |
 | 29 | Gap Hop | Face on the ball, a moon like the ball | 1.7, 2, 26 |

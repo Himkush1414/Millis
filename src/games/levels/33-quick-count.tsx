@@ -5,7 +5,7 @@
 import { Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import { fonts } from '@/theme/tokens';
+import { numeral } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
@@ -108,7 +108,7 @@ function QuickCount({ api }: GameProps) {
         <>
           {r.options.map((o, i) => (
             <Slab key={`${r.id}-${o}`} w={BTN} h={BTN + 14} color="#FFF1D6" r={36} style={{ position: 'absolute', left: btnX(i, r.options.length) - BTN / 2, top: BTN_Y - BTN / 2 }}>
-              <Text style={{ fontFamily: fonts.monoBold, fontSize: 80, color: '#17524A' }}>{o}</Text>
+              <Text style={{ ...numeral, fontSize: 80, color: '#17524A' }}>{o}</Text>
             </Slab>
           ))}
           <DrainBar key={`d${r.id}`} x={STAGE_W / 2} y={BTN_Y + 140} width={600} t0={r.hideAt} dur={r.win} color={ACCENT} />

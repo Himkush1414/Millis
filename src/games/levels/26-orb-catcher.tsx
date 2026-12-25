@@ -1,10 +1,10 @@
 /**
- * Level 26 — Orb Catcher. Drag the basket along the bottom. Catch every glowing orb (●),
- * dodge every spiked one (✱). The basket follows your finger anywhere on the screen.
+ * Level 26 — Orb Catcher. Drag the bowl along the bottom. Catch every glowing orb (●),
+ * dodge every spiked one (✱). The bowl follows your finger anywhere on the screen.
  */
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Defs, Ellipse, LinearGradient, Path, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { clamp } from '../kit/geometry';
@@ -16,7 +16,7 @@ const GOOD = '#7CF7FF';
 const BAD = '#FF5D73';
 const CATCH_Y = 1150;
 const SPAWN_Y = 160;
-const HALF = 105; // basket half-width
+const HALF = 105; // bowl half-width
 const R = 46;
 const CLEAR = 200; // sideways gap between a spiked orb and the glowing ones around it
 
@@ -131,10 +131,16 @@ function OrbCatcher({ api }: GameProps) {
       ))}
       <Mover pos={pos} size={HALF * 2 + 20}>
         <Svg width={HALF * 2 + 20} height={HALF * 2 + 20} viewBox="0 0 230 230">
-          <Path d="M22 92H208L186 172Q184 182 172 182H58Q46 182 44 172Z" fill="#6E3E22" transform="translate(0 10)" />
-          <Path d="M22 92H208L186 172Q184 182 172 182H58Q46 182 44 172Z" fill="#C98444" />
-          <Path d="M28 118H202M36 146H194M70 96l8 84M115 96v84M160 96l-8 84" stroke="#A8642E" strokeWidth={8} />
-          <Rect x={8} y={74} width={214} height={30} rx={15} fill="#F0B25E" />
+          <Defs>
+            <LinearGradient id="bowl" x1="0" y1="0" x2="1" y2="0.35">
+              <Stop offset="0" stopColor="#FFE9B4" />
+              <Stop offset="0.35" stopColor="#E9AE4C" />
+              <Stop offset="1" stopColor="#8A5518" />
+            </LinearGradient>
+          </Defs>
+          <Path d="M14 92H216C214 146 172 176 115 176S16 146 14 92Z" fill="url(#bowl)" />
+          <Path d="M92 174H138L146 192H84Z" fill="#8A5518" />
+          <Ellipse cx={115} cy={92} rx={107} ry={15} fill="#5C3812" stroke="#FFE9B4" strokeWidth={5} />
         </Svg>
       </Mover>
     </>
@@ -147,12 +153,12 @@ export default defineGame({
   title: 'Orb Catcher',
   verb: 'Catch',
   rule: 'Catch round orbs. Dodge spiky ones.',
-  hint: 'Drag anywhere to slide the basket.',
+  hint: 'Drag anywhere to slide the bowl.',
   category: 'dodge',
   inputs: ['drag'],
   rtBase: 380,
   accent: ACCENT,
   tall: { spread: 0.85 },
-  burst: 'leaf',
+  burst: 'bubble',
   Component: OrbCatcher,
 });

@@ -1,5 +1,5 @@
 /**
- * Level 9 — Twin Taps. Two linked sparks appear together; tap both before their ring closes.
+ * Level 9 — Twin Taps. Two linked gems appear together; tap both before their ring closes.
  * Two fingers at once is fastest, but two quick taps (or clicks) work too.
  */
 import { View } from 'react-native';
@@ -86,7 +86,7 @@ function TwinTaps({ api }: GameProps) {
             <View key={`${p.id}-${i}`} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
               {!s.hit ? <ApproachRing x={s.x} y={s.y} size={R * 2} t0={p.t0} window={p.win} color={ACCENT} /> : null}
               <Sprite x={s.x} y={s.y} size={R * 2.4} t0={p.t0}>
-                <Glyph shape={s.hit ? 'ring' : 'heart'} size={R * 2} color={s.hit ? 'rgba(255,241,201,0.5)' : ACCENT} />
+                <Glyph shape={s.hit ? 'ring' : 'diamond'} size={R * 2} color={s.hit ? 'rgba(255,241,201,0.5)' : ACCENT} />
               </Sprite>
             </View>
           ))}
@@ -101,13 +101,13 @@ export default defineGame({
   level: 9,
   title: 'Twin Taps',
   verb: 'Tap both',
-  rule: 'Two hearts at once. Get them both.',
+  rule: 'Two gems at once. Get them both.',
   hint: 'Use two fingers together, or two quick taps. Both rings are closing.',
   category: 'multi-touch',
   inputs: ['multi-touch', 'tap'],
   rtBase: 380,
   accent: ACCENT,
   tall: { spread: 0.8 },
-  burst: 'leaf',
+  burst: 'shard',
   Component: TwinTaps,
 });

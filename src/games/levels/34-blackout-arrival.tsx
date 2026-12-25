@@ -96,6 +96,7 @@ function BlackoutArrival({ api }: GameProps) {
     <>
       <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 24, top: 250, width: 48, height: 900, borderRadius: 24, backgroundColor: '#FF8FEA', borderRightWidth: 16, borderRightColor: '#A6479E' }} />
       {s ? <View pointerEvents="none" style={{ position: 'absolute', left: START_X, top: s.y - 5, width: GATE_X - START_X, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.32)' }} /> : null}
+      {s ? <View pointerEvents="none" style={{ position: 'absolute', left: GATE_X - 62, top: s.y - 62, width: 124, height: 124, borderRadius: 62, borderWidth: 8, borderColor: '#FFE3FA', backgroundColor: 'rgba(40,20,90,0.55)' }} /> : null}
       {s ? <Comet key={s.id} s={s} /> : null}
       <StageText x={STAGE_W / 2} y={190} size={32} color="rgba(255,255,255,0.88)">{`Within ${tol} ms`}</StageText>
     </>

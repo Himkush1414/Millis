@@ -21,7 +21,7 @@ import { Halo, Light, Motes } from '@/fx/Light';
 import type { GameDef } from '@/games/kit/types';
 import { contentWidth } from '@/stage/layout';
 import { useScreen } from '@/stage/zoom';
-import { fonts, palette, tierThemes, type TierTheme } from '@/theme/tokens';
+import { fonts, numeral, numeralSoft, palette, tierThemes, type TierTheme } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { GameCard, InputChips } from '@/ui/GameCard';
@@ -103,7 +103,7 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
             {avgMs !== null ? (
               <>
                 {/* The clear beat has just counted up to it, so here it stands. */}
-                <AppText sign align="center" style={{ fontFamily: fonts.monoBold, fontSize: 38, lineHeight: 46, letterSpacing: -0.5 }}>{Math.round(avgMs)}<AppText sign style={{ fontFamily: fonts.mono, fontSize: 18 }}> ms</AppText></AppText>
+                <AppText sign align="center" style={{ ...numeral, fontSize: 38, lineHeight: 46, letterSpacing: -0.5 }}>{Math.round(avgMs)}<AppText sign style={{ ...numeralSoft, fontSize: 18 }}> ms</AppText></AppText>
                 {showComparison ? <HumanScale ms={avgMs} color={theme.primary} /> : null}
               </>
             ) : <AppText variant="display" sign align="center">Nicely done</AppText>}

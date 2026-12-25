@@ -10,7 +10,7 @@ import { ease, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import type { GameDef } from '@/games/kit/types';
 import { useScreen, Zoom } from '@/stage/zoom';
-import { fonts, palette, type TierTheme } from '@/theme/tokens';
+import { fonts, numeral, palette, type TierTheme } from '@/theme/tokens';
 import { IconButton } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Hits } from '@/ui/Progress';
@@ -85,7 +85,7 @@ function Streak({ n }: { n: number }) {
   return (
     <Animated.View style={[styles.streak, vis]} accessible={show} accessibilityLabel={`Streak ${n}`}>
       <Icon name="bolt" size={13} color={hot} />
-      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 14, lineHeight: 16 }} color={hot}>{n}</AppText>
+      <AppText style={{ ...numeral, fontSize: 14, lineHeight: 16 }} color={hot}>{n}</AppText>
     </Animated.View>
   );
 }
@@ -93,14 +93,14 @@ function Streak({ n }: { n: number }) {
 const styles = StyleSheet.create({
   plate: { borderRadius: 20, backgroundColor: 'rgba(16,12,40,0.66)', paddingHorizontal: 8, paddingTop: 7, paddingBottom: 8, gap: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 50 },
-  level: { fontFamily: fonts.monoBold, fontSize: 17, lineHeight: 21 },
+  level: { ...numeral, fontSize: 17, lineHeight: 21 },
   hair: { width: 1, height: 13, backgroundColor: 'rgba(255,255,255,0.28)' },
   title: { fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 20, flexShrink: 1 },
   rule: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 15 },
   titleWide: { fontSize: 18, lineHeight: 23 },
   ruleWide: { fontSize: 16.5, lineHeight: 22 },
-  count: { fontFamily: fonts.monoBold, fontSize: 22, lineHeight: 26 },
-  of: { fontFamily: fonts.monoBold, fontSize: 14 },
+  count: { ...numeral, fontSize: 22, lineHeight: 26 },
+  of: { ...numeral, fontSize: 14 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   streak: { width: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 3 },
 });

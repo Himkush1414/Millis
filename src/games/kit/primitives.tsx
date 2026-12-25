@@ -8,7 +8,7 @@ import Animated, { type SharedValue } from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { LinearGradient as LinearGradientView } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
-import { fonts, mix, palette } from '@/theme/tokens';
+import { fonts, mix, numeral, palette } from '@/theme/tokens';
 import { useClock } from './context';
 
 // ─────────────────────────────── Glyphs ───────────────────────────────
@@ -281,10 +281,10 @@ export function StageText({ x, y, width = 820, size = 40, color = palette.text, 
       </View>
     );
   }
-  const family = mono ? fonts.monoBold : weight === 'display' ? fonts.display : fonts.bodyBold;
+  const family = mono ? numeral.fontFamily : weight === 'display' ? fonts.display : fonts.bodyBold;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x - width / 2, top: y - size * 0.7, width }}>
-      <Text style={{ fontFamily: family, fontSize: size, lineHeight: size * 1.3, color, textAlign: align, letterSpacing: weight === 'display' ? 1 : 0, textShadowColor: 'rgba(12,8,36,0.55)', textShadowOffset: { width: 0, height: Math.max(2, size * 0.06) }, textShadowRadius: 1 }}>{children}</Text>
+      <Text style={{ fontFamily: family, fontVariant: mono ? numeral.fontVariant : undefined, fontSize: size, lineHeight: size * 1.3, color, textAlign: align, letterSpacing: weight === 'display' ? 1 : 0, textShadowColor: 'rgba(12,8,36,0.55)', textShadowOffset: { width: 0, height: Math.max(2, size * 0.06) }, textShadowRadius: 1 }}>{children}</Text>
     </View>
   );
 }

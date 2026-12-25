@@ -1,15 +1,14 @@
 /**
- * Level 18 — Ghost Tracking (multiple-object tracking). One ghost is marked, then all of
+ * Level 18 — Lost in the Crowd (multiple-object tracking). One light is marked, then all of
  * them look identical and shuffle around. When they stop, tap the one you tracked.
  */
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { PLAY, dist } from '../kit/geometry';
 import { buildPath, pathPoint, randomWaypoints, type TimedPath } from '../kit/path';
-import { DrainBar, Mover, StageText } from '../kit/primitives';
+import { DrainBar, Mover, Orb, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#C9B8FF';
@@ -17,14 +16,13 @@ const MARK = '#FFD45E';
 const R = 62;
 const MARK_MS = 1100;
 
+/** Every light is the same. For a moment one of them is gold and wears a ring. */
 function GhostArt({ marked }: { marked: boolean }) {
   return (
-    <Svg width={R * 2.2} height={R * 2.2} viewBox="0 0 100 100">
-      <Path d="M18 92 V46 C18 24 32 10 50 10 C68 10 82 24 82 46 V92 L71 82 L60 92 L50 82 L40 92 L29 82 Z" fill={marked ? MARK : '#EDE7FF'} stroke={marked ? '#FFF6D0' : ACCENT} strokeWidth={4} strokeLinejoin="round" />
-      <Circle cx={38} cy={44} r={7} fill="#1A1430" />
-      <Circle cx={62} cy={44} r={7} fill="#1A1430" />
-      {marked ? <Path d="M50 -2 L54 8 L64 8 L56 14 L59 24 L50 18 L41 24 L44 14 L36 8 L46 8 Z" fill={MARK} transform="translate(0 -4)" /> : null}
-    </Svg>
+    <View style={{ width: R * 2.2, height: R * 2.2, alignItems: 'center', justifyContent: 'center' }}>
+      <Orb size={R * 1.7} color={marked ? MARK : '#B9A6FF'} />
+      {marked ? <View style={{ position: 'absolute', left: 0, top: 0, width: R * 2.2, height: R * 2.2, borderRadius: R * 1.1, borderWidth: 6, borderColor: MARK }} /> : null}
+    </View>
   );
 }
 
@@ -121,11 +119,11 @@ function GhostTracking({ api }: GameProps) {
       if (bestD > R * 1.5) return;
       const at = ends[best] as Point;
       if (best !== r.target) {
-        api.fail('That was a different ghost', ends[r.target]);
+        api.fail('That was a different light', ends[r.target]);
         return;
       }
       if (p.t > r.stopAt + r.win) {
-        api.fail('Right ghost, a bit too late', at, Math.round(p.t - r.stopAt - r.win));
+        api.fail('Right light, a bit too late', at, Math.round(p.t - r.stopAt - r.win));
         return;
       }
       sim.r = null;
@@ -147,7 +145,7 @@ function GhostTracking({ api }: GameProps) {
         </View>
       ) : null}
       <StageText x={STAGE_W / 2} y={200} size={36} color={sim.marking ? MARK : 'rgba(255,255,255,0.88)'}>
-        {r ? (sim.marking ? 'Track the starred ghost' : 'Keep your eyes on it') : ''}
+        {r ? (sim.marking ? 'Follow this one' : 'Keep your eyes on it') : ''}
       </StageText>
     </>
   );
@@ -156,10 +154,10 @@ function GhostTracking({ api }: GameProps) {
 export default defineGame({
   id: 'ghost-tracking',
   level: 18,
-  title: 'Ghost Tracking',
+  title: 'Lost in the Crowd',
   verb: 'Track it',
-  rule: 'Follow the marked ghost, then tap it.',
-  hint: 'It loses its star and mixes with the others. Keep your eyes on it.',
+  rule: 'Follow the marked light, then tap it.',
+  hint: 'It loses its ring and mixes with the others. Keep your eyes on it.',
   category: 'track',
   inputs: ['tap'],
   rtBase: 420,

@@ -18,7 +18,7 @@ import { contentWidth } from '@/stage/layout';
 import { useScreen, Zoom } from '@/stage/zoom';
 import { clearArrivedKeys, useArrivedKeys } from '@/store/purchases';
 import { getSave, useSave } from '@/store/store';
-import { fonts, tierThemes } from '@/theme/tokens';
+import { numeral, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
 import { Button, IconButton } from '@/ui/Button';
 import { Wordmark } from '@/ui/Logo';
@@ -143,5 +143,5 @@ function Front() {
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bottom: { position: 'absolute', gap: 12 },
-  num: { fontFamily: fonts.monoBold, fontSize: 18 },
+  num: { ...numeral, fontSize: 18 },
 });

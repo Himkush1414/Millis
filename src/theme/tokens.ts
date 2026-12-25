@@ -73,9 +73,11 @@ export const fonts = {
   body: 'Manrope_500Medium',
   bodySemi: 'Manrope_600SemiBold',
   bodyBold: 'Manrope_800ExtraBold',
-  mono: 'JetBrainsMono_500Medium',
-  monoBold: 'JetBrainsMono_800ExtraBold',
 } as const;
+
+/** Numbers: the text face, with every digit as wide as the next, so a running count does not shake. */
+export const numeral = { fontFamily: fonts.bodyBold, fontVariant: ['tabular-nums' as const] };
+export const numeralSoft = { fontFamily: fonts.bodySemi, fontVariant: ['tabular-nums' as const] };
 
 /** Type scale (font size / line height). */
 export const type = {

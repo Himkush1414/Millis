@@ -6,7 +6,7 @@
 import type { ComponentType } from 'react';
 import { Circle, G, Path, Rect } from 'react-native-svg';
 import type { TierId } from '@/engine/tiers';
-import { B, box, Cloud, disc, Hills, L, Peaks, R, Skyline, Specks, Sun, T } from '@/games/scenes/draw';
+import { B, box, Mist, disc, Hills, L, Peaks, R, Skyline, Specks, Sun, T } from '@/games/scenes/draw';
 
 export const GROUND = 1100;
 
@@ -25,10 +25,10 @@ export const SCENERY: Record<TierId, Scenery> = {
       <G>
         {/* dawn: the sun stands behind whoever is on stage, so no title or caption cuts its edge */}
         <Sun x={450} y={830} r={185} fill="#FFE9A8" halo="#FFF6CF" />
-        <Cloud x={60} y={330} s={1.1} fill="#4FB3C0" />
-        <Cloud x={560} y={170} s={0.9} fill="#2F93AC" />
-        <Cloud x={-420} y={500} s={1.6} fill="#4FB3C0" />
-        <Cloud x={1080} y={420} s={1.5} fill="#4FB3C0" />
+        <Mist x={60} y={330} s={1.1} fill="#4FB3C0" />
+        <Mist x={560} y={170} s={0.9} fill="#2F93AC" />
+        <Mist x={-420} y={500} s={1.6} fill="#4FB3C0" />
+        <Mist x={1080} y={420} s={1.5} fill="#4FB3C0" />
         <Hills y={800} amp={90} step={520} fill="#2A9E97" shift={3} />
         <Hills y={940} amp={80} step={460} fill="#1C8386" shift={6} />
         <Path d={Array.from({ length: 22 }, (_, i) => `M${L + i * 200 + (i % 3) * 40} 1040l38-120 38 120z`).join('')} fill="#14706F" />
@@ -44,9 +44,9 @@ export const SCENERY: Record<TierId, Scenery> = {
     Art: () => (
       <G>
         <Sun x={450} y={760} r={190} fill="#FFD782" halo="#FFE7A8" />
-        <Cloud x={40} y={260} s={1.1} fill="#A5487A" />
-        <Cloud x={640} y={380} s={0.8} fill="#C45E74" />
-        <Cloud x={1100} y={240} s={1.4} fill="#A5487A" />
+        <Mist x={40} y={260} s={1.1} fill="#A5487A" />
+        <Mist x={640} y={380} s={0.8} fill="#C45E74" />
+        <Mist x={1100} y={240} s={1.4} fill="#A5487A" />
         <Skyline y={1040} h={420} fill="#C2566A" lit="#FFC98A" seed={3} w={150} />
         <Skyline y={1080} h={260} fill="#8E3560" lit="#FFB870" seed={8} w={120} />
         <Rect x={L} y={1070} width={R - L} height={B} fill="#6E2A4E" />
@@ -61,10 +61,10 @@ export const SCENERY: Record<TierId, Scenery> = {
     floor: '#3A0A20',
     Art: () => (
       <G>
-        <Cloud x={-60} y={250} s={2} fill="#6E1838" />
-        <Cloud x={480} y={180} s={2.3} fill="#5D1433" />
-        <Cloud x={-700} y={240} s={2.4} fill="#5D1433" />
-        <Cloud x={1180} y={260} s={2.4} fill="#6E1838" />
+        <Mist x={-60} y={250} s={2} fill="#6E1838" />
+        <Mist x={480} y={180} s={2.3} fill="#5D1433" />
+        <Mist x={-700} y={240} s={2.4} fill="#5D1433" />
+        <Mist x={1180} y={260} s={2.4} fill="#6E1838" />
         {/* bolts keep to the sides, clear of titles */}
         <Path d="M90 480L10 680H74L26 850L186 612H114L170 480Z" fill="#FFD25E" />
         <Path d="M806 520L752 664H796L764 790L874 618H824L862 520Z" fill="#FF9F4A" />

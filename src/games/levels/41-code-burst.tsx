@@ -3,7 +3,7 @@
  * code back before the bar runs out. One wrong digit ends the run.
  */
 import { Text, View } from 'react-native';
-import { fonts } from '@/theme/tokens';
+import { numeral } from '@/theme/tokens';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { DrainBar, Slab, Sprite, StageText } from '../kit/primitives';
@@ -88,16 +88,16 @@ function CodeBurst({ api }: GameProps) {
       <View pointerEvents="none" style={{ position: 'absolute', left: 120, top: 260, width: STAGE_W - 240, height: 220, borderRadius: 30, backgroundColor: '#050A14', borderWidth: 10, borderColor: ACCENT, alignItems: 'center', justifyContent: 'center' }}>
         {c && !input && sim.shown >= 0 ? (
           <Sprite key={`${c.id}-${sim.shown}`} x={(STAGE_W - 240) / 2} y={110} size={200} t0={c.showAt + sim.shown * c.step} appear={60} fadeAt={c.showAt + (sim.shown + 1) * c.step - 60} fadeDur={50}>
-            <Text style={{ fontFamily: fonts.monoBold, fontSize: 150, color: '#F2FBFF' }}>{c.digits[sim.shown]}</Text>
+            <Text style={{ ...numeral, fontSize: 150, color: '#F2FBFF' }}>{c.digits[sim.shown]}</Text>
           </Sprite>
         ) : null}
-        {c && input ? <Text style={{ fontFamily: fonts.monoBold, fontSize: 90, color: ACCENT, letterSpacing: 12 }}>{'•'.repeat(c.typed) + '_'.repeat(len - c.typed)}</Text> : null}
+        {c && input ? <Text style={{ ...numeral, fontSize: 90, color: ACCENT, letterSpacing: 12 }}>{'•'.repeat(c.typed) + '_'.repeat(len - c.typed)}</Text> : null}
       </View>
       {c && input ? <DrainBar key={`d${c.id}`} x={STAGE_W / 2} y={520} width={600} t0={c.inputAt} dur={c.win} color={ACCENT} /> : null}
       {KEYS.map((k, i) =>
         k === '' ? null : (
           <Slab key={i} w={KEY} h={KEY + 10} r={34} color={input ? '#2FBF86' : '#1C5A54'} down={!input} style={{ position: 'absolute', left: keyAt(i).x - KEY / 2, top: keyAt(i).y - KEY / 2 }}>
-            <Text style={{ fontFamily: fonts.monoBold, fontSize: 80, color: input ? '#FFFFFF' : '#7FB8AC' }}>{k}</Text>
+            <Text style={{ ...numeral, fontSize: 80, color: input ? '#FFFFFF' : '#7FB8AC' }}>{k}</Text>
           </Slab>
         ),
       )}

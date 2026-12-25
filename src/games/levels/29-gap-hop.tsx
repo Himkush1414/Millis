@@ -9,7 +9,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Path } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { DrainBar, Glyph } from '../kit/primitives';
+import { DrainBar, Glyph, Orb } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#FFC46B';
@@ -143,11 +143,8 @@ function Hopper({ hopAt }: { hopAt: number }) {
     return { transform: [{ translateY: y }], opacity: k < 0.45 ? 1 - k : k > 0.55 ? k : 0.5 };
   });
   return (
-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 52, top: CY - 52, width: 104, height: 104 }, st]}>
-      <Glyph shape="circle" size={104} color="#FFF3C9" />
-      <Svg width={104} height={104} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
-        <Path d="M37 44V56M63 44V56" stroke="#3A1810" strokeWidth={9} strokeLinecap="round" />
-      </Svg>
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: CX - 52, top: CY - 52, width: 104, height: 104, alignItems: 'center', justifyContent: 'center' }, st]}>
+      <Orb size={92} color="#FFE3A0" />
     </Animated.View>
   );
 }

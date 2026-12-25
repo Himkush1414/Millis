@@ -1,11 +1,11 @@
 /**
- * Level 2 — Mole Mash. Nine holes. Whack every mole before it ducks; never whack a bomb.
- * Empty-hole whacks are harmless (welcoming), a hammer swings wherever you tap.
+ * Level 2 — Drill Down. Nine hatches. Knock every drill back before it sinks; never touch a mine.
+ * Tapping an empty hatch is harmless (welcoming), a mallet swings wherever you tap.
  */
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
@@ -27,39 +27,48 @@ interface Critter {
   hitAt: number | null;
 }
 
-/** On a tall screen (`extra`) the rows move apart, so the lawn fills it. */
+/** On a tall screen (`extra`) the rows move apart, so the deck fills it. */
 const holeCenter = (i: number, extra: number): Point => ({ x: CELL_X * (i % COLS) + CELL_X / 2, y: TOP + extra * 0.25 + (CELL_Y + extra * 0.35) * Math.floor(i / COLS) });
 
+/** A drill coming up through its hatch: a steel cone, a brass thread, one lamp. */
 function MoleArt() {
   return (
     <Svg width={170} height={170} viewBox="0 0 100 100">
-      <Path d="M14 100 C14 40 30 18 50 18 C70 18 86 40 86 100 Z" fill="#B98A5E" stroke="#6B4A2E" strokeWidth={3} />
-      <Ellipse cx={50} cy={66} rx={20} ry={24} fill="#E8C9A0" />
-      <Circle cx={38} cy={44} r={6} fill="#1A1020" />
-      <Circle cx={62} cy={44} r={6} fill="#1A1020" />
-      <Circle cx={36} cy={42} r={2} fill="#fff" />
-      <Circle cx={60} cy={42} r={2} fill="#fff" />
-      <Ellipse cx={50} cy={56} rx={9} ry={6} fill="#FF8FA8" />
-      <Path d="M44 66 Q50 72 56 66" stroke="#1A1020" strokeWidth={3} fill="none" strokeLinecap="round" />
-      <Path d="M46 70 h3 v6 h-3z M51 70 h3 v6 h-3z" fill="#fff" />
+      <Defs>
+        <LinearGradient id="drillSteel" x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor="#B87B2C" />
+          <Stop offset="0.32" stopColor="#FFE3A0" />
+          <Stop offset="0.6" stopColor="#F0B348" />
+          <Stop offset="1" stopColor="#8A5518" />
+        </LinearGradient>
+      </Defs>
+      <Path d="M50 6 L84 74 H16 Z" fill="url(#drillSteel)" strokeLinejoin="round" stroke="#6E4212" strokeWidth={2} />
+      <Path d="M41 26 L60 32 M33 42 L69 52 M24 58 L77 71" stroke="#7A4A14" strokeWidth={5} strokeLinecap="round" />
+      <Path d="M42 23 L60 28.5 M34 39 L68 48.5 M25 55 L76 67.5" stroke="#FFF3CC" strokeOpacity={0.55} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M12 74 H88 V100 H12 Z" fill="#33485A" />
+      <Path d="M12 74 H88 V79 H12 Z" fill="#9FC0CF" />
     </Svg>
   );
 }
 
+/** A mine: the spikes and the cross say no without any colour. */
 function BombArt() {
   return (
     <Svg width={170} height={170} viewBox="0 0 100 100">
-      <Path d="M58 30 C62 18 72 14 80 12" stroke="#C8A27A" strokeWidth={4} fill="none" />
-      <Circle cx={82} cy={11} r={6} fill="#FFB020" />
-      <Circle cx={82} cy={11} r={3} fill="#FFF3A0" />
-      {/* spikes make the bomb readable without color */}
-      {Array.from({ length: 10 }, (_, i) => {
-        const a = (i / 10) * Math.PI * 2;
-        return <Path key={i} d={`M${50 + Math.cos(a) * 28} ${62 + Math.sin(a) * 28} L${50 + Math.cos(a + 0.15) * 38} ${62 + Math.sin(a + 0.15) * 38} L${50 + Math.cos(a + 0.3) * 28} ${62 + Math.sin(a + 0.3) * 28} Z`} fill="#3A0A14" />;
-      })}
-      <Circle cx={50} cy={62} r={30} fill="#26131D" stroke="#FF4D6D" strokeWidth={3} />
-      <Path d="M38 56 L46 64 M46 56 L38 64 M54 56 L62 64 M62 56 L54 64" stroke="#FF4D6D" strokeWidth={4} strokeLinecap="round" />
-      <Path d="M40 76 Q50 70 60 76" stroke="#FF4D6D" strokeWidth={3} fill="none" />
+      <Path d={Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+        const at = (r: number, q: number) => `${50 + Math.cos(a + q) * r} ${56 + Math.sin(a + q) * r}`;
+        return `M${at(28, -0.2)}L${at(46, 0)}L${at(28, 0.2)}Z`;
+      }).join('')} fill="#C22B47" stroke="#4A0E20" strokeWidth={1.5} strokeLinejoin="round" />
+      <Defs>
+        <RadialGradient id="mineBody" cx="0.36" cy="0.3" r="0.8" fx="0.36" fy="0.3">
+          <Stop offset="0" stopColor="#8B4458" />
+          <Stop offset="0.5" stopColor="#401425" />
+          <Stop offset="1" stopColor="#1E0812" />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={50} cy={56} r={31} fill="url(#mineBody)" stroke="#FF6A82" strokeWidth={2.5} />
+      <Path d="M40 46 L60 66 M60 46 L40 66" stroke="#FF6A82" strokeWidth={6.5} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -73,7 +82,7 @@ function Pop({ extra, hole, kind, t0, up, hitAt }: { extra: number; hole: number
     const end = hitAt >= 0 ? hitAt : t0 + up;
     const sink = clock.value > end ? Math.min(1, (clock.value - end) / 140) : 0;
     const h = rise * (1 - sink);
-    return { transform: [{ translateY: 150 * (1 - h) }, { scaleY: hitAt >= 0 && clock.value > hitAt ? 0.75 : 1 }] };
+    return { transform: [{ translateY: 160 * (1 - h) }] };
   });
   const p = holeCenter(hole, extra);
   return (
@@ -83,17 +92,19 @@ function Pop({ extra, hole, kind, t0, up, hitAt }: { extra: number; hole: number
   );
 }
 
+/** A steel mallet, brought down where you tapped. */
 function Hammer({ at, t0 }: { at: Point; t0: number }) {
   const clock = useClock();
   const style = useAnimatedStyle(() => {
-    const k = Math.min(1, (clock.value - t0) / 160);
-    return { opacity: clock.value - t0 > 380 ? 0 : 1, transform: [{ rotate: `${-55 + 75 * k}deg` }] };
+    const k = Math.min(1, (clock.value - t0) / 120);
+    const gone = Math.min(1, Math.max(0, (clock.value - t0 - 170) / 160));
+    return { opacity: 1 - gone, transform: [{ rotate: `${-40 + 58 * k * k}deg` }] };
   });
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: at.x - 10, top: at.y - 150, width: 150, height: 150, transformOrigin: '10px 150px' }, style]}>
       <Svg width={150} height={150} viewBox="0 0 100 100">
-        <Path d="M6 96 L56 22" stroke="#C99A6B" strokeWidth={9} strokeLinecap="round" />
-        <Path d="M40 4 L86 30 L72 54 L26 28 Z" fill="#8C6BFF" stroke="#E6DCFF" strokeWidth={3} />
+        <Path d="M8 96 L56 24" stroke="#D9E6EE" strokeWidth={6} strokeLinecap="round" />
+        <Path d="M42 6 L84 31 L72 51 L30 26 Z" fill="#5E7486" stroke="#C6D9E4" strokeWidth={2} strokeLinejoin="round" />
       </Svg>
     </Animated.View>
   );
@@ -111,7 +122,7 @@ function MoleMash({ api }: GameProps) {
     sim.critters = sim.critters.filter((c) => {
       const done = c.hitAt !== null ? t > c.hitAt + 300 : t > c.t0 + c.up + EXPIRY_GRACE_MS;
       if (!done) return true;
-      if (c.hitAt === null && c.kind === 'mole') api.fail('A mole escaped', holeCenter(c.hole, api.extra));
+      if (c.hitAt === null && c.kind === 'mole') api.fail('A drill got away', holeCenter(c.hole, api.extra));
       changed = true;
       return false;
     });
@@ -142,9 +153,9 @@ function MoleMash({ api }: GameProps) {
       if (target) {
         if (target.kind === 'bomb') {
           api.play('g_mole-mash_bomb');
-          api.fail('Whacked a bomb', holeCenter(target.hole, api.extra));
+          api.fail('That was a mine', holeCenter(target.hole, api.extra));
         } else if (p.t > target.t0 + target.up) {
-          api.fail('The mole ducked just before the hammer', holeCenter(target.hole, api.extra), Math.round(p.t - target.t0 - target.up));
+          api.fail('It sank just before you hit it', holeCenter(target.hole, api.extra), Math.round(p.t - target.t0 - target.up));
         } else {
           target.hitAt = p.t;
           api.success(p.t - target.t0, { x: holeCenter(target.hole, api.extra).x, y: holeCenter(target.hole, api.extra).y - 90 });
@@ -159,7 +170,7 @@ function MoleMash({ api }: GameProps) {
       {Array.from({ length: 9 }, (_, i) => {
         const h = holeCenter(i, api.extra);
         return (
-          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2, top: h.y - 34, width: HOLE_W, height: 68, borderRadius: 34, backgroundColor: '#0E2A20', borderWidth: 6, borderColor: '#8A5A34' }} />
+          <View key={i} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2, top: h.y - 34, width: HOLE_W, height: 68, borderRadius: 34, backgroundColor: '#0B2A2B', borderWidth: 6, borderColor: '#5C8F8C' }} />
         );
       })}
       {sim.critters.map((c) => (
@@ -167,7 +178,7 @@ function MoleMash({ api }: GameProps) {
       ))}
       {Array.from({ length: 9 }, (_, i) => {
         const h = holeCenter(i, api.extra);
-        return <View key={`lip${i}`} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2 - 6, top: h.y, width: HOLE_W + 12, height: 34, borderBottomLeftRadius: 40, borderBottomRightRadius: 40, backgroundColor: '#8A5A34' }} />;
+        return <View key={`lip${i}`} pointerEvents="none" style={{ position: 'absolute', left: h.x - HOLE_W / 2 - 6, top: h.y, width: HOLE_W + 12, height: 34, borderBottomLeftRadius: 40, borderBottomRightRadius: 40, backgroundColor: '#47787A', borderTopWidth: 3, borderTopColor: '#9CCBC6' }} />;
       })}
       {sim.swing ? <Hammer key={sim.swing.t0} at={sim.swing.at} t0={sim.swing.t0} /> : null}
     </>
@@ -177,16 +188,16 @@ function MoleMash({ api }: GameProps) {
 export default defineGame({
   id: 'mole-mash',
   level: 2,
-  title: 'Mole Mash',
-  verb: 'Whack',
-  rule: 'Whack every mole. Never whack a bomb.',
-  hint: 'Catch them before they duck. Bombs are the spiky ones with crossed eyes.',
+  title: 'Drill Down',
+  verb: 'Knock down',
+  rule: 'Hit every drill. Never touch a mine.',
+  hint: 'Hit them before they sink back. The mines are the round ones with spikes.',
   category: 'tap',
   inputs: ['tap'],
   rtBase: 300,
   accent: ACCENT,
   tall: { spread: 0.25 },
-  burst: 'leaf',
+  burst: 'chip',
   extraSounds: ['g_mole-mash_bomb'],
   Component: MoleMash,
 });

@@ -7,7 +7,7 @@ import { tierFor } from '@/engine/tiers';
 import { contentWidth } from '@/stage/layout';
 import { useScreen, Zoom } from '@/stage/zoom';
 import { useSave } from '@/store/store';
-import { fonts, palette, tierThemes } from '@/theme/tokens';
+import { numeral, palette, tierThemes } from '@/theme/tokens';
 import { Background } from './Background';
 import { IconButton } from './Button';
 import { Icon } from './Icon';
@@ -31,7 +31,7 @@ export function KeyCount({ keys }: { keys: number }) {
   return (
     <View style={styles.keys} accessible accessibilityLabel={`${keys} ${keys === 1 ? 'key' : 'keys'}`}>
       <Icon name="key" size={20} color={palette.gold} />
-      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 18, lineHeight: 22 }}>{keys}</AppText>
+      <AppText style={{ ...numeral, fontSize: 18, lineHeight: 22 }}>{keys}</AppText>
     </View>
   );
 }

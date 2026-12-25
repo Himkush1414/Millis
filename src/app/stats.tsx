@@ -5,7 +5,7 @@ import { compareRt } from '@/engine/timing';
 import { SCENES } from '@/games/scenes';
 import { GAMES } from '@/games/registry';
 import { useSave } from '@/store/store';
-import { fonts, palette } from '@/theme/tokens';
+import { fonts, numeral, palette } from '@/theme/tokens';
 import { Card } from '@/ui/Card';
 import { Icon, type IconName } from '@/ui/Icon';
 import { Screen } from '@/ui/Screen';
@@ -43,7 +43,7 @@ export default function Stats() {
       <Card style={{ alignItems: 'center', gap: 2 }}>
         <AppText variant="heading" color={palette.textDim}>Best reaction</AppText>
         {s.bestRt !== null ? (
-          <AppText style={{ fontFamily: fonts.monoBold, fontSize: 64, lineHeight: 72 }} color={palette.gold}>
+          <AppText style={{ ...numeral, fontSize: 64, lineHeight: 72 }} color={palette.gold}>
             {Math.round(s.bestRt)}
             <AppText variant="title" color={palette.gold}> ms</AppText>
           </AppText>
@@ -70,7 +70,7 @@ export default function Stats() {
           <View key={b.label + i} style={{ gap: 5 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <AppText variant="body" style={b.you && { fontFamily: fonts.bodyBold }} color={b.you ? palette.gold : palette.text}>{b.label}</AppText>
-              <AppText variant="body" style={{ fontFamily: fonts.monoBold }} color={b.you ? palette.gold : palette.text}>{Math.round(b.ms)} ms</AppText>
+              <AppText variant="body" style={{ ...numeral }} color={b.you ? palette.gold : palette.text}>{Math.round(b.ms)} ms</AppText>
             </View>
             <View style={styles.track}>
               <View style={[styles.bar, { width: `${(b.ms / maxMs) * 100}%`, backgroundColor: b.you ? palette.gold : '#7D88D9' }]} />
@@ -86,7 +86,7 @@ export default function Stats() {
           {reasons.map(([r, n]) => (
             <View key={r} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
               <AppText variant="body" style={{ flex: 1 }}>{r}</AppText>
-              <AppText variant="body" style={{ fontFamily: fonts.monoBold }}>{n === 1 ? 'once' : `${n} times`}</AppText>
+              <AppText variant="body" style={{ ...numeral }}>{n === 1 ? 'once' : `${n} times`}</AppText>
             </View>
           ))}
         </Card>
@@ -101,11 +101,11 @@ export default function Stats() {
             return (
               <View key={g.id} style={styles.row}>
                 <View style={[styles.swatch, { backgroundColor: SCENES[g.id]?.sky[1] }]}>
-                  <AppText style={{ fontFamily: fonts.monoBold, fontSize: 15, lineHeight: 19 }}>{g.level}</AppText>
+                  <AppText style={{ ...numeral, fontSize: 15, lineHeight: 19 }}>{g.level}</AppText>
                 </View>
                 <AppText variant="body" style={{ flex: 1, fontFamily: fonts.bodyBold }} numberOfLines={1}>{g.title}</AppText>
                 {best != null ? (
-                  <AppText variant="body" style={{ fontFamily: fonts.monoBold }}>{Math.round(best)} ms</AppText>
+                  <AppText variant="body" style={{ ...numeral }}>{Math.round(best)} ms</AppText>
                 ) : (
                   <AppText variant="small" color={palette.textDim}>{cleared ? 'Cleared' : 'Not yet'}</AppText>
                 )}
@@ -125,7 +125,7 @@ function Tile({ icon, label, value }: { icon: IconName; label: string; value: st
         <Icon name={icon} size={18} color={palette.textDim} />
         <AppText variant="small" color={palette.textDim}>{label}</AppText>
       </View>
-      <AppText style={{ fontFamily: fonts.monoBold, fontSize: 21, lineHeight: 27 }} numberOfLines={1}>{value}</AppText>
+      <AppText style={{ ...numeral, fontSize: 21, lineHeight: 27 }} numberOfLines={1}>{value}</AppText>
     </Card>
   );
 }
