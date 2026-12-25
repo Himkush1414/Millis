@@ -1,6 +1,6 @@
 /**
- * A member of the cast, staged like a portrait: their own light behind them, shoulders that melt
- * into the scene, and a face that changes with the moment. The pictures are painted by
+ * A member of the cast, staged like a portrait: the light of the chapter they stand in behind them
+ * and along their far edge, shoulders that melt into the scene, and a face that changes with the moment. The pictures are painted by
  * scripts/generate-characters.mjs. Art dropped into assets/characters is shown instead (art.ts).
  *
  * Motion is small on purpose: a slow breath, a blink, and a slight turn of the head toward the
@@ -14,7 +14,8 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import type { CastId } from '@/engine/progress';
 import { Light } from '@/fx/Light';
 import { useSave } from '@/store/store';
-import { palette } from '@/theme/tokens';
+import { mix, palette } from '@/theme/tokens';
+import { useTierTheme } from '@/ui/ThemeContext';
 import { characterArt } from './art';
 import { CAST, type Expression } from './cast';
 import { onGaze } from './gaze';
@@ -85,9 +86,12 @@ export const Character = memo(function Character({ id, expression = 'idle', size
   }));
 
   const member = CAST[id];
+  // One light for the whole picture: half their own colour, half the place's.
+  const place = useTierTheme().primary;
+  const rim = mix(place, '#FFFFFF', 0.45);
   const art = silhouette ? null : characterArt(id, expression);
   const box100 = { width: size, height: size };
-  const light = staged ? <Light kind="glow" color={member.colors.glow} opacity={silhouette ? 0.16 : 0.42} style={{ left: -size * 0.2, top: -size * 0.24, width: size * 1.4, height: size * 1.4 }} /> : null;
+  const light = staged ? <Light kind="glow" color={mix(member.colors.glow, place, 0.5)} opacity={silhouette ? 0.16 : 0.42} style={{ left: -size * 0.2, top: -size * 0.24, width: size * 1.4, height: size * 1.4 }} /> : null;
   const label = silhouette ? 'Locked character' : `${member.name}, ${expression}`;
 
   if (silhouette) {
@@ -114,9 +118,11 @@ export const Character = memo(function Character({ id, expression = 'idle', size
       {light}
       <Animated.View style={[styles.layer, bodyStyle]}>
         <Image source={PICTURES[id].body} resizeMethod="resize" fadeDuration={0} style={box100} />
+        <Image source={PICTURES[id].bodyRim} tintColor={rim} resizeMethod="resize" fadeDuration={0} style={[styles.layer, box100, styles.rim]} />
       </Animated.View>
       <Animated.View style={[styles.layer, headStyle]}>
         <Image source={PICTURES[id].head} resizeMethod="resize" fadeDuration={0} style={box100} />
+        <Image source={PICTURES[id].headRim} tintColor={rim} resizeMethod="resize" fadeDuration={0} style={[styles.layer, box100, styles.rim]} />
         <Face id={id} expression={expression} blink={blink} size={size} instant={!!still} />
       </Animated.View>
     </View>
@@ -181,5 +187,6 @@ export const Portrait = memo(function Portrait({ id, size, silhouette, ring }: {
 
 const styles = StyleSheet.create({
   layer: { position: 'absolute', left: 0, top: 0 },
+  rim: { opacity: 0.85 },
   round: { overflow: 'hidden', borderWidth: 1.5, backgroundColor: palette.lip },
 });
