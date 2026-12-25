@@ -44,7 +44,7 @@ a saw blade: climb, checkpoint, breath, higher climb. Along the climb itself win
 Why level 30 is "near-impossible but possible": a skilled player with a mean simple visual RT
 of ~220 ms (SD ~35 ms) plus ~80 ms device lag lands inside 366 ms about 97% of the time, so
 18 clean reactions in a row succeed roughly half the time, and one second chance helps. An average player (mean
-~270 ms) succeeds about half the time per reaction, which makes 18 in a row a lottery.
+~270 ms) succeeds about two times in three per reaction, which makes 18 in a row a lottery.
 Beyond level 30 the window factor barely moves; difficulty grows through **complexity**
 (choices, distractors, simultaneous demands) and **endurance** (longer targets), never
 through windows below what a human can physically do.
