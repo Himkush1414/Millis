@@ -14,6 +14,8 @@ import { mixOf } from './audio/report.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_MB = 6.2;
+/** Energy from 2.5 to 6 kHz against the rest, in dB. It was -5 until round 3. */
+const MAX_SHARP = -7;
 const problems = [];
 const sounds = readAll(join(ROOT, 'assets', 'audio'));
 const count = Object.keys(sounds).length;
@@ -38,7 +40,7 @@ for (const [name, s] of Object.entries(sounds)) {
   const m = measure(s);
   const music = name.startsWith('music_');
   if (m.peak > -1) problems.push(`${name}: true peak ${m.peak.toFixed(1)} dBTP is over -1`);
-  if (m.sharp > -5) problems.push(`${name}: too much energy from 2.5 to 6 kHz (${m.sharp.toFixed(1)} dB)`);
+  if (m.sharp > MAX_SHARP) problems.push(`${name}: too much energy from 2.5 to 6 kHz (${m.sharp.toFixed(1)} dB)`);
   if (!music && Math.abs(x[x.length - 1]) > 0.004) problems.push(`${name}: ends with a click`);
   if (music && Math.abs(x[0] - x[x.length - 1]) > 0.05) problems.push(`${name}: the loop has a seam`);
   if (music) {

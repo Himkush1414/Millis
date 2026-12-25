@@ -40,7 +40,8 @@ export on its own first.
 | [29](https://github.com/Himkush1414/Millis/pull/29) | `design/one-light` | One light for all scenery, no false targets, no cartoon parts, two typefaces | merged 2026-12-25 |
 | [30](https://github.com/Himkush1414/Millis/pull/30) | `ui/first-30-seconds` | Straight into level 1, new HUD, fail, break, map and shop | merged 2026-12-25 |
 | [31](https://github.com/Himkush1414/Millis/pull/31) | `design/cast-light` | Characters lit by their chapter, Milli's neck and shoulders | merged 2026-12-25 |
-| 32 | `game/variety` | Clean Cut and Photo Finish, shorter waits, even level lengths | open |
+| [32](https://github.com/Himkush1414/Millis/pull/32) | `game/variety` | Clean Cut and Photo Finish, shorter waits, even level lengths | merged 2026-12-25 |
+| 33 | `sound/rest` | Hits in three shades, music that rests, a stricter limit on sharpness | open |
 
 ## Polish round 3 (2026-12-25, from research)
 
