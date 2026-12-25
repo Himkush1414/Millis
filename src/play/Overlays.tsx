@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Appear, ease, exitFade, FadeAway, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
@@ -79,9 +79,12 @@ export function Countdown({ onDone, label, rule }: { onDone: () => void; label?:
   }, []);
   return (
     <Zoom pointerEvents="none" style={styles.center}>
-      <Animated.View key={n} entering={FadeIn.duration(MOTION.quickMs)} exiting={FadeOut.duration(MOTION.quickMs)} style={styles.count}>
-        <AppText style={{ fontFamily: fonts.displaySemi, fontSize: 56, lineHeight: 68 }} align="center">{n}</AppText>
-      </Animated.View>
+      {/* The plate stays and only the number changes. A number leaving its place would be a second thing to look at. */}
+      <View style={styles.count}>
+        <Animated.View key={n} entering={FadeIn.duration(MOTION.quickMs)}>
+          <AppText style={{ fontFamily: fonts.displaySemi, fontSize: 56, lineHeight: 68 }} align="center">{n}</AppText>
+        </Animated.View>
+      </View>
       {label ? (
         <View style={styles.countLabel}>
           <AppText variant="title" align="center">{label}</AppText>
@@ -98,14 +101,18 @@ const VERB_MS = 480;
 /** What to do, in a word or two, in the moment play begins. */
 export function VerbPop({ verb }: { verb: string }) {
   const [on, setOn] = useState(true);
+  const seen = useSharedValue(0);
   useEffect(() => {
-    const t = setTimeout(() => setOn(false), VERB_MS);
-    return () => clearTimeout(t);
-  }, []);
+    seen.value = withTiming(1, { duration: MOTION.press.downMs });
+    const out = setTimeout(() => { seen.value = withTiming(0, { duration: MOTION.exitMs }); }, VERB_MS);
+    const gone = setTimeout(() => setOn(false), VERB_MS + MOTION.exitMs);
+    return () => [out, gone].forEach(clearTimeout);
+  }, [seen]);
+  const fade = useAnimatedStyle(() => ({ opacity: seen.value }));
   return (
     <Zoom pointerEvents="none" style={styles.center}>
       {on ? (
-        <Animated.View entering={FadeIn.duration(MOTION.press.downMs)} exiting={exitFade} style={styles.verb}>
+        <Animated.View style={[styles.verb, fade]}>
           <AppText style={{ fontFamily: fonts.displaySemi, fontSize: verb.length > 9 ? 26 : 34, lineHeight: 44 }} align="center">{verb}</AppText>
         </Animated.View>
       ) : null}

@@ -38,14 +38,14 @@ export const scenesB: Record<string, Scene> = {
     sky: ['#7E3370', '#94407A'],
     Art: () => (
       <>
-        <Specks n={60} y0={420} y1={980} fill="#A24E88" r={6} vary={10} />
+        <Glow x={450} y={700} rx={1200} ry={300} fill="#C86AA6" opacity={0.35} />
         <Peaks y={600} h={150} step={330} fill="#863872" shift={9} flip />
         <Peaks y={860} h={170} step={300} fill="#863872" shift={3} />
         <Rect x={L} y={T} width={R - L} height={374 - T} fill="#421A4C" />
         <Rect x={L} y={1026} width={R - L} height={B} fill="#421A4C" />
         <Peaks y={150} h={90} step={210} fill="#54245E" shift={2} flip />
         <Peaks y={1250} h={90} step={230} fill="#54245E" shift={5} />
-        <Path d="M60 1420l70-190 50 90 40-60 60 160zM690 1430l40-120 60 40 50-120 60 200zM250 -40l50 150 60-150zM650 -60l60 190 70-190z" fill="#C864AE" opacity={0.75} />
+        <Glow x={450} y={1420} rx={900} ry={220} fill="#C864AE" opacity={0.3} />
       </>
     ),
   },
@@ -107,13 +107,10 @@ export const scenesB: Record<string, Scene> = {
     sky: ['#1583B8', '#0F6AA6'],
     Art: () => (
       <>
-        <Path d="M-60 260q50-34 100 0t100 0 100 0M560 420q50-34 100 0t100 0 100 0M20 720q50-34 100 0t100 0M620 900q50-34 100 0t100 0 100 0M200 1050q50-34 100 0t100 0" stroke="#3FA3D0" strokeWidth={10} fill="none" strokeLinecap="round" />
+        <Path d="M-60 260q50-34 100 0t100 0 100 0M560 420q50-34 100 0t100 0 100 0M20 720q50-34 100 0t100 0M620 900q50-34 100 0t100 0 100 0M200 1050q50-34 100 0t100 0" stroke="#3FA3D0" strokeOpacity={0.5} strokeWidth={7} fill="none" strokeLinecap="round" />
         <Hills y={1230} amp={30} fill="#5CC0D6" shift={3} />
         <Hills y={1275} amp={30} fill="#D9F1EE" shift={3} />
         <Hills y={1310} amp={30} fill="#F0D79A" shift={3} />
-        <Path d="M40 1330h120l-18 110H58z" fill="#E8574A" />
-        <Path d="M36 1318h128v26H36z" fill="#FF8A72" />
-        <Path d="M46 1318a54 60 0 0 1 108 0" stroke="#FFF1D6" strokeWidth={10} fill="none" />
       </>
     ),
   },
@@ -124,8 +121,9 @@ export const scenesB: Record<string, Scene> = {
       <>
         <Glow x={260} y={40} rx={800} ry={560} fill="#BFE6A0" opacity={0.38} />
         <Hills y={1010} amp={50} fill="#245F4C" shift={2} />
-        <Path d={`${disc(-60, 640, 230)}${disc(-220, 500, 200)}${disc(60, 460, 170)}${disc(960, 600, 230)}${disc(1130, 480, 210)}${disc(850, 420, 160)}`} fill="#1B4F42" />
-        <Path d="M-90 1240L-60 640M960 1240L970 640" stroke="#163E3A" strokeWidth={56} strokeLinecap="round" />
+        <Path d={`M-40 ${B}V${T}H60C44 100 30 500 52 900 60 1080 96 1190 150 1260V${B}ZM940 ${B}V${T}H850C866 60 884 460 858 860 848 1060 810 1180 750 1260V${B}Z`} fill="#1D4F45" />
+        <Path d={`M-40 ${T}H${L}V${B}H-40ZM940 ${T}H${R}V${B}H940Z`} fill="#1D4F45" />
+        <Path d={`M60 ${T}C44 100 30 500 52 900M850 ${T}C866 60 884 460 858 860`} stroke="#4F8F74" strokeOpacity={0.5} strokeWidth={7} fill="none" />
         <Hills y={1230} amp={26} step={280} fill="#174738" shift={6} />
         <Mist x={100} y={1190} s={2.2} fill="#5FA886" />
       </>
@@ -169,7 +167,6 @@ export const scenesB: Record<string, Scene> = {
         <Specks n={90} fill="#D08A5A" r={3} vary={3} />
         <Circle cx={450} cy={760} r={470} fill="#8E4430" />
         <Path d="M-10 670q460 90 920 0M-10 860q460 90 920 0" stroke="#9E5236" strokeWidth={46} fill="none" />
-        <Path d="M-420 1190C-160 1330 1060 480 1300 330" stroke="#E2A05E" strokeWidth={18} fill="none" opacity={0.45} />
         <Glow x={250} y={60} rx={820} ry={560} fill="#F2B070" opacity={0.34} />
       </>
     ),

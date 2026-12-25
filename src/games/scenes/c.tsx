@@ -34,7 +34,7 @@ export const scenesC: Record<string, Scene> = {
       <>
         <Path d={Array.from({ length: 110 }, (_, i) => { const x = L + noise(i, 2) * (R - L); const y = 200 + noise(i, 5) * 1700; return `M${x.toFixed(0)} ${y.toFixed(0)}l-34 110`; }).join('')} stroke="#4C7E88" strokeWidth={8} strokeLinecap="round" />
         {[-1500, -1000, -520, -160, 320, 760, 1280, 1800, 2300].map((x, i) => <Mist key={x} x={x} y={130 + (i % 2) * 70} s={2.1} fill={i % 2 ? '#22404F' : '#1D3847'} />)}
-        <Path d="M120 250l-70 170h60l-50 160 150-210H140l50-120zM800 230l-54 130h46l-40 124 118-160h-54l38-94z" fill="#FFE27A" opacity={0.4} />
+        <Glow x={90} y={150} rx={520} ry={360} fill="#CFE9F2" opacity={0.3} />
         <Hills y={1290} amp={40} fill="#22404F" shift={3} />
       </>
     ),
@@ -57,12 +57,12 @@ export const scenesC: Record<string, Scene> = {
     sky: ['#2F6E4F', '#275E52'],
     Art: () => (
       <>
-        <Path d={Array.from({ length: 40 }, (_, i) => `M${L + i * 110} 60l55 55-55 55-55-55z`).join('') + Array.from({ length: 40 }, (_, i) => `M${L + i * 110} 170l55 55-55 55-55-55z`).join('') + Array.from({ length: 40 }, (_, i) => `M${L + i * 110} 280l55 55-55 55-55-55z`).join('')} stroke="#3C8262" strokeWidth={7} fill="none" />
+        <Path d={Array.from({ length: 40 }, (_, i) => `M${L + i * 110} 60l55 55-55 55-55-55z`).join('') + Array.from({ length: 40 }, (_, i) => `M${L + i * 110} 170l55 55-55 55-55-55z`).join('') + Array.from({ length: 40 }, (_, i) => `M${L + i * 110} 280l55 55-55 55-55-55z`).join('')} stroke="#357458" strokeWidth={5} fill="none" />
         <Rect x={L} y={390} width={R - L} height={16} fill="#3C8262" />
         <Rect x={L} y={1190} width={R - L} height={B} fill="#1F4D48" />
-        <Path d={`M${L} 1200H${R}`} stroke="#A9D8A0" strokeWidth={12} />
-        <Path d="M250 1400a200 90 0 0 1 400 0" stroke="#A9D8A0" strokeWidth={12} fill="none" />
-        <Path d="M-60 1190V520M960 1190V520" stroke="#1F4D48" strokeWidth={30} />
+        <Path d={`M60 1190L-420 ${B}M840 1190L1320 ${B}M${L} 1190H${R}`} stroke="#A9D8A0" strokeOpacity={0.45} strokeWidth={8} fill="none" />
+        <Glow x={450} y={1210} rx={900} ry={110} fill="#8FD6A8" opacity={0.3} />
+        <Path d="M-60 1190V320M960 1190V320" stroke="#1F4D48" strokeWidth={30} />
       </>
     ),
   },
@@ -124,7 +124,6 @@ export const scenesC: Record<string, Scene> = {
         <Specks n={150} fill="#5F8FC4" r={2} vary={4} />
         <Circle cx={450} cy={720} r={330} fill="#18406E" />
         <Path d="M-300 180C-60 60 120 120 260 40M1200 1300C960 1360 800 1280 640 1390" stroke="#28639A" strokeWidth={60} strokeLinecap="round" fill="none" opacity={0.6} />
-        <Path d="M40 1210l60-50 70 26 26 70-50 60-80-6-40-50zM780 180l50-40 60 24 14 60-46 44-66-14z" fill="#2B5E8E" />
       </>
     ),
   },

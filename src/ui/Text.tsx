@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text, type StyleProp, type TextStyle } from 'react-native';
+import { Platform, Text, type StyleProp, type TextStyle } from 'react-native';
 import { fonts, numeral, numeralSoft, palette, type as T } from '@/theme/tokens';
 
 type Variant = 'hero' | 'display' | 'title' | 'heading' | 'body' | 'small' | 'caption' | 'micro' | 'label' | 'mono' | 'monoBig';
@@ -20,6 +20,9 @@ const VARIANTS: Record<Variant, TextStyle> = {
 
 const SIGN: TextStyle = { textShadowColor: 'rgba(18,16,58,0.75)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 };
 
+/** Two lines of about the same length: no line ever holds one lost word. Android has a setting for it, browsers a style. */
+const EVEN = Platform.OS === 'web' ? ({ textWrap: 'balance' } as TextStyle) : null;
+
 export interface AppTextProps {
   variant?: Variant;
   color?: string;
@@ -36,7 +39,9 @@ export function AppText({ variant = 'body', color = palette.text, align, style, 
     <Text
       numberOfLines={numberOfLines}
       maxFontSizeMultiplier={1.4}
+      textBreakStrategy="balanced"
       style={[
+        EVEN,
         VARIANTS[variant],
         { color, textAlign: align },
         sign ? SIGN : null,

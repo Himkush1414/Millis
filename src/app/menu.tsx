@@ -123,7 +123,7 @@ function Front() {
             <Button
               testID="play"
               label={fresh ? 'Play' : `Play level ${checkpoint}`}
-              sublabel={fresh ? 'Level 1: First Spark' : checkpoint < progress.highestReached ? `Your last checkpoint. Best: level ${progress.highestReached}` : gameForLevel(checkpoint).title}
+              sublabel={fresh ? 'Level 1: First Spark' : checkpoint < progress.highestReached ? `Checkpoint. Best: level ${progress.highestReached}` : gameForLevel(checkpoint).title}
               icon="play"
               variant="gold"
               size="lg"

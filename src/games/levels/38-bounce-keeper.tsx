@@ -101,7 +101,7 @@ function BounceKeeper({ api }: GameProps) {
   return (
     <>
       <View pointerEvents="none" style={{ position: 'absolute', left: 40, top: BAND_TOP, width: STAGE_W - 80, height: BAND_BOT - BAND_TOP, borderRadius: 24, backgroundColor: 'rgba(198,255,94,0.22)', borderWidth: 8, borderColor: ACCENT, borderStyle: 'dashed' }} />
-      <StageText x={STAGE_W / 2} y={BAND_MID + 150} size={30} color="rgba(255,255,255,0.88)">Tap while the ball is in the band</StageText>
+      <StageText x={STAGE_W / 2} y={BAND_MID + 210} size={30} color="rgba(255,255,255,0.88)">Tap while the ball is in the band</StageText>
       <Mover pos={pos} size={R * 2.4}>
         <Orb size={R * 2} color="#FF9A3C" />
       </Mover>
@@ -121,7 +121,7 @@ export default defineGame({
   rtBase: 260,
   targetScale: 0.75,
   accent: ACCENT,
-  tall: { area: [900, 330, 1250] },
+  tall: { area: [900, 330, 1300] },
   burst: 'leaf',
   Component: BounceKeeper,
 });
