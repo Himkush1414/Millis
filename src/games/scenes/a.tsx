@@ -235,7 +235,7 @@ export const scenesA: Record<string, Scene> = {
         const p = hex(L + c * 196 + (r % 2) * 98, T + r * 170 + 60, 106);
         if ((r * 7 + c * 5) % 11 === 0) e += p; else d += p;
       }
-      return (<><Path d={d} fill="#A64D1A" /><Path d={e} fill="#D9852A" opacity={0.7} /></>);
+      return (<><Path d={d} fill="#A64D1A" /><Path d={e} fill="#C06A20" opacity={0.45} /></>);
     },
   },
 };

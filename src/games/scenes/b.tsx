@@ -54,7 +54,7 @@ export const scenesB: Record<string, Scene> = {
     sky: ['#7B4BC0', '#C06A9C'],
     Art: () => (
       <>
-        <Sun x={450} y={330} r={110} fill="#E8A3C0" />
+        <Glow x={450} y={300} rx={560} ry={460} fill="#F2B4CC" opacity={0.6} />
         {['#8A4DB0', '#74409E', '#5E338A', '#482674', '#341B5C'].map((c, i) => (
           <G key={c}>
             <Path d={`M${L} ${T}H${-120 + i * -70}C${40 - i * 60} ${200 + i * 60} ${-70 - i * 40} ${520 + i * 60} ${60 - i * 60} ${760 + i * 90}L${220 - i * 40} ${1000 + i * 100}V${B}H${L}Z`} fill={c} />
