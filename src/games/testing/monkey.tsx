@@ -18,7 +18,7 @@ import { GAMES } from '../registry';
 
 const FRAME = 16;
 const SIM_MS_PER_GAME = 40_000;
-const KNOWN_SILENT = [4, 5, 17, 18, 19, 21, 22, 28, 35, 36, 39, 41, 44, 46];
+const KNOWN_SILENT = [4, 5, 17, 18, 21, 22, 28, 35, 36, 39, 41, 44, 46];
 
 interface Finger { id: number; x: number; y: number; upAt: number; dx: number; dy: number }
 
