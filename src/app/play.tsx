@@ -31,7 +31,7 @@ import { gameForLevel } from '@/games/registry';
 import { SceneView } from '@/games/scenes';
 import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic, type Talk } from '@/play/Moments';
-import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, SlipNote, Toasts, VerbPop } from '@/play/Overlays';
+import { ClearBanner, Countdown, FIRST_COUNT_MS, IntroCard, NextFlash, PauseMenu, SlipNote, Toasts, VerbPop } from '@/play/Overlays';
 import { backAction, canPause, needsCountdown, type Step } from '@/play/interrupt';
 import { dropToast, pushToast, type ToastItem } from '@/play/toastQueue';
 import { placeGame, playLayout } from '@/stage/layout';
@@ -82,6 +82,8 @@ export default function Play() {
   const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
   const [slip, setSlip] = useState<{ reason: string; n: number } | null>(null);
+  /** The first tries at a level leave more time to read the rule. */
+  const [learning, setLearning] = useState(true);
   const [newBest, setNewBest] = useState<number | null>(null);
   const beat = useRef<Beat | null>(null);
   const stingerNext = useRef<() => void>(() => undefined);
@@ -134,6 +136,7 @@ export default function Play() {
     const g = gameForLevel(lvl);
     const attempt = nextAttempt(lvl);
     setSeed(attemptSeed(lvl, attempt));
+    setLearning(attempt < 2);
     const ev = onLevelStart(lvl, g.id);
     setJustRevived(false);
     const t = tierFor(lvl);
@@ -236,7 +239,7 @@ export default function Play() {
   const handleSlip = useCallback((reason: string) => {
     dispatch({ type: 'slip' });
     setStreak(0);
-    setSlip((s) => ({ reason, n: (s?.n ?? 0) + 1 }));
+    setSlip({ reason, n: runRef.current.slips + 1 });
   }, [dispatch]);
 
   useEffect(() => {
@@ -249,6 +252,7 @@ export default function Play() {
     if (!canPause(step) || paused || (step === 'play' && runRef.current.phase !== 'playing')) return;
     setPaused(true);
     setResuming(false);
+    setSlip(null); // or an old note would come back with the game
     Audio.play('ui_close');
   }, [step, paused]);
   const resume = useCallback(() => {
@@ -374,10 +378,10 @@ export default function Play() {
           <IntroCard level={level} def={def} tier={tier} theme={theme} needsSoundWarning={needsSoundWarning} onReady={() => setStep('countdown')} />
         ) : null}
         {step === 'countdown' && !paused ? (
-          <Countdown label={def.title} rule={def.rule} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
+          <Countdown label={def.title} rule={def.rule} learn={learning ? def : undefined} stepMs={learning ? FIRST_COUNT_MS : undefined} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
         ) : null}
         {step === 'flash' && !paused ? (
-          <NextFlash level={level} def={def} theme={theme} reduceFlashing={settings.reduceFlashing} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
+          <NextFlash level={level} def={def} theme={theme} reduceFlashing={settings.reduceFlashing} first={learning} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
         ) : null}
         {step === 'play' && run.phase === 'playing' && !justRevived ? <VerbPop key={`v${level}-${seed}-${run.mountKey}`} verb={def.verb} /> : null}
         {step === 'play' && run.phase === 'playing' && slip && running ? <SlipNote key={slip.n} reason={slip.reason} rule={def.rule} left={sparesFor(level) - run.slips} ms={SLIP_MS} /> : null}
@@ -455,7 +459,7 @@ export default function Play() {
             target={run.target}
             onResume={resume}
             onQuit={quit}
-            quitNote={`Next run starts at level ${retryLevelFor(level)}`}
+            quitNote={`Next run starts at level ${retryLevelFor(getSave().progress.highestReached)}`}
           />
         ) : null}
 

@@ -25,7 +25,7 @@ export function unlockedCheckpoints(highestReached: number): number[] {
 /** While you are learning, every level you reach is kept: a miss on level 4 is no reason to see 1 to 3 again. */
 export const LEARNING_LEVELS = 7;
 
-const checkpointBelow = (level: number) => (level < CHECKPOINT_STEP ? 1 : Math.floor(level / CHECKPOINT_STEP) * CHECKPOINT_STEP);
+export const checkpointBelow = (level: number) => (level < CHECKPOINT_STEP ? 1 : Math.floor(level / CHECKPOINT_STEP) * CHECKPOINT_STEP);
 
 /** Where "Try again" restarts: the same level in the warm-up, after that the checkpoint at or below it. */
 export function retryLevelFor(failedLevel: number): number {

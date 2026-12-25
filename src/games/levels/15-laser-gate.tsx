@@ -81,6 +81,9 @@ function Laser({ at }: { at: number }) {
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 40, top: CORE_Y - 160, width: STAGE_W - 80, height: 26, borderRadius: 13, backgroundColor: ACCENT }, st]} />;
 }
 
+/** Letting go this soon after pressing is a change of grip, not a guess. The gate never opens this early. */
+const SETTLE_MS = 400;
+
 function LaserGate({ api }: GameProps) {
   const rerender = useRerender();
   const sim = useSim(() => ({
@@ -94,6 +97,7 @@ function LaserGate({ api }: GameProps) {
     win: 0,
     nextAt: 0,
     laserAt: -1,
+    heldAt: 0,
     flicks: 0,
   }));
   const fakeRate = 0.2 + 0.4 * api.d.complexity;
@@ -101,6 +105,7 @@ function LaserGate({ api }: GameProps) {
 
   const startHoldPhase = (t: number) => {
     sim.phase = 'hold';
+    sim.heldAt = t;
     sim.first = false;
     sim.deadline = -1;
     sim.nextAt = t + api.gap(1400) + 400;
@@ -155,8 +160,16 @@ function LaserGate({ api }: GameProps) {
       rerender();
     },
     up: (p) => {
-      sim.holding.delete(p.id);
-      if (sim.holding.size > 0) return;
+      if (!sim.holding.delete(p.id) || sim.holding.size > 0) return;
+      if (sim.phase === 'hold' && p.t < sim.heldAt + SETTLE_MS) {
+        // A finger that only brushed the glass, or shifts its grip: press again.
+        sim.phase = 'arm';
+        sim.first = sim.closedAt < 0;
+        sim.deadline = sim.first ? -1 : p.t + rearm;
+        sim.laserAt = sim.deadline;
+        rerender();
+        return;
+      }
       if (sim.phase === 'hold' || sim.phase === 'flicker') {
         api.fail(sim.phase === 'flicker' ? 'That was a fake. The gate never opened' : 'Let go before the gate opened', { x: CX, y: GATE_Y });
         return;
