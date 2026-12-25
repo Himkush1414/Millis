@@ -24,6 +24,8 @@ export interface RunState {
   attempt: number;
   progress: number;
   target: number;
+  /** Mistakes forgiven so far in this level (sparesFor in difficulty.ts). */
+  slips: number;
   phase: RunPhase;
   revived: boolean;
   fail: FailInfo | null;
@@ -39,6 +41,7 @@ export interface RunState {
 export type RunAction =
   | { type: 'begin' }
   | { type: 'success'; rt?: number }
+  | { type: 'slip' }
   | { type: 'fail'; fail: FailInfo }
   | { type: 'revive' }
   | { type: 'resume' }
@@ -52,6 +55,7 @@ export function createRun(startLevel: number, target: number, attempt = 0): RunS
     attempt,
     progress: 0,
     target,
+    slips: 0,
     phase: 'intro',
     revived: false,
     fail: null,
@@ -87,6 +91,9 @@ export function runReducer(state: RunState, action: RunAction): RunState {
       };
     }
 
+    case 'slip':
+      return state.phase === 'playing' ? { ...state, slips: state.slips + 1 } : state;
+
     case 'fail':
       if (state.phase !== 'playing') return state;
       return { ...state, phase: 'failed', fail: action.fail };
@@ -113,6 +120,7 @@ export function runReducer(state: RunState, action: RunAction): RunState {
         attempt: 0,
         progress: 0,
         target: action.target,
+        slips: 0,
         phase: 'intro',
         fail: null,
         levelRts: [],

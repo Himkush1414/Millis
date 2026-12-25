@@ -61,7 +61,7 @@ function ZenithsTrial({ api }: GameProps) {
       else if (act === 2 && api.rng.chance(0.45)) kind = 'hollow';
       sim.fresh = false;
       sim.moons = kind === 'moon' ? sim.moons + 1 : 0;
-      sim.tr = { id: ++sim.id, kind, side: api.rng.chance(0.5) ? 'L' : 'R', t0: t, win: api.window(kind === 'hollow' ? 480 : 430) };
+      sim.tr = { id: ++sim.id, kind, side: api.rng.chance(0.5) ? 'L' : 'R', t0: t, win: api.window(kind === 'hollow' ? 500 : 450) };
       api.sfx('cue', 0.7, kind === 'moon' ? 0.8 : 1);
       rerender();
       return;

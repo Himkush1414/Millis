@@ -5,7 +5,7 @@
  *  - the GameApi (success / fail / sfx / rng / difficulty),
  *  - feedback FX (bursts, ms pop-ups, miss markers).
  */
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { Audio, inTune, type SoundName } from '@/audio';
@@ -31,6 +31,8 @@ export interface GameHostProps {
   /** True while the level is being played and not paused. */
   running: boolean;
   revived: boolean;
+  /** Mistakes this level still forgives. */
+  spares?: number;
   scale: number;
   /** The touch area in pixels, and where the stage's corner sits in it. Defaults to the stage alone. */
   frame?: { width: number; height: number; x: number; y: number };
@@ -41,7 +43,12 @@ export interface GameHostProps {
   visualSoundCues: boolean;
   onSuccess(rt: number | undefined, at?: Point): void;
   onFail(reason: string, lateByMs?: number, at?: Point): void;
+  /** A mistake that was forgiven: the game starts its next thing in SLIP_MS, and the hits so far stay. */
+  onSlip?(reason: string): void;
 }
+
+/** Long enough to see what went wrong and read why. */
+export const SLIP_MS = 1300;
 
 /** Eight steps up the scale: scripts/audio/ui.mjs. */
 const RUNGS = Array.from({ length: 8 }, (_, i) => `streak_${i}` as SoundName);
@@ -79,6 +86,10 @@ function GameHostImpl(props: GameHostProps) {
   const gameNow = useCallback(() => gameTimeAt(perfNow()), [gameTimeAt]);
 
   const live = useRef(true);
+  const spares = useRef(props.spares ?? 0);
+  /** Game time at which a forgiven mistake is over. */
+  const againAt = useRef<number | null>(null);
+  const [round, setRound] = useState(0);
   const progress = useRef(props.progressStart);
   const tickers = useRef(new Set<(t: number, dt: number) => void>());
   const pointers = useRef(new Set<PointerHandlers>());
@@ -139,6 +150,14 @@ function GameHostImpl(props: GameHostProps) {
         live.current = false;
         runStreak = 0;
         if (at) fx.current?.miss(at);
+        if (spares.current > 0) {
+          spares.current -= 1;
+          againAt.current = gameNow() + SLIP_MS;
+          Audio.play(MISS[tier.id], 0.6);
+          haptic('close');
+          propsRef.current.onSlip?.(reason);
+          return;
+        }
         fx.current?.flash();
         Audio.play(MISS[tier.id]);
         haptic('fail');
@@ -193,6 +212,19 @@ function GameHostImpl(props: GameHostProps) {
       const t = gameNow();
       const dt = Math.min(50, Math.max(0, t - timeRef.current.last));
       timeRef.current.last = t;
+      if (againAt.current !== null && t >= againAt.current) {
+        // The game begins afresh on its own clock. Its old self must not hear another tick or touch.
+        againAt.current = null;
+        tickers.current.clear();
+        pointers.current.clear();
+        known.current.clear();
+        timeRef.current = { base: perfNow(), pausedAt: null, pausedTotal: 0, last: 0 };
+        clock.value = 0;
+        live.current = true;
+        setRound((n) => n + 1);
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       clock.value = t;
       if (live.current) {
         for (const fn of Array.from(tickers.current)) {
@@ -233,7 +265,7 @@ function GameHostImpl(props: GameHostProps) {
     for (const id of Array.from(known.current)) if (!pressed.current.has(id)) dispatch('up', { id, x: -1, y: -1, perf });
     if (!def.inputs.every((i) => i === 'hold' || i === 'drag')) return;
     for (const raw of Array.from(pressed.current.values())) if (!known.current.has(raw.id)) dispatch('down', { ...raw, perf });
-  }, [running, def, dispatch]);
+  }, [running, round, def, dispatch]);
 
   // Dev-only test hook (web): lets automated browser checks drive level flow without
   // hand-playing every game. Compiled out of production bundles via __DEV__.
@@ -266,7 +298,7 @@ function GameHostImpl(props: GameHostProps) {
               transform: [{ scale }],
             }}
           >
-            <Game api={runtime.api} />
+            <Game key={round} api={runtime.api} />
             <FxLayer ref={fx} reduceMotion={props.reduceMotion} reduceFlashing={props.reduceFlashing} kind={def.burst} accent={def.accent} field={{ x: -atX / scale, y: -atY / scale - 160 / scale, w: boxW / scale, h: (boxH + 160) / scale }} />
           </View>
         </View>

@@ -83,6 +83,7 @@ function ZeroStop({ api }: GameProps) {
     down: (p) => {
       const r = sim.round;
       if (!r || r.stopped !== undefined) return;
+      if (p.t < r.zeroAt - tol * 4) return; // long before zero: a stray touch, not a try
       r.stopped = p.t;
       const err = Math.round(p.t - r.zeroAt);
       if (Math.abs(err) <= tol) {

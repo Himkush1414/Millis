@@ -59,7 +59,7 @@ function Comet({ s }: { s: Shot }) {
 
 function BlackoutArrival({ api }: GameProps) {
   const rerender = useRerender();
-  const tol = Math.round(40 + 30 * api.d.factor);
+  const tol = Math.round(48 + 30 * api.d.factor);
   const sim = useSim(() => ({ s: null as Shot | null, nextAt: api.firstEventAt, id: 0 }));
 
   useTicker((t) => {

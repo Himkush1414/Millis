@@ -11,10 +11,13 @@ import { pathPoint } from '../kit/path';
 import { angleDiff } from '../kit/geometry';
 
 /**
- * Time from the cue to the touch, in ms: a practised adult plus about 60 ms of screen and
- * touch delay (sources in docs/RESEARCH-POLISH.md).
+ * Three people. Times run from the cue to the touch, in ms, screen and touch delay included
+ * (sources in docs/RESEARCH-POLISH.md).
+ *  - practised: knows every rule, never slips. Proves that each level can be done at all.
+ *  - steady: a good player on a normal day. Shows how hard the later levels really are.
+ *  - clumsy: slow, imprecise, easily fooled, and new to every rule. The first levels are for them.
  */
-export const HUMAN = {
+const PRACTISED = {
   /** One thing appears, touch it. */
   simple: 300,
   /** Is this the one to touch? */
@@ -29,7 +32,29 @@ export const HUMAN = {
   lag: 70,
   /** Fastest comfortable finger, in stage units per ms (a full width in about a third of a second). */
   speed: 2.8,
-} as const;
+  /** Each reaction differs from the last by up to this much, either way. */
+  jitter: 0,
+  /** Spread (one standard deviation) when the moment can be seen coming, as on a beat. */
+  beat: 0,
+  /** How late everything looks in those games: the phone shows it late and feels the touch late. */
+  late: 0,
+  /** How far off the mark a finger lands, in dp (one standard deviation, each way). */
+  aim: 0,
+  /** Share of touches that come at quite the wrong moment, or twice. */
+  slip: 0,
+  /** Share of "do not touch" signs that are touched anyway. */
+  fooled: 0,
+  /** Extra thinking time for the first go at a new rule. */
+  puzzled: 0,
+};
+export type Skill = typeof PRACTISED;
+export const SKILLS = {
+  practised: PRACTISED,
+  steady: { ...PRACTISED, simple: 310, decide: 355, choose: 430, jitter: 40, beat: 22, late: 15, aim: 4, slip: 0.01, fooled: 0.01, puzzled: 120, lag: 90 },
+  clumsy: { ...PRACTISED, simple: 385, decide: 455, choose: 560, search: 950, next: 300, lag: 210, speed: 2, jitter: 65, beat: 45, late: 40, aim: 7, slip: 0.1, fooled: 0.1, puzzled: 600 },
+} satisfies Record<string, Skill>;
+/** Whoever is playing now. */
+export const HUMAN: Skill = { ...PRACTISED };
 
 export interface Bot {
   t: number;
@@ -39,6 +64,10 @@ export interface Bot {
   sim: any;
   /** Runs `fn` once per key, on the first frame at or after `time`. */
   at(key: string | number, time: number, fn: () => void): void;
+  /** The same for a moment that can be seen coming, so it may also be early. */
+  beat(key: string | number, time: number, fn: () => void): void;
+  /** Something that must not be touched. Practised players never do; others sometimes. */
+  tempt(key: string | number, time: number, fn: () => void): void;
   tap(x: number, y: number): void;
   swipe(from: { x: number; y: number }, dx: number, dy: number): void;
   /** Moves the held finger toward a point at human speed; puts it down first if needed. */
@@ -71,11 +100,16 @@ export const BOTS: Record<string, Play> = {
     if (s) b.at(s.id, s.t0 + HUMAN.simple, () => b.tap(s.x, s.y));
   },
   'mole-mash': (b) => {
-    for (const c of b.sim.critters) if (c.kind === 'mole' && c.hitAt === null) b.at(c.id, c.t0 + HUMAN.decide, () => b.tap(300 * (c.hole % 3) + 150, 330 + b.extra * 0.25 + (300 + b.extra * 0.35) * Math.floor(c.hole / 3) - 80));
+    for (const c of b.sim.critters) {
+      const hit = () => b.tap(300 * (c.hole % 3) + 150, 330 + b.extra * 0.25 + (300 + b.extra * 0.35) * Math.floor(c.hole / 3) - 80);
+      if (c.kind === 'bomb') b.tempt(c.id, c.t0 + HUMAN.simple, hit);
+      else if (c.hitAt === null) b.at(c.id, c.t0 + HUMAN.decide, hit);
+    }
   },
   'green-light': (b) => {
     const s = b.sim.sig;
     if (s?.kind === 'go') b.at(s.id, s.t0 + HUMAN.decide, () => b.tap(MID.x, 640));
+    else if (s) b.tempt(s.id, s.t0 + HUMAN.simple, () => b.tap(MID.x, 640));
   },
   'dot-trail': (b) => follow(b, 900),
   'light-chain': (b) => {
@@ -87,16 +121,22 @@ export const BOTS: Record<string, Play> = {
   },
   'zero-stop': (b) => {
     const r = b.sim.round;
-    if (r && r.stopped === undefined) b.at(r.id, r.zeroAt, () => b.tap(MID.x, MID.y));
+    if (r && r.stopped === undefined) b.beat(r.id, r.zeroAt, () => b.tap(MID.x, MID.y));
   },
   'pulse-sync': (b) => {
     const i = b.sim.idx;
-    if (i >= 2 && b.sim.beats[i] !== undefined) b.at(i, b.sim.beats[i], () => b.tap(MID.x, MID.y));
+    if (i >= 2 && b.sim.beats[i] !== undefined) b.beat(i, b.sim.beats[i], () => b.tap(MID.x, MID.y));
   },
   orbit: (b) => {
     // Press or let go toward the next star, changing its mind at most eight times a second.
     const g = b.sim.goals[0];
-    if (g) b.at(Math.floor(b.t / 125), 0, () => (b.sim.r + b.sim.vr * 60 < g.r ? b.hold(MID.x, 1100, true) : b.lift()));
+    // What the finger does now was decided a moment ago: a slow player swings a little too far each time.
+    const plan = (b.sim.plan ??= [] as { at: number; out: boolean }[]);
+    if (g) b.at(Math.floor(b.t / 125), 0, () => plan.push({ at: b.t + HUMAN.lag - 70, out: b.sim.r + b.sim.vr * HUMAN.lag < g.r }));
+    while (plan.length && plan[0].at <= b.t) {
+      if (plan.shift().out) b.hold(MID.x, 1100, true);
+      else b.lift();
+    }
   },
   'twin-taps': (b) => {
     const p = b.sim.pair;
@@ -121,6 +161,7 @@ export const BOTS: Record<string, Play> = {
   'sound-snap': (b) => {
     const e = b.sim.ev;
     if (e?.kind === 'snap') b.at(e.id, e.t0 + HUMAN.decide, () => b.tap(MID.x, MID.y));
+    else if (e) b.tempt(e.id, e.t0 + HUMAN.simple, () => b.tap(MID.x, MID.y));
   },
   'mirror-tap': (b) => {
     const s = b.sim.spark;
@@ -134,6 +175,7 @@ export const BOTS: Record<string, Play> = {
   'peripheral-ping': (b) => {
     const p = b.sim.ping;
     if (p?.valid) b.at(p.id, p.t0 + HUMAN.decide, () => b.tap(p.x, p.y));
+    else if (p) b.tempt(p.id, p.t0 + HUMAN.simple, () => b.tap(p.x, p.y));
   },
   'number-rush': (b) => {
     const c = b.sim.c;
@@ -166,7 +208,7 @@ export const BOTS: Record<string, Play> = {
     const p = b.sim.p;
     if (!p) return;
     const i = p.taps.length;
-    b.at(`${p.id}.${i}`, i === 0 ? p.turnAt + 400 : p.taps[0] + p.offsets[i], () => b.tap(MID.x, MID.y));
+    b.beat(`${p.id}.${i}`, i === 0 ? p.turnAt + 400 : p.taps[0] + p.offsets[i], () => b.tap(MID.x, MID.y));
   },
   'wire-defuse': (b) => {
     const m = b.sim.b;
@@ -191,9 +233,19 @@ export const BOTS: Record<string, Play> = {
     // From its end the block reaches the top after this long. Too soon to judge? Take the next pass.
     const first = Math.abs(b.sim.top - (s.from === 0 ? 190 : 710)) / b.sim.v;
     const back = (2 * 520) / b.sim.v - first;
-    b.at(s.id, s.t0 + (first >= HUMAN.decide ? first : back), () => b.tap(MID.x, MID.y));
+    b.beat(s.id, s.t0 + (first >= HUMAN.decide ? first : back), () => b.tap(MID.x, MID.y));
   },
   'orb-catcher': (b) => {
+    if (HUMAN.aim) {
+      // Anyone but the planner looks at what lands next: get under a glowing orb, step away from a spiked one.
+      const fallMs = windowFor(380, b.level) + 420;
+      const next = b.sim.drops.filter((d: any) => !d.done && b.t - d.t0 > HUMAN.simple && b.t < d.t0 + fallMs + 60).sort((p: any, q: any) => p.t0 - q.t0);
+      const good = next.find((d: any) => !d.bad);
+      const bad = next.find((d: any) => d.bad && (!good || d.t0 < good.t0));
+      let x = good ? good.x : b.sim.x;
+      if (bad && Math.abs(x - bad.x) < 170) x = bad.x + (x >= bad.x ? 170 : -170);
+      return b.hold(Math.max(130, Math.min(770, x)), 1200);
+    }
     // Plan a second ahead: be under every glowing orb as it lands and clear of every spiked one,
     // moving as little as possible. If no plan exists, the game asked for something impossible.
     const fall = windowFor(380, b.level) + 420;
@@ -245,13 +297,18 @@ export const BOTS: Record<string, Play> = {
     const c = 720 / r.n;
     const i = r.found.length;
     const cell = r.cells[i];
+    // Three cells are easy to keep in mind. After that memory slips now and then.
+    if (i >= 3) b.tempt(`${r.id}?${i}`, r.hideAt + HUMAN.simple + i * HUMAN.next - 40, () => b.tap(90 + c * ((((cell + 1) % r.n) + 0.5)), 330 + c * (Math.floor(cell / r.n) + 0.5)));
     b.at(`${r.id}.${i}`, r.hideAt + HUMAN.simple + i * HUMAN.next, () => b.tap(90 + c * ((cell % r.n) + 0.5), 330 + c * (Math.floor(cell / r.n) + 0.5)));
   },
   'gap-hop': (b) => {
     const r = b.sim.ring;
     if (!r || b.t < r.t0 + HUMAN.search) return;
     const off = angleDiff(turning(r.st, r.a0, r.w, b.t - r.t0), -Math.PI / 2);
-    if (Math.abs(off) < r.gap * 0.22) b.at(r.id, 0, () => b.tap(MID.x, MID.y));
+    if (Math.abs(off) < r.gap * 0.22 || b.sim.seenGap === r.id) {
+      b.sim.seenGap = r.id; // from here on it is a matter of the hand
+      b.beat(r.id, b.t, () => b.tap(MID.x, MID.y));
+    }
   },
   'zeniths-trial': (b) => {
     const r = b.sim.tr;
@@ -266,7 +323,7 @@ export const BOTS: Record<string, Play> = {
     }
   },
   'clock-stop': (b) => {
-    if (b.sim.markAt > 0) b.at(b.sim.id, b.sim.markAt, () => b.tap(MID.x, MID.y));
+    if (b.sim.markAt > 0) b.beat(b.sim.id, b.sim.markAt, () => b.tap(MID.x, MID.y));
   },
   'quick-count': (b) => {
     const r = b.sim.r;
@@ -274,13 +331,13 @@ export const BOTS: Record<string, Play> = {
   },
   'blackout-arrival': (b) => {
     const s = b.sim.s;
-    if (s && s.tappedAt === null) b.at(s.id, s.arriveAt, () => b.tap(MID.x, MID.y));
+    if (s && s.tappedAt === null) b.beat(s.id, s.arriveAt, () => b.tap(MID.x, MID.y));
   },
   'hold-rings': (b) => {
     const r = b.sim.ring;
     if (!r) return;
     if (r.pressAt === null) b.at(`d${r.id}`, r.t0 + HUMAN.simple, () => b.hold(r.x, r.y, true));
-    else b.at(`u${r.id}`, r.pressAt + r.fill, () => b.lift());
+    else b.beat(`u${r.id}`, r.pressAt + r.fill, () => b.lift());
   },
   'swipe-storm': (b) => {
     const r = b.sim.tr;
@@ -321,7 +378,7 @@ export const BOTS: Record<string, Play> = {
     if (m) b.hold(450 + Math.cos(m.a) * 260, 720 + Math.sin(m.a) * 260);
   },
   'beat-lanes': (b) => {
-    for (const n of b.sim.notes) if (!n.hit) b.at(n.id, n.at, () => b.tap(225 * n.lane + 112, 1120));
+    for (const n of b.sim.notes) if (!n.hit) b.beat(n.id, n.at, () => b.tap(225 * n.lane + 112, 1120));
   },
   'split-focus': (b) => {
     const s = b.sim.sig;

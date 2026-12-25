@@ -42,7 +42,7 @@ function Core() {
 
 function PulseSync({ api }: GameProps) {
   const rerender = useRerender();
-  const tol = Math.round(35 + 22 * api.d.factor);
+  const tol = Math.round(35 + 32 * api.d.factor);
   const sim = useSim(() => {
     const beats: number[] = [];
     let period = 860 / Math.sqrt(api.d.speed);

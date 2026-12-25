@@ -149,7 +149,7 @@ export default defineGame({
   hint: "Not before! And if it says ABORT, don't move at all.",
   category: 'fake-out',
   inputs: ['tap'],
-  rtBase: 230,
+  rtBase: 270,
   targetScale: 0.6,
   accent: ACCENT,
   tall: { area: [890, 480, 900] },

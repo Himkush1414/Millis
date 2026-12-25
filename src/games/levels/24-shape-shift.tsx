@@ -130,7 +130,7 @@ export default defineGame({
   hint: 'The target is shown above. Watch out for lookalikes.',
   category: 'timing',
   inputs: ['tap'],
-  rtBase: 330,
+  rtBase: 355,
   targetScale: 0.65,
   accent: ACCENT,
   tall: { area: [600, 190, 1060] },

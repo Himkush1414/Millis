@@ -31,15 +31,17 @@ function PatternFlash({ api }: GameProps) {
   const rerender = useRerender();
   const sim = useSim(() => ({ r: null as Round | null, nextAt: api.firstEventAt, id: 0, phase: 'idle' as 'idle' | 'show' | 'recall' }));
   const n = api.d.complexity > 0.7 ? 5 : 4;
-  const lit = Math.min(7, 3 + Math.round(api.d.complexity * 4));
-  const showMs = 380 + 500 * api.d.pace;
+  const most = Math.min(5, 3 + Math.round(api.d.complexity * 3));
+  const showMs = 650 + 700 * api.d.pace;
 
   useTicker((t) => {
     const r = sim.r;
     if (!r && t >= sim.nextAt && api.isActive()) {
+      // It starts with three cells and grows. More than five at a glance is a trick of machines, not of people.
+      const lit = Math.min(most, 3 + Math.floor((3 * api.progress()) / api.target));
       const cells = api.rng.shuffle(Array.from({ length: n * n }, (_, i) => i)).slice(0, lit);
       const showAt = t + 300;
-      sim.r = { id: ++sim.id, n, cells, showAt, hideAt: showAt + showMs, win: api.window(220 + lit * 190), found: [] };
+      sim.r = { id: ++sim.id, n, cells, showAt, hideAt: showAt + showMs, win: api.window(320 + lit * 230), found: [] };
       sim.phase = 'idle';
       rerender();
       return;

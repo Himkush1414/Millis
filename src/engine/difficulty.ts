@@ -3,8 +3,19 @@
  * Every table is a list of [level, value] knots, interpolated linearly.
  */
 export const MAX_LEVEL = 50;
-/** Added to every reaction window to cover touch + display pipeline latency. */
-export const LATENCY_ALLOWANCE_MS = 60;
+/**
+ * Added to every reaction window for what the phone itself takes: showing the picture, feeling the
+ * touch, and handing it to the game. A mid-range Android phone needs 70 to 100 ms for all three.
+ */
+export const LATENCY_ALLOWANCE_MS = 90;
+
+/**
+ * Mistakes a level forgives before the run ends. Without them one slip in seven hits throws a new
+ * player back to level 1, however generous the clock is (docs/PLAYABILITY.md).
+ */
+export function sparesFor(level: number): number {
+  return level <= 7 ? 3 : level <= 14 ? 2 : 1;
+}
 
 export type Knots = readonly (readonly [number, number])[];
 

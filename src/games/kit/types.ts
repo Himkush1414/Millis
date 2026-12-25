@@ -19,6 +19,12 @@ export const STAGE_H = 1400;
  */
 export const EXPIRY_GRACE_MS = 40;
 
+/**
+ * Nobody can see a sign, understand it and touch the glass in less than this. A touch that comes
+ * sooner after a "do not touch" sign was meant for whatever was there before, so it is not judged.
+ */
+export const TOO_SOON_MS = 220;
+
 export type InputKind = 'tap' | 'hold' | 'drag' | 'swipe' | 'multi-touch' | 'audio';
 
 export type Category =

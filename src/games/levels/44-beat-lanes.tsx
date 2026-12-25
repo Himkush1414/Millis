@@ -46,7 +46,7 @@ function NoteView({ n, travel, lineY }: { n: Note; travel: number; lineY: number
 function BeatLanes({ api }: GameProps) {
   const rerender = useRerender();
   const lineY = LINE_Y + api.extra * 0.85; // a taller screen is a longer run-up, in the same time
-  const tol = Math.round(35 + 25 * api.d.factor);
+  const tol = Math.round(50 + 25 * api.d.factor);
   const travel = 1150 / Math.sqrt(api.d.speed) + 200;
   const sim = useSim(() => {
     const notes: Note[] = [];

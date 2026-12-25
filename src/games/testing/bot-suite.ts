@@ -30,6 +30,14 @@ describe(`human-speed players, levels ${from}-${to}`, () => {
     expect(run.margin ?? 1).toBeGreaterThan(0.1);
   });
 
+  // A forgiven mistake restarts the game's own state but keeps the hits. None may be left stuck by it.
+  it.each(GAMES.slice(from - 1, to).map((g) => [g.level, g.title] as const))('level %i %s goes on after a forgiven mistake', (level) => {
+    const run = playWithBot(level, 5, 0, 'practised', 2);
+    expect(run.slips).toEqual(['A mistake on purpose']);
+    expect(run.reason).toBeUndefined();
+    expect(run.hits).toBe(run.target);
+  });
+
   it.each(GAMES.slice(from - 1, to).map((g) => [g.level, g.title] as const))('level %i %s can be cleared at human speed', (level) => {
     const runs = SEEDS.map((seed) => playWithBot(level, seed));
     if (process.env.BOT_REPORT) process.stdout.write(`BOT ${JSON.stringify({ level, runs })}\n`);

@@ -12,7 +12,7 @@ import { requestFlash } from '@/engine/flashGuard';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { Sprite, StageText } from '../kit/primitives';
-import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
+import { EXPIRY_GRACE_MS, STAGE_W, TOO_SOON_MS, type GameProps } from '../kit/types';
 
 const ACCENT = '#FF6B9A';
 const CX = STAGE_W / 2;
@@ -72,7 +72,7 @@ function SoundSnap({ api }: GameProps) {
     if (!sim.ev && t >= sim.nextAt && api.isActive()) {
       const decoy = sim.snaps > 0 && api.rng.chance(decoyRate) && requestFlash();
       const kind = decoy ? 'decoy' : 'snap';
-      sim.ev = { id: ++sim.id, kind, t0: t, win: kind === 'snap' ? api.window() : 380 };
+      sim.ev = { id: ++sim.id, kind, t0: t, win: kind === 'snap' ? api.window() + (sim.snaps ? 0 : 500) : 380 };
       if (kind === 'snap') api.play('g_sound-snap_snap', 1);
       else sim.flashes = [...sim.flashes.slice(-2), t];
       sim.nextAt = t + api.gap(1300) + (kind === 'snap' ? 0 : 200);
@@ -84,11 +84,12 @@ function SoundSnap({ api }: GameProps) {
     down: (p) => {
       const e = sim.ev;
       if (!e) {
-        if (p.t - sim.lastOk < 200) return; // a bounced double-tap right after a hit is forgiven
+        if (p.t - sim.lastOk < 450) return; // a second touch right after a hit is forgiven
         api.fail('Tapped before the snap', { x: CX, y: CY });
         return;
       }
       if (e.kind === 'decoy') {
+        if (p.t - e.t0 < TOO_SOON_MS) return; // nobody can have seen it yet
         api.fail('That flash was silent', { x: CX, y: CY });
         return;
       }
@@ -134,7 +135,7 @@ export default defineGame({
   hint: 'Sound on! Silent flashes are traps. Playing quietly? Turn on visual sound cues in Settings.',
   category: 'audio',
   inputs: ['audio', 'tap'],
-  rtBase: 230,
+  rtBase: 285,
   needsSound: true,
   accent: ACCENT,
   tall: { area: [500, 440, 1010] },

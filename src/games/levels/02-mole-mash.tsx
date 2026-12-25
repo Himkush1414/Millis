@@ -8,7 +8,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
-import { EXPIRY_GRACE_MS, STAGE_W, type GameProps, type Point } from '../kit/types';
+import { EXPIRY_GRACE_MS, STAGE_W, TOO_SOON_MS, type GameProps, type Point } from '../kit/types';
 
 const ACCENT = '#7CF29A';
 const COLS = 3;
@@ -114,7 +114,7 @@ function MoleMash({ api }: GameProps) {
   const rerender = useRerender();
   const sim = useSim(() => ({ critters: [] as Critter[], nextAt: api.firstEventAt, id: 0, swing: null as null | { at: Point; t0: number }, lastHole: -1 }));
   const maxUp = 1 + (api.d.complexity > 0.5 ? 1 : 0);
-  const bombRate = 0.14 + 0.3 * api.d.complexity;
+  const bombRate = 0.12 + 0.3 * api.d.complexity;
 
   useTicker((t) => {
     let changed = false;
@@ -152,6 +152,7 @@ function MoleMash({ api }: GameProps) {
       });
       if (target) {
         if (target.kind === 'bomb') {
+          if (p.t - target.t0 < TOO_SOON_MS) return; // meant for the last drill, not for this
           api.play('g_mole-mash_bomb');
           api.fail('That was a mine', holeCenter(target.hole, api.extra));
         } else if (p.t > target.t0 + target.up) {

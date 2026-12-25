@@ -37,7 +37,7 @@ function BeatDot({ i, n, at }: { i: number; n: number; at: number }) {
 
 function EchoRhythm({ api }: GameProps) {
   const rerender = useRerender();
-  const tol = Math.round(45 + 35 * api.d.factor);
+  const tol = Math.round(60 + 50 * api.d.factor);
   const sim = useSim(() => ({ p: null as Pattern | null, nextAt: api.firstEventAt, id: 0, demoIdx: 0 }));
   const len = Math.min(6, 3 + Math.round(api.d.complexity * 3));
 

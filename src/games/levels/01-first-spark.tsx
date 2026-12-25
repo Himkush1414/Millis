@@ -39,7 +39,7 @@ function FirstSpark({ api }: GameProps) {
   usePointer({
     down: (p) => {
       const s = sim.spark;
-      if (s && dist(p, s) <= s.r * 1.35) {
+      if (s && dist(p, s) <= s.r * 1.6) {
         if (p.t > s.t0 + s.win) {
           api.fail('Just a little too slow', s, Math.round(p.t - s.t0 - s.win));
           return;
@@ -48,10 +48,8 @@ function FirstSpark({ api }: GameProps) {
         sim.nextAt = p.t + api.gap(650);
         api.success(p.t - s.t0, s);
         rerender();
-      } else if (s) {
-        // Only a miss while a spark is showing counts; idle taps are harmless on level 1.
-        api.fail('Tapped empty space', p);
       }
+      // A tap beside the spark is harmless on level 1. Only the ring is against you.
     },
   });
 

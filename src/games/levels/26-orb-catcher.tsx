@@ -16,7 +16,7 @@ const GOOD = '#7CF7FF';
 const BAD = '#FF5D73';
 const CATCH_Y = 1150;
 const SPAWN_Y = 160;
-const HALF = 105; // bowl half-width
+const HALF = 116; // bowl half-width
 const R = 46;
 const CLEAR = 200; // sideways gap between a spiked orb and the glowing ones around it
 
@@ -53,7 +53,8 @@ function OrbCatcher({ api }: GameProps) {
       if (d.done) continue;
       const arrive = d.t0 + fall;
       if (t < arrive) continue;
-      const inside = Math.abs(d.x - sim.x) <= HALF + R * 0.4;
+      // Generous both ways: the rim still catches a glowing orb, and lets a spiked one brush past.
+      const inside = Math.abs(d.x - sim.x) <= (d.bad ? HALF - 15 : HALF + R * 0.4);
       if (d.bad) {
         if (inside && t < arrive + 60) {
           api.fail('Caught a spiked orb', { x: d.x, y: floorY });
@@ -98,7 +99,7 @@ function OrbCatcher({ api }: GameProps) {
       }
       sim.drops.push({ id: ++sim.id, x, t0: t, bad, done: false });
       api.sfx('cue', bad ? 0.4 : 0.6, bad ? 0.75 : 1);
-      sim.nextAt = t + api.gap(bad ? 520 : 760);
+      sim.nextAt = t + api.gap(bad ? 560 : 830);
       changed = true;
     }
     if (changed) rerender();

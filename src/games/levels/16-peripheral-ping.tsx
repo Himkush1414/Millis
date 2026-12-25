@@ -55,7 +55,7 @@ function PeripheralPing({ api }: GameProps) {
     if (!api.isActive()) return;
     if (t >= sim.switchAt) {
       sim.mode = sim.mode === 'ring' ? 'cross' : 'ring';
-      sim.switchAt = t + api.rng.range(1800, 3600);
+      sim.switchAt = t + (sim.mode === 'ring' ? api.rng.range(2200, 3800) : api.rng.range(1300, 2300));
       sim.nextAt = Math.max(sim.nextAt, t + 450); // let the new symbol register first
       api.sfx('cue', 0.3, 0.6);
       rerender();

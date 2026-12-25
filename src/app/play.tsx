@@ -19,19 +19,19 @@ import { CAST } from '@/characters/cast';
 import { pickLine } from '@/characters/director';
 import type { Situation } from '@/characters/dialogue';
 import { storyBeat, type Beat } from '@/characters/story';
-import { clampLevel, targetFor } from '@/engine/difficulty';
-import { isCheckpoint, retryLevelFor, unlockedCheckpoints, type CastId } from '@/engine/progress';
+import { clampLevel, sparesFor, targetFor } from '@/engine/difficulty';
+import { canStartAt, isCheckpoint, retryLevelFor, type CastId } from '@/engine/progress';
 import { attemptSeed, hashSeed } from '@/engine/rng';
 import { canRevive, createRun, runReducer, type RunAction, type RunState } from '@/engine/run';
 import { hasBreatherAfter, isTierEntry, milestoneAfter, tierFor } from '@/engine/tiers';
 import { average } from '@/engine/timing';
 import { Corners } from '@/fx/Light';
-import { currentStreak, GameHost, resetStreak } from '@/games/kit/GameHost';
+import { currentStreak, GameHost, resetStreak, SLIP_MS } from '@/games/kit/GameHost';
 import { gameForLevel } from '@/games/registry';
 import { SceneView } from '@/games/scenes';
 import { Hud } from '@/play/Hud';
 import { BeyondHumanCinematic, Breather, FailPanel, Milestone, TierStinger, UltimateCinematic, type Talk } from '@/play/Moments';
-import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, Toasts, VerbPop } from '@/play/Overlays';
+import { ClearBanner, Countdown, IntroCard, NextFlash, PauseMenu, SlipNote, Toasts, VerbPop } from '@/play/Overlays';
 import { backAction, canPause, needsCountdown, type Step } from '@/play/interrupt';
 import { dropToast, pushToast, type ToastItem } from '@/play/toastQueue';
 import { placeGame, playLayout } from '@/stage/layout';
@@ -64,8 +64,7 @@ export default function Play() {
   const keys = useSave((s) => s.progress.keys);
 
   const requested = clampLevel(Number(params.start ?? 1) || 1);
-  const allowed = __DEV__ || isCheckpoint(requested) ? requested : 1;
-  const firstLevel = Math.min(allowed, __DEV__ ? 50 : Math.max(...unlockedCheckpoints(getSave().progress.highestReached)));
+  const firstLevel = __DEV__ || canStartAt(requested, getSave().progress.highestReached) ? requested : 1;
 
   const [run, setRun] = useState<RunState>(() => createRun(firstLevel, targetOf(firstLevel)));
   const runRef = useRef(run);
@@ -82,6 +81,7 @@ export default function Play() {
   const [talk, setTalk] = useState<Talk | null>(null);
   const [streak, setStreak] = useState(0);
   const [justRevived, setJustRevived] = useState(false);
+  const [slip, setSlip] = useState<{ reason: string; n: number } | null>(null);
   const [newBest, setNewBest] = useState<number | null>(null);
   const beat = useRef<Beat | null>(null);
   const stingerNext = useRef<() => void>(() => undefined);
@@ -140,6 +140,7 @@ export default function Play() {
     Audio.music(tierThemes[t.id].music, t.id === 'legendary' || t.id === 'beyond');
     announce(ev, lvl);
     setNewBest(null);
+    setSlip(null);
     setStep(mode);
     if (mode === 'flash') {
       Audio.play('beast_flash');
@@ -231,6 +232,12 @@ export default function Play() {
       setStep('fail');
     });
   }, [dispatch, later, say]);
+
+  const handleSlip = useCallback((reason: string) => {
+    dispatch({ type: 'slip' });
+    setStreak(0);
+    setSlip((s) => ({ reason, n: (s?.n ?? 0) + 1 }));
+  }, [dispatch]);
 
   useEffect(() => {
     Audio.preload(['level_start', 'level_complete', 'level_fail', 'revive', 'key_earned', 'checkpoint', 'unlock_character']);
@@ -353,11 +360,13 @@ export default function Play() {
               visualSoundCues={settings.visualSoundCues}
               onSuccess={handleSuccess}
               onFail={handleFail}
+              onSlip={handleSlip}
+              spares={sparesFor(level) - run.slips}
             />
           </Animated.View>
 
           <Animated.View pointerEvents={hud ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, hudStyle]}>
-            <Hud level={level} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} onPause={pause} height={layout.hudTop} />
+            <Hud level={level} theme={theme} def={def} progress={run.progress} target={run.target} streak={streak} spares={sparesFor(level)} spent={run.slips} onPause={pause} height={layout.hudTop} />
           </Animated.View>
         </Animated.View>
 
@@ -371,6 +380,7 @@ export default function Play() {
           <NextFlash level={level} def={def} theme={theme} reduceFlashing={settings.reduceFlashing} onDone={() => { dispatch({ type: 'begin' }); setStep('play'); }} />
         ) : null}
         {step === 'play' && run.phase === 'playing' && !justRevived ? <VerbPop key={`v${level}-${seed}-${run.mountKey}`} verb={def.verb} /> : null}
+        {step === 'play' && run.phase === 'playing' && slip && running ? <SlipNote key={slip.n} reason={slip.reason} rule={def.rule} left={sparesFor(level) - run.slips} ms={SLIP_MS} /> : null}
         {resuming ? <Countdown label="Get ready" onDone={() => setResuming(false)} /> : null}
         {step === 'reviveCount' && !paused ? (
           <Countdown label="You're back in" onDone={() => { dispatch({ type: 'resume' }); setStep('play'); }} />

@@ -9,6 +9,7 @@ import Animated, { FadeIn, useSharedValue, withTiming } from 'react-native-reani
 import { Appear, ease, exitFade, FadeAway, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
+import { plural } from '@/engine/plural';
 import type { TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
 import { Halo, Light } from '@/fx/Light';
@@ -116,6 +117,29 @@ export function VerbPop({ verb }: { verb: string }) {
           <AppText style={{ fontFamily: fonts.displaySemi, fontSize: verb.length > 9 ? 26 : 34, lineHeight: 44 }} align="center">{verb}</AppText>
         </Animated.View>
       ) : null}
+    </Zoom>
+  );
+}
+
+/** A forgiven mistake: what went wrong, the rule again, and what is left. Then the game goes on by itself. */
+export function SlipNote({ reason, rule, left, ms }: { reason: string; rule: string; left: number; ms: number }) {
+  const [on, setOn] = useState(true);
+  const seen = useSharedValue(0);
+  useEffect(() => {
+    seen.value = withTiming(1, { duration: MOTION.quickMs });
+    const out = setTimeout(() => { seen.value = withTiming(0, { duration: MOTION.exitMs }); }, ms);
+    const gone = setTimeout(() => setOn(false), ms + MOTION.exitMs);
+    return () => [out, gone].forEach(clearTimeout);
+  }, [seen, ms]);
+  const fade = useAnimatedStyle(() => ({ opacity: seen.value }));
+  if (!on) return null;
+  return (
+    <Zoom pointerEvents="none" style={styles.center}>
+      <Animated.View accessibilityLiveRegion="polite" style={[styles.countLabel, { gap: 4, maxWidth: 340 }, fade]}>
+        <AppText variant="title" align="center">{reason}</AppText>
+        <AppText variant="body" align="center" style={{ fontFamily: fonts.bodySemi }}>{rule}</AppText>
+        <AppText variant="small" align="center" color={palette.gold} style={{ fontFamily: fonts.bodyBold }}>{left > 0 ? `Keep going. ${plural(left, 'second chance')} left` : 'Keep going. The next miss counts'}</AppText>
+      </Animated.View>
     </Zoom>
   );
 }

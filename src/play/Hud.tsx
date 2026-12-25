@@ -26,8 +26,8 @@ export const PROGRESS = '#FFE066';
 /** After this many hits you have shown that you know the rule, so it steps aside. */
 const KNOWS = 2;
 
-export function Hud({ level, theme, def, progress, target, streak = 0, onPause, height }: {
-  level: number; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; onPause: () => void; height: number;
+export function Hud({ level, theme, def, progress, target, streak = 0, spares = 0, spent = 0, onPause, height }: {
+  level: number; theme: TierTheme; def: GameDef; progress: number; target: number; streak?: number; spares?: number; spent?: number; onPause: () => void; height: number;
 }) {
   return (
     <Zoom height={height}>
@@ -44,9 +44,28 @@ export function Hud({ level, theme, def, progress, target, streak = 0, onPause, 
             </AppText>
           </View>
         </View>
-        <Hits progress={progress} target={target} color={PROGRESS} height={8} live />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          {spares > 0 ? <Hearts of={spares} spent={spent} /> : null}
+          <View style={{ flex: 1 }}>
+            <Hits progress={progress} target={target} color={PROGRESS} height={8} live />
+          </View>
+        </View>
       </Plate>
     </Zoom>
+  );
+}
+
+/** Mistakes the level still forgives. A spent heart stays as an outline, so you see what it cost. */
+function Hearts({ of, spent }: { of: number; spent: number }) {
+  const left = Math.max(0, of - spent);
+  return (
+    <View style={{ flexDirection: 'row', gap: 3 }} accessible accessibilityLabel={`${left} of ${of} second chances left`}>
+      {Array.from({ length: of }, (_, i) => (
+        <View key={i} style={{ opacity: i < left ? 1 : 0.3 }}>
+          <Icon name="heart" size={14} color={i < left ? '#FF7D90' : palette.white} />
+        </View>
+      ))}
+    </View>
   );
 }
 

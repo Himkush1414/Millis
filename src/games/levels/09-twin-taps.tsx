@@ -54,7 +54,6 @@ function TwinTaps({ api }: GameProps) {
       const target = [p.a, p.b].find((s) => !s.hit && dist(pt, s) <= R * 1.4);
       if (!target) {
         if ([p.a, p.b].some((s) => s.hit && dist(pt, s) <= R * 1.4)) return; // re-tapping a done twin is harmless
-        api.fail('Tapped empty space', pt);
         return;
       }
       if (pt.t > p.t0 + p.win) {
