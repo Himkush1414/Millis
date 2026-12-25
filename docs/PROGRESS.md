@@ -17,8 +17,9 @@
 1. Build the APK: `npx eas-cli build -p android --profile preview`. Install it and play levels 1 to 10.
 2. On GitHub, make a release with the tag `v1.0.0`, paste `docs/RELEASE-NOTES-v1.0.0.md` and attach the APK. Until then the
    README's link and QR code lead to an empty page.
-3. Replace the GitHub token in `.env` and delete the old one.
-4. For the Play Store, later: `docs/RELEASE.md`, `docs/BILLING.md` and `docs/store/README.md`. Take the store screenshots on
+3. Paste the About text and topics from `docs/GITHUB-ABOUT.md`. The token here may not change repository settings.
+4. Replace the GitHub token in `.env` and delete the old one.
+5. For the Play Store, later: `docs/RELEASE.md`, `docs/BILLING.md` and `docs/store/README.md`. Take the store screenshots on
    the phone.
 
 ## Pull requests, in merge order
@@ -68,6 +69,7 @@ export on its own first.
 | [38](https://github.com/Himkush1414/Millis/pull/38) | `docs/readme` | README for players, QR code, release notes, developer notes | merged 2026-12-25 |
 | [39](https://github.com/Himkush1414/Millis/pull/39) | `docs/complete` | This page: the project closed | merged 2026-12-25 |
 | [40](https://github.com/Himkush1414/Millis/pull/40) | `docs/readme-header` | README top: the mark on a tile, name, tagline, built with | merged 2026-12-25 |
+| [41](https://github.com/Himkush1414/Millis/pull/41) | `docs/github-about` | Text and topics for GitHub's About box | merged 2026-12-25 |
 
 ## Final round (2026-12-25)
 
