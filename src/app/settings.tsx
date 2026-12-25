@@ -69,6 +69,7 @@ export default function SettingsScreen() {
   const [asking, setAsking] = useState(false);
   return (
     <Screen title="Settings">
+      <Button label="How to play" icon="info" variant="secondary" onPress={() => router.push('/how')} />
       <Group icon="volume" title="Sound">
         <Setting label="Mute everything" k="muted" />
         <Volume label="Overall" value={s.masterVolume} onChange={(v) => updateSettings({ masterVolume: v })} />

@@ -100,9 +100,15 @@ describe('the journey', () => {
     act(() => host().onFail('Too slow'));
     wait(1000);
     expect(words()).toContain('Too slow');
+    const hint = GAMES[level - 1]!.hint;
+    expect(words()).not.toContain(hint);
     press('Try again');
     untilPlay(back);
     expect(host().progressStart).toBe(0);
+    if (back !== level) return;
+    act(() => host().onFail('Too slow'));
+    wait(1000);
+    expect(words()).toContain(hint); // the second miss brings a tip
   });
 
   it('a key carries on from the same hit, once', () => {
