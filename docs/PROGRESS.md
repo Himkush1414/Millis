@@ -1,6 +1,25 @@
 # Progress
 
-Where the work stands. Why things are the way they are: `docs/DECISIONS.md`.
+**Status: complete** (2026-12-25). Everything planned is merged into `main`. Why things are the way they are:
+`docs/DECISIONS.md`.
+
+## Known limits
+
+- **Billing is untested against Google.** It works against a stand-in only (`docs/BILLING.md`). The preview build uses a
+  test shop, so this matters only for the Play Store.
+- **No real phone but the owner's own test,** which was before the final round. Speed, touch, vibration and sound on a phone
+  are assumed. The easier first levels are measured with made-up players (`docs/PLAYABILITY.md`), not with people.
+- **No complete app build was made here.** The code is checked as an Android bundle, not as an installed APK.
+- The store screenshots in `docs/store/graphics/phone/` come from a browser and show the older look at the top of the screen.
+
+## Left for the owner
+
+1. Build the APK: `npx eas-cli build -p android --profile preview`. Install it and play levels 1 to 10.
+2. On GitHub, make a release with the tag `v1.0.0`, paste `docs/RELEASE-NOTES-v1.0.0.md` and attach the APK. Until then the
+   README's link and QR code lead to an empty page.
+3. Replace the GitHub token in `.env` and delete the old one.
+4. For the Play Store, later: `docs/RELEASE.md`, `docs/BILLING.md` and `docs/store/README.md`. Take the store screenshots on
+   the phone.
 
 ## Pull requests, in merge order
 
@@ -47,6 +66,15 @@ export on its own first.
 | [36](https://github.com/Himkush1414/Millis/pull/36) | `design/logo` | New mark and name, icon, Android layers, splash | merged 2026-12-25 |
 | [37](https://github.com/Himkush1414/Millis/pull/37) | `polish/last-touches` | How to play, a tip from the second miss on, copy | merged 2026-12-25 |
 | [38](https://github.com/Himkush1414/Millis/pull/38) | `docs/readme` | README for players, QR code, release notes, developer notes | merged 2026-12-25 |
+| [39](https://github.com/Himkush1414/Millis/pull/39) | `docs/complete` | This page: the project closed | merged 2026-12-25 |
+
+## Final round (2026-12-25)
+
+- [x] 1 Playability: `docs/PLAYABILITY.md`. PR 35, DECISIONS §41.
+- [x] 2 Logo: `docs/assets/logo.svg`. PR 36, DECISIONS §42.
+- [x] 3 Last touches. PR 37, DECISIONS §43.
+- [x] 4 README, QR code, release notes. PR 38, DECISIONS §44.
+- [x] 5 Closed: all checks on `main`, this page. PR 39.
 
 ## Polish round 3 (2026-12-25, from research)
 
@@ -56,8 +84,6 @@ Nobody has played this round on a phone. What was seen in a browser or measured 
 - [x] 2 Gaps: 128 pictures in `docs/screens/round3/before/`, twenty gaps, worst first, in `docs/GAPS-ROUND3.md`. PR 28.
 - [x] 3 Changes, worst gaps first. PRs 29 to 33, DECISIONS §35 to §39.
 - [x] 4 Proof: `docs/screens/round3/after/` and `compare/`, three rounds in `docs/REVIEW-ROUND3.md`. PR 34, DECISIONS §40.
-
-Left: a person playing it on a phone. What to try first is at the end of `docs/REVIEW-ROUND3.md`.
 
 ## Release round (2026-12-24)
 
@@ -92,22 +118,6 @@ Motion too cartoonish, characters not there yet, sound not right, levels and pro
 - [x] 10 Accessibility audit (`scripts/a11y-jobs.json`), save safety, README.
 - [x] 11 `LICENSE`, tall phones: every game uses the height (`placeGame`, `tall`, `api.extra`). Review: `docs/screens/after/p11/README.md`.
 
-## Exact next step
-
-**Done:** the release round, tasks 1 to 5, and the EAS project ID in `app.config.ts`. No pull request is open and nothing is half-done.
-
-**Tomorrow, in this order.** Details: `docs/RELEASE.md`.
-
-1. Build the preview APK: `npx eas-cli build -p android --profile preview`. Install it on the phone and play a full run.
-   Listen for a gap in the music every 32 seconds: the loops are compressed now.
-2. Replace the GitHub token: make a new one, put it in `.env`, delete the old one on GitHub.
-3. Create the Play Console account and start the 14-day closed test with 12 testers.
-4. Replace the store screenshots in `docs/store/graphics/phone/` with real ones from the phone. The present ones come from the web build,
-   and a test hook set the scores in the first two.
-
-**For the Play Console part (step 3):** the licence key, first upload, products and test purchases are in `docs/BILLING.md`.
-GitHub Pages for the privacy policy and the store page are in `docs/store/README.md`.
-
 ## Working rules
 
 - Every change goes through a branch and a pull request into `main`, docs included. One per task. Merge one at a time once the full check passes, never force-push, never print the token.
@@ -122,10 +132,3 @@ GitHub Pages for the privacy policy and the store page are in `docs/store/README
 - Say what was verified and what is assumed.
 - After each phase, clean up: only files inside this folder, or folders made for Millis. Never shared caches,
   the Windows temp folder, or anything another project might use.
-
-## Not proven yet
-
-- Nothing has been tested on a real phone, and nobody has listened to the sounds.
-- No real purchase has been made. `docs/BILLING.md` lists what is assumed.
-- No complete app build has been made, by EAS or here. A local Gradle run compiled the billing module and merged the release manifest (API 36, Billing 9.1.0).
-  The 20 prebuilt native libraries are aligned for 16 KB pages. Play Console confirms the rest after the upload.
