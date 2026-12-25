@@ -2,7 +2,7 @@
 
 Every level is a different game. Each one has its own mechanic, look, sound identity and
 intro hint. All input works with **touch and mouse** (multi-touch games accept two quick
-sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
+sequential clicks). Windows are computed as `rtBase × levelFactor + 90 ms` (see
 [DIFFICULTY.md](DIFFICULTY.md)).
 
 **Legend.** *Input:* tap · hold · drag · swipe · multi-touch · audio cue.

@@ -94,7 +94,7 @@ export function Countdown({ onDone, label, rule, learn, stepMs = COUNT_MS }: { o
         <View style={styles.countLabel}>
           <AppText variant="title" align="center">{label}</AppText>
           {rule ? <AppText variant="title" align="center" style={{ fontFamily: fonts.bodyBold, fontSize: 20 }}>{rule}</AppText> : null}
-          {learn ? <InputChips def={learn} /> : null}
+          {learn ? <View style={{ alignItems: 'center', marginTop: 8 }}><InputChips def={learn} /></View> : null}
         </View>
       ) : null}
     </Zoom>
@@ -140,7 +140,7 @@ export function SlipNote({ reason, rule, left, ms }: { reason: string; rule: str
   if (!on) return null;
   return (
     <Zoom pointerEvents="none" style={styles.center}>
-      <Animated.View accessibilityLiveRegion="polite" style={[styles.countLabel, { gap: 4, maxWidth: 340 }, fade]}>
+      <Animated.View accessibilityLiveRegion="polite" style={[styles.countLabel, styles.slip, fade]}>
         <AppText variant="title" align="center">{reason}</AppText>
         <AppText variant="body" align="center" style={{ fontFamily: fonts.bodySemi }}>{rule}</AppText>
         <AppText variant="small" align="center" color={palette.gold} style={{ fontFamily: fonts.bodyBold }}>{left > 0 ? `Keep going. ${plural(left, 'second chance')} left` : 'Keep going. The next miss counts'}</AppText>
@@ -281,6 +281,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   cardWrap: { width: '100%', maxWidth: 480, paddingHorizontal: 16 },
   count: { width: 112, height: 112, borderRadius: 56, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(16,12,40,0.72)', alignItems: 'center', justifyContent: 'center' },
+  slip: { gap: 4, backgroundColor: 'rgba(16,12,40,0.94)' },
   countLabel: { marginTop: 14, maxWidth: 340, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 16, backgroundColor: 'rgba(16,12,40,0.72)' },
   verb: { paddingHorizontal: 28, paddingVertical: 12, borderRadius: 20, borderWidth: 1, borderColor: EDGE.panel, backgroundColor: 'rgba(16,12,40,0.86)' },
   fill: { left: 0, top: 0, width: '100%', height: '100%' },
