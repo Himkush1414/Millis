@@ -44,6 +44,7 @@ export on its own first.
 | [33](https://github.com/Himkush1414/Millis/pull/33) | `sound/rest` | Hits in three shades, music that rests, a stricter limit on sharpness | merged 2026-12-25 |
 | [34](https://github.com/Himkush1414/Millis/pull/34) | `proof/after` | After pictures, side by side sheets, three review rounds and their fixes | merged 2026-12-25 |
 | [35](https://github.com/Himkush1414/Millis/pull/35) | `play/forgiving` | Second chances, gentler first levels, tests with clumsy people, all 50 levels checked | merged 2026-12-25 |
+| [36](https://github.com/Himkush1414/Millis/pull/36) | `design/logo` | New mark and name, icon, Android layers, splash | merged 2026-12-25 |
 
 ## Polish round 3 (2026-12-25, from research)
 

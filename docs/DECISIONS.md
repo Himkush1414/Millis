@@ -401,3 +401,15 @@ The owner could not get past level 3 or 4 on a real phone. The full story and th
   of a mistake would have meant fifty ways to get stuck.
 - **Clumsy, steady and practised people live in the tests.** A bot that never errs had hidden this problem for three rounds.
 - **Each kind of long test has its own process** with a memory limit, because the computer is shared.
+
+## 42. The logo (final round)
+
+- **An M whose valley is a ring around a spark.** It is what you do in the game, caught inside its first letter. The dots
+  of the name are the same spark.
+- **It replaces a face in the icon.** Milli's face had too much detail: at 48 px it was a blur, and the launcher's round
+  mask cut the hair. The mark stays readable at 24 px. Milli keeps the menu and the store banner.
+- **Tried and dropped:** an arc over the spark as a running timer. It looked like a Wi-Fi sign.
+- **One geometry file** (`assets/brand/geometry.json`) draws the icon, the Android layers, the splash, the menu and
+  `docs/assets/logo.svg`, so they cannot drift apart.
+- **The splash continues the system's own.** The mark starts where Android shows it, glides to its place and becomes the
+  first letter. With Reduce motion it fades.

@@ -1,20 +1,41 @@
 {
-  "note": "The Millis wordmark, shared by scripts/generate-assets.mjs and src/ui/Logo.tsx.",
-  "wordmark": {
-    "width": 520,
-    "height": 120,
-    "stroke": 13,
-    "paths": [
-      "M10 110 V14 L52 78 L94 14 V110",
-      "M140 46 V110",
-      "M186 14 V110 H244",
-      "M290 14 V110 H348",
-      "M394 46 V110",
-      "M500 26 C486 10 446 8 442 34 C438 60 504 56 506 84 C508 112 460 118 436 96"
-    ],
-    "dots": [
-      "M133.5 20.5 H146.5",
-      "M387.5 20.5 H400.5"
+  "note": "The Millis logo. Shared by scripts/generate-assets.mjs and src/ui/Logo.tsx. The valley of the M is a ring around the spark.",
+  "mark": {
+    "box": 640,
+    "stroke": 116,
+    "path": "M58 555V95L158.4 327.7A176 176 0 0 0 481.6 327.7L582 95V555",
+    "spark": [
+      320,
+      258,
+      84
     ]
+  },
+  "wordmark": {
+    "width": 448,
+    "height": 138,
+    "stroke": 26,
+    "path": "M14 122V16L36.1 68.2A39 39 0 0 0 107.9 68.2L130 16V122 M178 62V122 M226 16V122 M274 16V122 M322 62V122",
+    "sparks": [
+      [
+        72,
+        53,
+        18.5
+      ],
+      [
+        178,
+        18,
+        16
+      ],
+      [
+        322,
+        18,
+        16
+      ]
+    ],
+    "thin": {
+      "note": "The s is drawn finer, or its bows would close.",
+      "stroke": 21.5,
+      "path": "M424 75C419 65 409 60 397 60C383 60 373 66 373 75.500C373 86 384 89 398 92C413 95 424 98 424 108.500C424 118 413 124 398 124C385 124 375 118 370 108"
+    }
   }
 }
