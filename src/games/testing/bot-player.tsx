@@ -20,12 +20,17 @@ export interface Outcome {
   hits: number;
   target: number;
   seconds: number;
+  /** Seconds until the first hit counts, and the longest stretch between two hits. */
+  first: number;
+  wait: number;
   reason?: string;
   /** Smallest time left over on a timed hit, as a share of the reaction itself. */
   margin?: number;
   /** Most animated views on screen at once, effects layer included. */
   animated: number;
 }
+
+const tenth = (ms: number) => Math.round(ms / 100) / 10;
 
 /** jest.setup.js marks every animated style, so the native views that carry one can be counted. */
 const isAnimated = (n: ReactTestInstance) => typeof n.type === 'string' && [n.props.style].flat(3).some((s) => s?.__animated === true);
@@ -38,6 +43,10 @@ export function playWithBot(level: number, seed: number, extra = 0): Outcome {
   let lastWindow = 0;
   let margin: number | undefined;
   let hits = 0;
+  let ms = 0;
+  let first = 0;
+  let last = 0;
+  let wait = 0;
   let reason: string | undefined;
   let tree!: ReactTestRenderer;
   let sim: unknown = null;
@@ -72,6 +81,9 @@ export function playWithBot(level: number, seed: number, extra = 0): Outcome {
         visualSoundCues
         onSuccess={(rt) => {
           hits += 1;
+          if (hits === 1) first = ms;
+          else wait = Math.max(wait, ms - last);
+          last = ms;
           if (rt && lastWindow) margin = Math.min(margin ?? Infinity, (lastWindow - rt) / rt);
         }}
         onFail={(r) => {
@@ -131,7 +143,6 @@ export function playWithBot(level: number, seed: number, extra = 0): Outcome {
     },
   };
 
-  let ms = 0;
   let animated = 0;
   while (ms < LIMIT_MS && hits < target && reason === undefined) {
     act(() => {
@@ -145,5 +156,5 @@ export function playWithBot(level: number, seed: number, extra = 0): Outcome {
   }
   act(() => tree.unmount());
   simProbe.current = null;
-  return { cleared: hits >= target, hits, target, seconds: Math.round(ms / 100) / 10, reason, margin, animated };
+  return { cleared: hits >= target, hits, target, seconds: tenth(ms), first: tenth(first), wait: tenth(wait), reason, margin, animated };
 }
