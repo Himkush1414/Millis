@@ -105,12 +105,12 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
               <>
                 {/* The clear beat has just counted up to it, so here it stands. */}
                 <AppText sign align="center" style={{ ...numeral, fontSize: 44, lineHeight: 52, letterSpacing: -0.5 }}>{Math.round(avgMs)}<AppText sign style={{ ...numeralSoft, fontSize: 19 }}> ms</AppText></AppText>
-                {showComparison && height >= 800 ? <HumanScale ms={avgMs} color={theme.primary} /> : null}
+                {showComparison && height >= 840 ? <HumanScale ms={avgMs} color={theme.primary} /> : null}
               </>
             ) : <AppText variant="display" sign align="center">Nicely done</AppText>}
           </Appear>
           <Appear delay={MOTION.stagger * 2}>
-            <Says talk={talk} size={Math.min(height * (short ? 0.27 : 0.33), 330)} />
+            <Says talk={talk} size={Math.min(height * (short ? 0.27 : 0.31), 320)} />
           </Appear>
           <Appear delay={MOTION.stagger * 4}>
             <GameCard def={nextDef} width={cw} kicker={`Next, level ${next}`} bannerHeight={short ? 72 : 92}>
