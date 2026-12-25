@@ -93,7 +93,7 @@ describe('the journey', () => {
     // What was written to the phone reads back the same.
     await act(async () => { await flushSave(); });
     expect(parseSave(await AsyncStorage.getItem(SAVE_KEY)).progress).toEqual(getSave().progress);
-  });
+  }, 60000); // four seconds alone, more on a busy computer
 
   it.each([[4, 4], [7, 7], [8, 5], [33, 30], [50, 50]])('a miss on level %i: try again starts at level %i', (level, back) => {
     open({ start: String(level) }, level);

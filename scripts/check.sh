@@ -21,7 +21,8 @@ run lint lint src & b=$!
 run lint-scripts lint scripts & g=$!
 # The two long suites (human-speed players, random play) are cut into four files each, by level.
 # Every part runs in its own process; unit-3 and unit-4 take whatever the others leave, so no test is missed.
-JEST="node node_modules/jest/bin/jest.js --maxWorkers=1 --cacheDirectory $CACHE/jest"
+# Capped: left alone, each one grows past a gigabyte before it cleans up, and other projects need memory too.
+JEST="node --max-old-space-size=640 node_modules/jest/bin/jest.js --maxWorkers=1 --cacheDirectory $CACHE/jest"
 run unit-1 $JEST src/games/__tests__/registry & c=$!
 run unit-4 $JEST src/games --testPathIgnorePatterns 'bots-' 'strict-captures-' 'people-' 'registry' & w=$!
 run unit-2 $JEST 'src/(engine|store|stage|anim)/' & u=$!
