@@ -1,10 +1,14 @@
-/** First launch: the photosensitivity warning, with the comfort settings right there. */
+/**
+ * First launch: the photosensitivity warning, with the comfort settings right there. Someone who has
+ * never played goes from here straight into level 1: the first thing to learn is how the game feels.
+ * The menu is for coming back.
+ */
 import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { Appear } from '@/anim/motion';
 import { ackPhotoWarning, updateSettings } from '@/store/actions';
 import { Zoom } from '@/stage/zoom';
-import { useSave } from '@/store/store';
+import { getSave, useSave } from '@/store/store';
 import { palette, tierThemes } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
 import { Button } from '@/ui/Button';
@@ -45,7 +49,8 @@ export default function Warning() {
               variant="gold"
               onPress={() => {
                 ackPhotoWarning();
-                router.replace('/menu');
+                if (getSave().stats.runs === 0) router.replace({ pathname: '/play', params: { start: '1', first: '1' } });
+                else router.replace('/menu');
               }}
             />
           </Appear>

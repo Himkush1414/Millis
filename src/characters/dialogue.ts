@@ -54,7 +54,7 @@ export const DIALOGUE: Record<CastId, Partial<Record<Situation, Line[]>>> = {
     streak: [...L('cheer', '{streak} in a row. Quietly impressive.')],
     milestone: [...L('cheer', 'Level {level}. A checkpoint well earned.')],
     nearly: [...L('idle', 'One breath away. You felt it too.')],
-    fail: [...L('idle', 'A miss is only information.', 'Good. Now you know when not to tap.'), ...L('sad', 'Hm. Even I flinched.')],
+    fail: [...L('idle', 'A miss is only information.', 'Let that one go. The next one is yours.'), ...L('sad', 'Hm. Even I flinched.')],
     firstFail: [...L('cheer', 'Your first miss! The best teacher there is.')],
   },
   surge: {

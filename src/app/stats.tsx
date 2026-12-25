@@ -58,10 +58,10 @@ export default function Stats() {
       </Card>
 
       <View style={styles.grid}>
-        <Tile icon="timer" label="Average" value={avg !== null ? `${Math.round(avg)} ms` : 'None yet'} />
+        <Tile icon="timer" label="Average" value={avg !== null ? `${Math.round(avg)} ms` : null} empty="After a level" />
         <Tile icon="flag" label="Highest level" value={`${p.highestReached}`} />
         <Tile icon="target" label="Hits" value={s.reactions.toLocaleString()} />
-        <Tile icon="play" label="Time played" value={fmtTime(s.playTimeMs)} />
+        <Tile icon="play" label="Time played" value={s.playTimeMs >= 60000 ? fmtTime(s.playTimeMs) : null} empty="Under a minute" />
       </View>
 
       <Card style={{ gap: 12 }}>
@@ -118,14 +118,15 @@ export default function Stats() {
   );
 }
 
-function Tile({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+/** An empty value is quiet and says what will fill it, so it never competes with a real one. */
+function Tile({ icon, label, value, empty = 'Not yet' }: { icon: IconName; label: string; value: string | null; empty?: string }) {
   return (
     <Card style={styles.tile}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
         <Icon name={icon} size={18} color={palette.textDim} />
         <AppText variant="small" color={palette.textDim}>{label}</AppText>
       </View>
-      <AppText style={{ ...numeral, fontSize: 21, lineHeight: 27 }} numberOfLines={1}>{value}</AppText>
+      {value !== null ? <AppText style={{ ...numeral, fontSize: 24, lineHeight: 29 }} numberOfLines={1}>{value}</AppText> : <AppText variant="small" style={{ lineHeight: 29 }} numberOfLines={1}>{empty}</AppText>}
     </Card>
   );
 }

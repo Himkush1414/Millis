@@ -50,11 +50,14 @@ const TOAST_STEPS: ReadonlySet<Step> = new Set<Step>(['intro', 'clear', 'breathe
 /** The HUD belongs to play. Cards that already name the game, and toasts, get the top to themselves. */
 const HUD_STEPS: ReadonlySet<Step> = new Set<Step>(['countdown', 'play', 'reviveCount']);
 
+/** After a miss: long enough to see what happened, short enough to go again at once. */
+const FAIL_MS = 650;
+
 const targetOf = (level: number) => targetFor(level, gameForLevel(level).targetScale ?? 1);
 
 export default function Play() {
   useKeepScreenOn();
-  const params = useLocalSearchParams<{ start?: string }>();
+  const params = useLocalSearchParams<{ start?: string; first?: string }>();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const settings = useSave((s) => s.settings);
@@ -69,7 +72,9 @@ export default function Play() {
   runRef.current = run;
   const dispatch = useCallback((a: RunAction) => setRun((r) => runReducer(r, a)), []);
 
-  const [step, setStep] = useState<Step>('intro');
+  // The very first level needs no card: the countdown carries its name and rule.
+  const opening = params.first === '1' ? 'countdown' : 'intro';
+  const [step, setStep] = useState<Step>(opening);
   const [paused, setPaused] = useState(false);
   const [resuming, setResuming] = useState(false);
   const [seed, setSeed] = useState(0);
@@ -146,7 +151,7 @@ export default function Play() {
     onRunStart();
     resetStreak();
     runStart.current = Date.now();
-    enterLevel(firstLevel, 'intro');
+    enterLevel(firstLevel, opening);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -221,7 +226,7 @@ export default function Play() {
     const r = runRef.current;
     const close = r.target - r.progress <= 3 && r.progress > 0;
     setTalk(say(first ? 'firstFail' : close ? 'nearly' : 'fail', r.level));
-    later(850, () => {
+    later(FAIL_MS, () => {
       Audio.play('level_fail');
       setStep('fail');
     });
@@ -430,6 +435,7 @@ export default function Play() {
             theme={theme}
             level={level}
             title={def.title}
+            rule={def.rule}
             progress={run.progress}
             target={run.target}
             onResume={resume}

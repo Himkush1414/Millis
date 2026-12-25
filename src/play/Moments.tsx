@@ -24,7 +24,7 @@ import { useScreen } from '@/stage/zoom';
 import { fonts, numeral, numeralSoft, palette, tierThemes, type TierTheme } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { GameCard, InputChips } from '@/ui/GameCard';
+import { GameCard } from '@/ui/GameCard';
 import { Icon } from '@/ui/Icon';
 import { Chapters, Facts, Hits, HumanScale, Journey, Stretch, type Fact } from '@/ui/Progress';
 import { AppText } from '@/ui/Text';
@@ -74,7 +74,7 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
   avgMs: number | null; showComparison: boolean; milestone: boolean; onReady: () => void; reduceMotion: boolean;
 }) {
   const [left, setLeft] = useState(BREATHER_SECONDS);
-  const { width, height } = useScreen();
+  const { width, height, insets } = useScreen();
   useEffect(() => {
     const t = setInterval(() => {
       setLeft((s) => {
@@ -93,36 +93,37 @@ export function Breather({ cleared, next, nextDef, tier, nextTier, theme, talk, 
   const beastNext = nextTier.id !== tier.id && nextTier.id === 'beast';
   const cw = Math.min(contentWidth(width), 480);
 
+  const short = height < 700;
   return (
     <Scrim>
       {milestone ? <Motes colors={[theme.primary, theme.secondary, '#FFFFFF']} count={12} /> : null}
-      <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
-        <View style={[styles.col, { width: cw, gap: height < 700 ? 10 : 16 }]}>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: 6 }]} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
+        <View style={[styles.col, { width: cw, gap: short ? 10 : 18 }]}>
           <Appear>
             <AppText variant="heading" sign align="center">Level {cleared} clear</AppText>
             {avgMs !== null ? (
               <>
                 {/* The clear beat has just counted up to it, so here it stands. */}
-                <AppText sign align="center" style={{ ...numeral, fontSize: 38, lineHeight: 46, letterSpacing: -0.5 }}>{Math.round(avgMs)}<AppText sign style={{ ...numeralSoft, fontSize: 18 }}> ms</AppText></AppText>
-                {showComparison ? <HumanScale ms={avgMs} color={theme.primary} /> : null}
+                <AppText sign align="center" style={{ ...numeral, fontSize: 44, lineHeight: 52, letterSpacing: -0.5 }}>{Math.round(avgMs)}<AppText sign style={{ ...numeralSoft, fontSize: 19 }}> ms</AppText></AppText>
+                {showComparison && height >= 800 ? <HumanScale ms={avgMs} color={theme.primary} /> : null}
               </>
             ) : <AppText variant="display" sign align="center">Nicely done</AppText>}
           </Appear>
           <Appear delay={MOTION.stagger * 2}>
-            <Says talk={talk} size={Math.min(height * 0.27, 270)} />
+            <Says talk={talk} size={Math.min(height * (short ? 0.27 : 0.33), 330)} />
           </Appear>
           <Appear delay={MOTION.stagger * 4}>
-            <GameCard def={nextDef} width={cw} kicker={`Next, level ${next}`} bannerHeight={84}>
-              <InputChips def={nextDef} />
+            <GameCard def={nextDef} width={cw} kicker={`Next, level ${next}`} bannerHeight={short ? 72 : 92}>
               <Stretch level={next} color={theme.primary} />
               {beastNext ? <AppText variant="body" color="#FF9C8A" style={{ fontFamily: fonts.bodyBold }}>Beast Mode starts here. No more breaks.</AppText> : null}
             </GameCard>
           </Appear>
-          <Appear delay={MOTION.stagger * 5}>
-            <Button label="Ready" sublabel={`Starts in ${left}s`} icon="play" size="lg" variant="gold" onPress={onReady} />
-          </Appear>
         </View>
       </ScrollView>
+      {/* Outside the scroll: whatever the size of the phone or its text, this button is on the screen. */}
+      <Appear delay={MOTION.stagger * 5} style={{ width: cw, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 14) }}>
+        <Button label="Ready" sublabel={`Starts in ${left}s`} icon="play" size="lg" variant="gold" onPress={onReady} />
+      </Appear>
     </Scrim>
   );
 }
@@ -206,43 +207,51 @@ export function FailPanel({ level, def, reason, lateByMs, avgMs, progress, targe
   level: number; def: GameDef; reason: string; lateByMs?: number; avgMs: number | null; progress: number; target: number; keys: number; canRevive: boolean; retryLevel: number; talk: Talk | null;
   onRevive: () => void; onRetry: () => void; onMenu: () => void;
 }) {
-  const { width, height } = useScreen();
+  const { width, height, insets } = useScreen();
+  const short = height < 700;
   const late = lateByMs !== undefined && lateByMs > 0 ? Math.max(1, Math.round(lateByMs)) : null;
   const left = Math.max(1, target - progress);
   const close = left <= 3 && progress > 0;
-  const retryLabel = retryLevel === level ? `Try level ${level} again` : `Restart from level ${retryLevel}`;
   const cw = Math.min(contentWidth(width), 440);
   const facts: Fact[] = [
-    { label: 'Done', value: `${progress}`, unit: `of ${target}` },
-    ...(avgMs !== null ? [{ label: 'Average', value: `${Math.round(avgMs)}`, unit: 'ms' }] : []),
-    ...(late ? [{ label: 'Late by', value: `${late}`, unit: 'ms', color: palette.bad }] : []),
+    ...(late ? [{ label: 'Late by', value: `${late}`, unit: 'ms', color: '#FF8FA3' }] : []),
+    ...(avgMs !== null ? [{ label: 'Your average', value: `${Math.round(avgMs)}`, unit: 'ms' }] : []),
   ];
   return (
     <Scrim>
       <ScrollView contentContainerStyle={styles.scroll} style={{ width: '100%' }} showsVerticalScrollIndicator={false}>
-        <View style={[styles.col, { width: cw, gap: height < 700 ? 10 : 18 }]}>
+        <View style={[styles.col, { width: cw, gap: short ? 10 : 18 }]}>
           {talk ? (
             <Appear>
-              <Says talk={talk} size={Math.min(height * 0.31, 320)} />
+              <Says talk={talk} size={Math.min(height * (short ? 0.27 : 0.33), 340)} />
             </Appear>
           ) : null}
           <Appear delay={MOTION.stagger}>
-            <Card style={{ gap: 12, padding: 18 }}>
-              <AppText variant="title" align="center">{reason}</AppText>
-              <Hits progress={progress} target={target} color={PROGRESS} height={8} missed />
-              <Facts items={facts} />
-              <AppText variant="small" align="center" color={close ? palette.gold : palette.textDim} style={{ fontFamily: fonts.bodyBold }}>{close ? `Only ${left} to go!` : `Level ${level}, ${def.title}`}</AppText>
+            <Card style={{ gap: short ? 10 : 14, padding: short ? 16 : 20 }}>
+              <View style={{ gap: 4 }}>
+                <AppText variant="title" align="center">{reason}</AppText>
+                {/* What went wrong, then the rule it broke: the one thing worth reading before the next try. */}
+                <AppText variant="body" align="center" color={palette.textDim}>{def.rule}</AppText>
+              </View>
+              <View style={{ gap: 7 }}>
+                <Hits progress={progress} target={target} color={PROGRESS} height={8} missed />
+                <AppText variant="small" align="center" color={close ? palette.gold : palette.textDim} style={{ fontFamily: fonts.bodyBold }}>
+                  {close ? `Only ${left} to go in level ${level}` : `${progress} of ${target} in level ${level}, ${def.title}`}
+                </AppText>
+              </View>
+              {facts.length ? <Facts items={facts} /> : null}
             </Card>
-          </Appear>
-          <Appear delay={MOTION.stagger * 3} style={{ gap: 10 }}>
-            {canRevive ? <Button label="Revive" sublabel={`Carry on from here. Uses 1 of ${plural(keys, 'key')}`} icon="key" variant="gold" size="lg" onPress={onRevive} sound={null} /> : null}
-            <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button label="Menu" icon="home" variant="secondary" onPress={onMenu} sound="ui_back" size={canRevive ? 'md' : 'lg'} />
-              <Button label={retryLabel} icon={canRevive ? undefined : 'refresh'} variant={canRevive ? 'secondary' : 'gold'} size={canRevive ? 'md' : 'lg'} onPress={onRetry} style={{ flex: 1 }} />
-            </View>
           </Appear>
         </View>
       </ScrollView>
+      {/* Going again is free, gold and always in this place, under the thumb. A key is the quiet second choice. */}
+      <Appear delay={MOTION.stagger * 2} style={{ width: cw, gap: 10, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 14) }}>
+        <Button label="Try again" sublabel={retryLevel === level ? `Level ${level}` : `From level ${retryLevel}`} icon="refresh" variant="gold" size="lg" onPress={onRetry} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button label="Menu" icon="home" variant="secondary" onPress={onMenu} sound="ui_back" style={{ flex: canRevive ? undefined : 1 }} />
+          {canRevive ? <Button label="Carry on" sublabel={`Uses 1 of ${plural(keys, 'key')}`} icon="key" variant="secondary" onPress={onRevive} sound={null} style={{ flex: 1 }} /> : null}
+        </View>
+      </Appear>
     </Scrim>
   );
 }

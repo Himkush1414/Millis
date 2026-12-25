@@ -36,7 +36,7 @@ export function KeyCount({ keys }: { keys: number }) {
   );
 }
 
-export function Screen(props: { title: string; children: ReactNode; right?: ReactNode }) {
+export function Screen(props: { title: string; children: ReactNode; right?: ReactNode; fill?: boolean }) {
   const highest = useSave((s) => s.progress.highestReached);
   const theme = tierThemes[tierFor(highest).id];
   return (
@@ -51,7 +51,8 @@ export function Screen(props: { title: string; children: ReactNode; right?: Reac
   );
 }
 
-function Column({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
+/** `fill`: short content takes the whole height, so nothing ends half way down a tall phone. */
+function Column({ title, children, right, fill }: { title: string; children: ReactNode; right?: ReactNode; fill?: boolean }) {
   const { width, insets } = useScreen();
   const cw = contentWidth(width - insets.left - insets.right);
   return (
@@ -59,8 +60,8 @@ function Column({ title, children, right }: { title: string; children: ReactNode
       <View style={{ width: cw, alignSelf: 'center' }}>
         <Header title={title} right={right} />
       </View>
-      <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: 32 + insets.bottom }} showsVerticalScrollIndicator={false}>
-        <Appear style={{ width: cw, alignSelf: 'center', gap: 16 }}>{children}</Appear>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: 8, paddingBottom: (fill ? 16 : 32) + insets.bottom }} showsVerticalScrollIndicator={false}>
+        <Appear style={{ width: cw, alignSelf: 'center', gap: 16, flexGrow: fill ? 1 : 0 }}>{children}</Appear>
       </ScrollView>
     </View>
   );

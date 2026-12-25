@@ -215,7 +215,7 @@ function ToastPlace({ children }: { children: ReactNode }) {
   return <View style={[styles.toasts, { top: insets.top + 8 }]} accessibilityLiveRegion="polite">{children}</View>;
 }
 
-export function PauseMenu({ theme, title, progress, target, onResume, onQuit, level, quitNote }: { theme: TierTheme; title: string; progress: number; target: number; onResume: () => void; onQuit: () => void; level: number; quitNote: string }) {
+export function PauseMenu({ theme, title, rule, progress, target, onResume, onQuit, level, quitNote }: { theme: TierTheme; title: string; rule: string; progress: number; target: number; onResume: () => void; onQuit: () => void; level: number; quitNote: string }) {
   return (
     <Scrim tone="solid">
       <Appear style={[styles.cardWrap, { maxWidth: 400 }]}>
@@ -228,6 +228,7 @@ export function PauseMenu({ theme, title, progress, target, onResume, onQuit, le
               <AppText variant="small" color={palette.textDim} style={{ ...numeral }}>{progress}/{target}</AppText>
             </View>
             <Hits progress={progress} target={target} color={PROGRESS} />
+            <AppText variant="body">{rule}</AppText>
           </View>
           <Button label="Resume" icon="play" size="lg" variant="gold" onPress={onResume} />
           <Button label="Quit to menu" sublabel={quitNote} icon="home" variant="secondary" onPress={onQuit} sound="ui_back" />

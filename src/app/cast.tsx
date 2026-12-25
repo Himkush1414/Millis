@@ -19,7 +19,7 @@ import { AppText } from '@/ui/Text';
 
 export default function CastScreen() {
   return (
-    <Screen title="Cast">
+    <Screen title="Cast" fill>
       <Company />
     </Screen>
   );
@@ -41,11 +41,11 @@ function Company() {
   const open = unlocked.includes(selected);
   const lines = Object.values(DIALOGUE[selected]).flatMap((l) => l ?? []).filter((l) => !/\{\w+\}/.test(l.text));
   const line = lines[n % Math.max(1, lines.length)];
-  const size = Math.min(width * 0.9, height * 0.42, 400);
+  const size = Math.min(width * 1.12, height * (height < 700 ? 0.42 : 0.53), 560);
 
   return (
     <>
-      <Appear key={selected} style={{ alignItems: 'center' }}>
+      <Appear key={selected} style={{ alignItems: 'center', flexGrow: 1, justifyContent: 'flex-end' }}>
         <Pressable
           disabled={!open}
           accessibilityRole="button"
