@@ -41,7 +41,8 @@ export on its own first.
 | [30](https://github.com/Himkush1414/Millis/pull/30) | `ui/first-30-seconds` | Straight into level 1, new HUD, fail, break, map and shop | merged 2026-12-25 |
 | [31](https://github.com/Himkush1414/Millis/pull/31) | `design/cast-light` | Characters lit by their chapter, Milli's neck and shoulders | merged 2026-12-25 |
 | [32](https://github.com/Himkush1414/Millis/pull/32) | `game/variety` | Clean Cut and Photo Finish, shorter waits, even level lengths | merged 2026-12-25 |
-| 33 | `sound/rest` | Hits in three shades, music that rests, a stricter limit on sharpness | open |
+| [33](https://github.com/Himkush1414/Millis/pull/33) | `sound/rest` | Hits in three shades, music that rests, a stricter limit on sharpness | merged 2026-12-25 |
+| 34 | `proof/after` | After pictures, side by side sheets, three review rounds and their fixes | the last one of round 3 |
 
 ## Polish round 3 (2026-12-25, from research)
 
@@ -49,8 +50,10 @@ Nobody has played this round on a phone. What was seen in a browser or measured 
 
 - [x] 1 Research: `docs/RESEARCH-ROUND3.md`. PR 27.
 - [x] 2 Gaps: 128 pictures in `docs/screens/round3/before/`, twenty gaps, worst first, in `docs/GAPS-ROUND3.md`. PR 28.
-- [ ] 3 Changes, worst gaps first.
-- [ ] 4 Proof: after pictures, side by side sheets, three review rounds.
+- [x] 3 Changes, worst gaps first. PRs 29 to 33, DECISIONS §35 to §39.
+- [x] 4 Proof: `docs/screens/round3/after/` and `compare/`, three rounds in `docs/REVIEW-ROUND3.md`. PR 34, DECISIONS §40.
+
+Left: a person playing it on a phone. What to try first is at the end of `docs/REVIEW-ROUND3.md`.
 
 ## Release round (2026-12-24)
 
