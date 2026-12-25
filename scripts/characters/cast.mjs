@@ -56,7 +56,7 @@ const lock = (x0, y0, x1, y1, x2, y2, x3, y3, w, fill, a = '') => {
     const t = i / 14, u = 1 - t;
     const x = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, y = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3;
     const dx = 3 * (u * u * (x1 - x0) + 2 * u * t * (x2 - x1) + t * t * (x3 - x2)), dy = 3 * (u * u * (y1 - y0) + 2 * u * t * (y2 - y1) + t * t * (y3 - y2));
-    const n = Math.hypot(dx, dy) || 1, k = w * Math.pow(Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.82)), 0.8) * (1 - 0.35 * t);
+    const n = Math.hypot(dx, dy) || 1, k = w * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + t * 0.95)), 0.8) * (1 - 0.35 * t);
     L.push([x - (dy / n) * k, y + (dx / n) * k]); R.push([x + (dy / n) * k, y - (dx / n) * k]);
   }
   const f = (p) => p.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L');
@@ -74,12 +74,13 @@ export const DRAW = {
       + lin('coat', [[0, '#31457F'], [1, '#111838']], 80, 290, 270, 400, true) + lin('coatIn', [[0, '#080D24'], [1, '#1B2858']], 0, 290, 0, 390, true) + lin('line', [[0, '#7DF6FF'], [1, '#1F7DFF']], 0, 290, 0, 400, true);
     const back = P('M120 182C104 128 126 64 198 56C264 52 298 100 284 176C282 198 276 208 270 216L262 150H138L132 216C126 208 122 194 120 182Z', 'fill="url(#hairD)"');
     const coat = 'M52 440C52 348 98 322 158 306C176 318 224 318 242 306C302 322 342 348 348 440Z';
-    const body = P('M146 330C146 292 160 280 200 280C240 280 254 292 254 330V360H146Z', 'fill="#0A1030"') + neckOf('milli', 32) + P('M168 262C182 284 218 284 232 262L238 306H162Z', 'fill="#3A1626" opacity=".55" filter="url(#b6)"')
-      + lit('m', coat, 'url(#coat)', '#5EF2FF')
+    const body = P('M146 330C146 292 160 280 200 280C240 280 254 292 254 330V360H146Z', 'fill="#0A1030"') + neckOf('milli', 41) + P('M158 258C176 284 224 284 242 258L248 306H152Z', 'fill="#3A1626" opacity=".55" filter="url(#b6)"')
+      // Shoulders as wide as the head needs, and the collar close under the chin.
+      + '<g transform="translate(-28 -17) scale(1.14 1)">' + lit('m', coat, 'url(#coat)', '#5EF2FF')
       + P('M160 300C160 332 180 352 200 372C220 352 240 332 240 300C228 318 172 318 160 300Z', 'fill="url(#coatIn)"')
       + P('M162 286C144 296 140 316 150 334C160 352 184 372 196 400H142C130 372 124 340 134 312C140 298 150 290 162 286Z', 'fill="url(#coat)"') + P('M238 286C256 296 260 316 250 334C240 352 216 372 204 400H258C270 372 276 340 266 312C260 298 250 290 238 286Z', 'fill="#1A2550"')
       + P('M162 286C144 296 140 316 150 334C160 352 184 372 196 400', 'fill="none" stroke="url(#line)" stroke-width="3"') + P('M238 286C256 296 260 316 250 334C240 352 216 372 204 400', 'fill="none" stroke="#2E8BFF" stroke-width="2.2" opacity=".85"')
-      + P('M84 340L112 352M80 350L108 362', 'stroke="#7DF6FF" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"');
+      + P('M84 340L112 352M80 350L108 362', 'stroke="#7DF6FF" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"') + '</g>';
     const front = softShadow('M126 160C134 132 160 118 200 120C240 118 264 130 274 160C268 122 240 100 198 100C154 100 132 124 126 160Z')
       + P('M118 172C106 118 130 72 170 60C210 44 262 58 280 100C290 124 288 150 282 172C280 150 272 134 262 124C244 112 226 108 210 108C184 124 156 128 140 130C128 140 122 154 118 172Z', 'fill="url(#hair2)"')
       + lock(252, 96, 214, 58, 170, 60, 128, 136, 24, 'url(#hair)') + lock(262, 100, 236, 60, 190, 70, 158, 134, 22, 'url(#hair)') + lock(268, 108, 250, 74, 214, 80, 196, 128, 18, 'url(#hair2)')

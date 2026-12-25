@@ -357,3 +357,10 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **The Ready button stands outside the scrolling part**, so no phone cuts it off. Between levels there is one result, one line and one next game; the scale of human times shows only where there is room.
 - **The map says how long you have to react** in each chapter, from the difficulty table itself, names the easier level after a checkpoint and marks the two finales. Difficulty is told before it is felt.
 - **Nobody sells.** Milli has left the shop. It says what a key does and that you never need one. Price per key was planned and is left out: Google sends the price as finished text in the player's own currency, and taking that text apart would be wrong in some countries.
+
+## 37. The cast stand in the place's light (round 3)
+
+- **Each character has an edge light in the colour of the chapter behind them.** It is baked once, in white, from the outline of the picture (`body-rim.webp`, `head-rim.webp`) and tinted in the app. The glow behind is half their own colour, half the place's. Before, all four looked the same everywhere, as if pasted on.
+- **Milli has a wider neck, broader shoulders and a collar close under the chin.** The head was too big for the body.
+- **The loud face opens its mouth.** Surge shouted with closed lips. Hair locks begin in a point, not in a blunt step.
+- Icons, splash picture and banner are drawn from the same art, so they were drawn again. The app config is untouched.
