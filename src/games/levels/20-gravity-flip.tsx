@@ -132,8 +132,9 @@ function GravityFlip({ api }: GameProps) {
       ))}
       <Mover pos={pos} rotate={rot} size={PR * 2.8}>
         <Svg width={PR * 2.4} height={PR * 2.4} viewBox="0 0 100 100">
-          <Path d="M10 90 L50 8 L90 90 Z" fill="#FFD94A" stroke="#FFF6D0" strokeWidth={6} strokeLinejoin="round" />
-          <Path d="M40 62 h6 M54 62 h6" stroke="#2A1A00" strokeWidth={7} strokeLinecap="round" />
+          <Path d="M10 90 L50 8 L90 90 Z" fill="#FFD94A" stroke="#FFF6D0" strokeWidth={5} strokeLinejoin="round" />
+          <Path d="M50 8 L90 90 H50 Z" fill="#C98A14" opacity={0.55} />
+          <Path d="M50 34 L68 74 H32 Z" fill="#FFF8DC" />
         </Svg>
       </Mover>
     </>

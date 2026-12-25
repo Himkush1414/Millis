@@ -6,7 +6,7 @@
 import { Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import { fonts } from '@/theme/tokens';
+import { numeral } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { dist, spawnPoint } from '../kit/geometry';
@@ -39,7 +39,7 @@ function BubbleView({ b, t0, win, cx, cy }: { b: Bubble; t0: number; win: number
   });
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: b.x - R, top: b.y - R, width: R * 2, height: R * 2, borderRadius: R, borderWidth: b.done ? 5 : 0, borderBottomWidth: b.done ? 5 : 14, borderColor: b.done ? 'rgba(255,255,255,0.35)' : '#D9A24A', backgroundColor: b.done ? 'transparent' : '#FFF1D6', alignItems: 'center', justifyContent: 'center' }, st]}>
-      {!b.done ? <Text style={{ fontFamily: fonts.monoBold, fontSize: 68, color: '#7A2E12' }}>{b.n}</Text> : null}
+      {!b.done ? <Text style={{ ...numeral, fontSize: 68, color: '#7A2E12' }}>{b.n}</Text> : null}
     </Animated.View>
   );
 }

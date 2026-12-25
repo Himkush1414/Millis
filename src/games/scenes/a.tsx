@@ -1,6 +1,6 @@
 /** Worlds for levels 1–17. One idea per game, taken from what you do in it. */
 import { Circle, G, Path, Rect } from 'react-native-svg';
-import { B, box, Burst, Cloud, disc, Hills, L, Peaks, R, Rings, Skyline, Specks, Stripes, Sun, T, Tiles } from './draw';
+import { B, box, Burst, disc, Glow, Hills, L, Mist, Peaks, R, Rings, Skyline, Specks, Stripes, T, Tiles } from './draw';
 import type { Scene } from './types';
 
 export const scenesA: Record<string, Scene> = {
@@ -9,29 +9,24 @@ export const scenesA: Record<string, Scene> = {
     sky: ['#0E5E7C', '#16868F'],
     Art: () => (
       <>
-        <Sun x={450} y={170} r={150} fill="#2C93A0" halo="#8FF0E2" />
-        <Cloud x={-120} y={330} fill="#1C7A8C" />
-        <Cloud x={700} y={250} s={1.2} fill="#1C7A8C" />
+        <Glow x={450} y={120} rx={760} ry={520} fill="#7FE6DC" opacity={0.4} />
+        <Mist x={-120} y={330} fill="#1C7A8C" />
+        <Mist x={700} y={250} s={1.2} fill="#1C7A8C" />
         <Hills y={940} amp={70} fill="#12727F" shift={1} />
         <Hills y={1130} amp={60} step={360} fill="#0F6070" shift={4} />
         <Hills y={1330} amp={40} step={300} fill="#0B4C5C" shift={8} />
       </>
     ),
   },
-  // A back garden with a mown lawn and a fence.
+  // A drilling deck: steel plates, seen from above.
   'mole-mash': {
-    sky: ['#2A8FA8', '#5DB56A'],
+    sky: ['#1F7C74', '#1E6A58'],
     Art: () => (
       <>
-        <Cloud x={60} y={150} fill="#4AA5B6" />
-        <Cloud x={640} y={90} fill="#4AA5B6" />
-        <Hills y={270} amp={34} fill="#2F8C58" shift={2} />
-        <Path d={Array.from({ length: 48 }, (_, i) => `M${L + i * 92} 330v-110l31-32 31 32v110z`).join('')} fill="#E9D9AE" opacity={0.5} />
-        <Path d={box(L, 262, R - L, 20)} fill="#E9D9AE" opacity={0.5} />
-        <Rect x={L} y={320} width={R - L} height={B} fill="#2E8B4F" />
-        <Stripes w={150} fill="#34985A" y0={320} />
-        <Specks n={90} y0={1240} y1={1900} fill="#FFE68A" r={7} vary={5} seed={3} />
-        <Specks n={60} y0={1240} y1={1900} fill="#FFFFFF" r={7} vary={5} seed={6} />
+        <Tiles w={300} h={300} gap={10} x0={L} y0={-880} fill="#2A8A76" />
+        <Tiles w={300} h={300} gap={10} y0={-880} every={5} seed={3} fill="#34977F" />
+        <Path d={Array.from({ length: 12 }, (_, r) => Array.from({ length: 15 }, (_, c) => disc(L + c * 300 + 30, -850 + r * 300, 7) + disc(L + c * 300 + 270, -850 + r * 300, 7)).join('')).join('')} fill="#1B5E50" />
+        <Glow x={250} y={120} rx={900} ry={700} fill="#A8F0D0" opacity={0.3} />
       </>
     ),
   },
@@ -89,8 +84,8 @@ export const scenesA: Record<string, Scene> = {
           <Path d="M790 1250l-54-10 24-150V760c0-90 34-150 60-180 26 30 60 90 60 180v330l24 150z" fill="#3F7ED0" />
           <Circle cx={820} cy={790} r={26} fill="#1B2A6B" />
         </G>
-        <Cloud x={560} y={1290} s={1.5} fill="#4C86D2" />
-        <Cloud x={-60} y={1310} s={1.2} fill="#4C86D2" />
+        <Mist x={560} y={1290} s={1.5} fill="#4C86D2" />
+        <Mist x={-60} y={1310} s={1.2} fill="#4C86D2" />
       </>
     ),
   },
@@ -125,10 +120,10 @@ export const scenesA: Record<string, Scene> = {
     sky: ['#8E3E9E', '#D65C9A'],
     Art: () => (
       <>
-        <Cloud x={-140} y={300} s={1.6} fill="#B04FA2" />
-        <Cloud x={620} y={210} s={1.3} fill="#B04FA2" />
-        <Cloud x={-60} y={900} s={1.1} fill="#C158A0" />
-        <Cloud x={690} y={820} s={1.5} fill="#C158A0" />
+        <Mist x={-140} y={300} s={1.6} fill="#B04FA2" />
+        <Mist x={620} y={210} s={1.3} fill="#B04FA2" />
+        <Mist x={-60} y={900} s={1.1} fill="#C158A0" />
+        <Mist x={690} y={820} s={1.5} fill="#C158A0" />
         <Hills y={1230} amp={60} step={260} fill="#E67AAE" shift={2} />
         <Hills y={1340} amp={50} step={300} fill="#F09ABF" shift={7} />
       </>
@@ -167,8 +162,6 @@ export const scenesA: Record<string, Scene> = {
         <Path d={Array.from({ length: 17 }, (_, i) => box(L, T + i * 200, R - L, 100)).join('')} fill="#2A9488" opacity={0.5} />
         <Rect x={40} y={230} width={820} height={820} rx={56} fill="#E9C98E" />
         <Rect x={40} y={230} width={820} height={796} rx={56} fill="#F7E3B4" />
-        <Circle cx={140} cy={1290} r={110} fill="#F4F1E4" opacity={0.85} />
-        <Circle cx={140} cy={1290} r={74} fill="#B5533C" opacity={0.9} />
       </>
     ),
   },
@@ -193,7 +186,7 @@ export const scenesA: Record<string, Scene> = {
     sky: ['#2F6FA8', '#2B628F'],
     Art: () => (
       <>
-        <Sun x={690} y={130} r={70} fill="#8CC4E6" />
+        <Glow x={620} y={60} rx={620} ry={420} fill="#A9DCF5" opacity={0.45} />
         <Peaks y={700} h={420} step={420} fill="#2A5F98" shift={2} />
         <Peaks y={700} h={220} step={260} fill="#23528A" shift={6} />
         <Rect x={L} y={700} width={R - L} height={B} fill="#2A6596" />
@@ -242,7 +235,7 @@ export const scenesA: Record<string, Scene> = {
         const p = hex(L + c * 196 + (r % 2) * 98, T + r * 170 + 60, 106);
         if ((r * 7 + c * 5) % 11 === 0) e += p; else d += p;
       }
-      return (<><Path d={d} fill="#A64D1A" /><Path d={e} fill="#D9852A" opacity={0.7} /></>);
+      return (<><Path d={d} fill="#A64D1A" /><Path d={e} fill="#C06A20" opacity={0.45} /></>);
     },
   },
 };

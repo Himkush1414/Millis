@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useAnimatedStyle } from '@/anim/worklets';
-import { fonts } from '@/theme/tokens';
+import { numeral } from '@/theme/tokens';
 import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { StageText } from '../kit/primitives';
@@ -36,7 +36,7 @@ function Readout({ round }: { round: Round | null }) {
   });
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 420, width: STAGE_W, alignItems: 'center' }}>
-      <Text style={{ fontFamily: fonts.monoBold, fontSize: 210, color: round ? '#EAF6FF' : 'rgba(255,255,255,0.6)', textShadowColor: 'rgba(12,8,36,0.5)', textShadowRadius: 1, textShadowOffset: { width: 0, height: 10 }, fontVariant: ['tabular-nums'] }}>{round ? txt : '0.00'}</Text>
+      <Text style={{ ...numeral, fontSize: 210, color: round ? '#EAF6FF' : 'rgba(255,255,255,0.6)', textShadowColor: 'rgba(12,8,36,0.5)', textShadowRadius: 1, textShadowOffset: { width: 0, height: 10 }, fontVariant: ['tabular-nums'] }}>{round ? txt : '0.00'}</Text>
     </View>
   );
 }

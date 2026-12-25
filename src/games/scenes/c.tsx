@@ -1,6 +1,6 @@
 /** Worlds for levels 35–50. */
 import { Circle, G, Path, Rect } from 'react-native-svg';
-import { B, box, Cloud, disc, Hills, L, noise, Peaks, R, Rings, Specks, Stripes, Sun, T, Tiles } from './draw';
+import { B, box, disc, Glow, Hills, L, Mist, noise, Peaks, R, Rings, Specks, Stripes, Sun, T, Tiles } from './draw';
 import type { Scene } from './types';
 
 const Balloon = ({ x, y, s, c, d }: { x: number; y: number; s: number; c: string; d: string }) => (
@@ -21,9 +21,9 @@ export const scenesC: Record<string, Scene> = {
         <Balloon x={840} y={150} s={0.8} c="#A04CB8" d="#8A3EAA" />
         <Balloon x={870} y={1080} s={1.3} c="#CE68AC" d="#B4549E" />
         <Balloon x={-10} y={1060} s={0.7} c="#CE68AC" d="#B4549E" />
-        <Cloud x={280} y={1330} s={1.3} fill="#D678B2" />
-        <Cloud x={-300} y={1360} s={1.6} fill="#D678B2" />
-        <Cloud x={860} y={1420} s={1.6} fill="#D678B2" />
+        <Mist x={280} y={1330} s={1.3} fill="#D678B2" />
+        <Mist x={-300} y={1360} s={1.6} fill="#D678B2" />
+        <Mist x={860} y={1420} s={1.6} fill="#D678B2" />
       </>
     ),
   },
@@ -33,8 +33,8 @@ export const scenesC: Record<string, Scene> = {
     Art: () => (
       <>
         <Path d={Array.from({ length: 110 }, (_, i) => { const x = L + noise(i, 2) * (R - L); const y = 200 + noise(i, 5) * 1700; return `M${x.toFixed(0)} ${y.toFixed(0)}l-34 110`; }).join('')} stroke="#4C7E88" strokeWidth={8} strokeLinecap="round" />
-        {[-1500, -1000, -520, -160, 320, 760, 1280, 1800, 2300].map((x, i) => <Cloud key={x} x={x} y={130 + (i % 2) * 70} s={2.1} fill={i % 2 ? '#22404F' : '#1D3847'} />)}
-        <Path d="M120 250l-70 170h60l-50 160 150-210H140l50-120zM800 230l-54 130h46l-40 124 118-160h-54l38-94z" fill="#FFE27A" opacity={0.85} />
+        {[-1500, -1000, -520, -160, 320, 760, 1280, 1800, 2300].map((x, i) => <Mist key={x} x={x} y={130 + (i % 2) * 70} s={2.1} fill={i % 2 ? '#22404F' : '#1D3847'} />)}
+        <Path d="M120 250l-70 170h60l-50 160 150-210H140l50-120zM800 230l-54 130h46l-40 124 118-160h-54l38-94z" fill="#FFE27A" opacity={0.4} />
         <Hills y={1290} amp={40} fill="#22404F" shift={3} />
       </>
     ),
@@ -150,7 +150,7 @@ export const scenesC: Record<string, Scene> = {
         <Rect x={450} y={T} width={R} height={B - T} fill="#1F7A78" />
         <Path d={`M450 1080q220-140 450 0t450 0 450 0 450 0V${B}H450Z`} fill="#186560" />
         <Path d={`M450 1250q160-90 330 0t330 0 330 0 330 0 330 0V${B}H450Z`} fill="#12504E" />
-        <Circle cx={800} cy={90} r={60} fill="#4FB3A4" />
+        <Glow x={760} y={0} rx={420} ry={420} fill="#7FE0CC" opacity={0.3} />
       </>
     ),
   },
@@ -184,14 +184,13 @@ export const scenesC: Record<string, Scene> = {
     sky: ['#6E4CBE', '#6E4CBE'],
     Art: () => (
       <>
-        <Sun x={730} y={210} r={80} fill="#D9C4FF" />
-        <Cloud x={20} y={330} s={1.4} fill="#8566D2" />
-        <Cloud x={600} y={560} s={1.1} fill="#8566D2" />
-        <Path d="M250 180q30-34 60 0q30-34 60 0M130 480q24-28 48 0q24-28 48 0" stroke="#E8DCFF" strokeWidth={10} fill="none" strokeLinecap="round" />
+        <Glow x={600} y={40} rx={820} ry={520} fill="#E0CCFF" opacity={0.5} />
+        <Mist x={20} y={330} s={1.4} fill="#8566D2" />
+        <Mist x={600} y={560} s={1.1} fill="#8566D2" />
         <Path d={`M${L} 700${Array.from({ length: 29 }, () => 'q37-26 75 0t75 0').join('')}V${B}H${L}Z`} fill="#2A3F8C" />
         <Rect x={L} y={960} width={R - L} height={B} fill="#22347A" />
         <Rect x={L} y={1190} width={R - L} height={B} fill="#1A2864" />
-        <Path d="M130 1080c50-50 130-50 170 0-40 50-120 50-170 0zm170 0l50-36v72zM650 1290c36-36 94-36 124 0-30 36-88 36-124 0zm124 0l36-26v52z" fill="#5C78CC" />
+        <Path d={`M120 706L-160 ${B}H140L300 706ZM560 706L520 ${B}H900L720 706Z`} fill="#5C78CC" opacity={0.16} />
       </>
     ),
   },

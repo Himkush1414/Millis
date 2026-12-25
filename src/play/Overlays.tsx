@@ -14,7 +14,7 @@ import { compareRt } from '@/engine/timing';
 import { Halo, Light } from '@/fx/Light';
 import type { GameDef } from '@/games/kit/types';
 import { useScreen, Zoom } from '@/stage/zoom';
-import { EDGE, fonts, palette, type TierTheme } from '@/theme/tokens';
+import { EDGE, fonts, numeral, palette, type TierTheme } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { InputChips } from '@/ui/GameCard';
@@ -223,9 +223,9 @@ export function PauseMenu({ theme, title, progress, target, onResume, onQuit, le
           <AppText variant="display" align="center">Paused</AppText>
           <View style={{ gap: 9, marginBottom: 4 }}>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <AppText variant="small" color={theme.primary} style={{ fontFamily: fonts.monoBold }}>{level}</AppText>
+              <AppText variant="small" color={theme.primary} style={{ ...numeral }}>{level}</AppText>
               <AppText variant="small" numberOfLines={1} style={{ fontFamily: fonts.bodyBold, flex: 1 }}>{title}</AppText>
-              <AppText variant="small" color={palette.textDim} style={{ fontFamily: fonts.monoBold }}>{progress}/{target}</AppText>
+              <AppText variant="small" color={palette.textDim} style={{ ...numeral }}>{progress}/{target}</AppText>
             </View>
             <Hits progress={progress} target={target} color={PROGRESS} />
           </View>
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   fill: { left: 0, top: 0, width: '100%', height: '100%' },
   best: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   beat: { width: '100%', maxWidth: 380, paddingHorizontal: 28, alignItems: 'center', gap: 8 },
-  bigLevel: { fontFamily: fonts.monoBold, fontSize: 46, lineHeight: 54, letterSpacing: -1 },
+  bigLevel: { ...numeral, fontSize: 46, lineHeight: 54, letterSpacing: -1 },
   hair: { width: 1, height: 44, backgroundColor: 'rgba(255,255,255,0.2)' },
   soundWarn: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: palette.lip },
   toasts: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },

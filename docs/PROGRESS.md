@@ -36,7 +36,8 @@ export on its own first.
 | [25](https://github.com/Himkush1414/Millis/pull/25) | `safety/android-gate` | Production scan for the Android bundle, notes for tomorrow | merged 2026-12-24 |
 | [26](https://github.com/Himkush1414/Millis/pull/26) | `release/eas-project-id` | EAS project ID, tomorrow's steps | merged 2026-12-24 |
 | [27](https://github.com/Himkush1414/Millis/pull/27) | `research/round3` | Round 3 research, 61 sources opened | merged 2026-12-25 |
-| 28 | `docs/gaps-round3` | Before pictures, ranked gaps, bots measure pace | open |
+| [28](https://github.com/Himkush1414/Millis/pull/28) | `docs/gaps-round3` | Before pictures, ranked gaps, bots measure pace | merged 2026-12-25 |
+| 29 | `design/one-light` | One light for all scenery, no false targets, no cartoon parts, two typefaces | open |
 
 ## Polish round 3 (2026-12-25, from research)
 

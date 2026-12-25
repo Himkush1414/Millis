@@ -14,7 +14,6 @@ All fonts are licensed under the [SIL Open Font License 1.1](https://openfontlic
 | --- | --- | --- |
 | Unbounded | Display and headings | © 2022 The Unbounded Project Authors |
 | Manrope | Body text | © 2018 The Manrope Project Authors |
-| JetBrains Mono | Timers and numbers | © 2020 The JetBrains Mono Project Authors |
 
 ## Libraries
 

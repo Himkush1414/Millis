@@ -1,21 +1,20 @@
 /** Worlds for levels 18–34. */
 import { Circle, G, Path, Rect } from 'react-native-svg';
-import { B, box, disc, Gear, Hills, L, noise, Peaks, R, Rings, Skyline, Specks, Sun, T, Tiles } from './draw';
+import { B, box, disc, Gear, Glow, Hills, L, Mist, noise, Peaks, R, Rings, Skyline, Specks, Sun, T, Tiles } from './draw';
 import type { Scene } from './types';
 
 export const scenesB: Record<string, Scene> = {
-  // A graveyard under a big moon.
+  // A dark moor in ground mist.
   'ghost-tracking': {
-    sky: ['#332A66', '#4B3A7E'],
+    sky: ['#2B2460', '#55458C'],
     Art: () => (
       <>
-        <Sun x={690} y={190} r={130} fill="#8F7FC8" halo="#C9B8FF" />
-        <Specks n={70} y1={500} fill="#8778C4" r={2} />
-        <Hills y={1180} amp={50} fill="#2A2258" shift={4} />
-        <Path d="M40 1240v-110a44 44 0 0 1 88 0v110zM760 1230v-90a40 40 0 0 1 80 0v90zM-260 1240v-120a44 44 0 0 1 88 0v120zM1080 1240v-120a44 44 0 0 1 88 0v120z" fill="#6B5CA6" />
-        <Path d="M620 1220v-140m-36 44h72M240 1230v-100m-30 34h60" stroke="#6B5CA6" strokeWidth={18} strokeLinecap="round" />
-        <Hills y={1260} amp={24} step={300} fill="#1E1944" shift={1} />
-        <Path d="M-90 1260C-60 900-130 700-40 420M-60 760C40 700 60 640 60 560M-70 620C-150 560-190 520-190 440" stroke="#1E1944" strokeWidth={34} strokeLinecap="round" fill="none" />
+        <Specks n={70} y1={420} fill="#8778C4" r={2} />
+        <Glow x={620} y={60} rx={820} ry={520} fill="#A996E8" opacity={0.42} />
+        <Peaks y={1130} h={190} step={420} fill="#3B3076" shift={4} />
+        <Mist x={-80} y={1130} s={2.4} fill="#7C6CC0" />
+        <Mist x={620} y={1170} s={2.2} fill="#7C6CC0" />
+        <Hills y={1250} amp={34} step={380} fill="#1E1944" shift={1} />
       </>
     ),
   },
@@ -55,7 +54,7 @@ export const scenesB: Record<string, Scene> = {
     sky: ['#7B4BC0', '#C06A9C'],
     Art: () => (
       <>
-        <Sun x={450} y={330} r={110} fill="#E8A3C0" />
+        <Glow x={450} y={300} rx={560} ry={460} fill="#F2B4CC" opacity={0.6} />
         {['#8A4DB0', '#74409E', '#5E338A', '#482674', '#341B5C'].map((c, i) => (
           <G key={c}>
             <Path d={`M${L} ${T}H${-120 + i * -70}C${40 - i * 60} ${200 + i * 60} ${-70 - i * 40} ${520 + i * 60} ${60 - i * 60} ${760 + i * 90}L${220 - i * 40} ${1000 + i * 100}V${B}H${L}Z`} fill={c} />
@@ -86,10 +85,9 @@ export const scenesB: Record<string, Scene> = {
     Art: () => (
       <>
         <Path d={[220, 380, 560, 760, 980].map((r) => `M450 ${720 - r * 0.2}C${450 - r * 1.7} ${720 - r * 1.5} ${450 - r * 1.7} ${720 + r * 1.5} 450 ${720 + r * 0.2}M450 ${720 - r * 0.2}C${450 + r * 1.7} ${720 - r * 1.5} ${450 + r * 1.7} ${720 + r * 1.5} 450 ${720 + r * 0.2}`).join('')} stroke="#4A46B4" strokeWidth={12} fill="none" />
-        <Circle cx={450} cy={720} r={200} fill="#3E3CA6" />
-        <Path d={box(300, T, 300, 180 - T)} fill="#D0425E" />
-        <Path d={box(300, 1290, 300, B)} fill="#3F7ED0" />
-        <Path d={box(300, 110, 300, 70) + box(300, 1290, 300, 70)} fill="#DDE4F6" />
+        <Path d={box(300, T, 300, 120 - T) + box(300, 1330, 300, B)} fill="#1D1D5E" />
+        <Path d={box(300, 90, 300, 30) + box(300, 1330, 300, 30)} fill="#6F6BD8" />
+        <Glow x={450} y={720} rx={620} fill="#7C6CF0" opacity={0.45} />
       </>
     ),
   },
@@ -124,13 +122,12 @@ export const scenesB: Record<string, Scene> = {
     sky: ['#1F4B57', '#2F7050'],
     Art: () => (
       <>
-        <Sun x={150} y={190} r={80} fill="#C9E8A8" />
+        <Glow x={260} y={40} rx={800} ry={560} fill="#BFE6A0" opacity={0.38} />
         <Hills y={1010} amp={50} fill="#245F4C" shift={2} />
         <Path d={`${disc(-60, 640, 230)}${disc(-220, 500, 200)}${disc(60, 460, 170)}${disc(960, 600, 230)}${disc(1130, 480, 210)}${disc(850, 420, 160)}`} fill="#1B4F42" />
         <Path d="M-90 1240L-60 640M960 1240L970 640" stroke="#163E3A" strokeWidth={56} strokeLinecap="round" />
-        <Path d={disc(-10, 520, 22) + disc(70, 400, 22) + disc(30, 690, 22) + disc(850, 470, 22) + disc(930, 330, 22) + disc(900, 700, 22)} fill="#F07A5A" />
         <Hills y={1230} amp={26} step={280} fill="#174738" shift={6} />
-        <Specks n={40} y0={200} y1={1000} fill="#E9FF9A" r={4} vary={4} seed={8} />
+        <Mist x={100} y={1190} s={2.2} fill="#5FA886" />
       </>
     ),
   },
@@ -171,7 +168,7 @@ export const scenesB: Record<string, Scene> = {
         <Circle cx={450} cy={760} r={470} fill="#8E4430" />
         <Path d="M-10 670q460 90 920 0M-10 860q460 90 920 0" stroke="#9E5236" strokeWidth={46} fill="none" />
         <Path d="M-420 1190C-160 1330 1060 480 1300 330" stroke="#E2A05E" strokeWidth={18} fill="none" opacity={0.45} />
-        <Circle cx={820} cy={150} r={56} fill="#E2A05E" />
+        <Glow x={250} y={60} rx={820} ry={560} fill="#F2B070" opacity={0.34} />
       </>
     ),
   },

@@ -19,7 +19,7 @@ import { gameForLevel } from '@/games/registry';
 import { contentWidth } from '@/stage/layout';
 import { useScreen, Zoom } from '@/stage/zoom';
 import { useSave } from '@/store/store';
-import { EDGE, fonts, mix, palette, tierThemes, withAlpha } from '@/theme/tokens';
+import { EDGE, fonts, mix, numeral, numeralSoft, palette, tierThemes, withAlpha } from '@/theme/tokens';
 import { Background } from '@/ui/Background';
 import { Button } from '@/ui/Button';
 import { GameCard } from '@/ui/GameCard';
@@ -193,7 +193,7 @@ function Trail() {
               width={cw}
               bannerHeight={68}
               kicker={`Level ${picked}`}
-              right={locked ? <Icon name="lock" size={22} /> : best !== undefined ? <AppText sign style={{ fontFamily: fonts.monoBold, fontSize: 18, lineHeight: 24 }}>{best} ms</AppText> : null}
+              right={locked ? <Icon name="lock" size={22} /> : best !== undefined ? <AppText sign style={{ ...numeral, fontSize: 18, lineHeight: 24 }}>{best} ms</AppText> : null}
             >
               {locked ? (
                 <AppText variant="small" color={palette.textDim}>Clear level {picked - 1} to open it.</AppText>
@@ -211,14 +211,14 @@ function Trail() {
 const styles = StyleSheet.create({
   chapter: { borderRadius: 22, borderWidth: 1, backgroundColor: 'rgba(16,14,52,0.72)', overflow: 'hidden' },
   head: { height: HEAD, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
-  count: { fontFamily: fonts.monoBold, fontSize: 19, lineHeight: 24 },
-  of: { fontFamily: fonts.mono, fontSize: 14 },
+  count: { ...numeral, fontSize: 19, lineHeight: 24 },
+  of: { ...numeralSoft, fontSize: 14 },
   row: { height: ROW, flexDirection: 'row', paddingHorizontal: PAD },
   cell: { flex: 1, alignItems: 'center' },
   join: { position: 'absolute', top: NODE / 2 - 1, height: 2, left: '-50%', right: '50%', marginHorizontal: NODE / 2 },
   glow: { top: NODE / 2 - 56, width: 112, height: 112 },
   node: { width: NODE, height: NODE, alignItems: 'center', justifyContent: 'center' },
-  number: { fontFamily: fonts.monoBold, fontSize: 18, lineHeight: 23 },
+  number: { ...numeral, fontSize: 18, lineHeight: 23 },
   flag: { position: 'absolute', right: -7, top: -7, width: 22, height: 22, borderRadius: 11, backgroundColor: palette.ink, alignItems: 'center', justifyContent: 'center' },
-  best: { fontFamily: fonts.mono, fontSize: 12, lineHeight: 17, marginTop: 3 },
+  best: { ...numeralSoft, fontSize: 12, lineHeight: 17, marginTop: 3 },
 });

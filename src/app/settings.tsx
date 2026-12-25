@@ -7,7 +7,7 @@ import { Audio } from '@/audio';
 import type { Settings } from '@/engine/save';
 import { updateSettings } from '@/store/actions';
 import { resetProgress, useSave, useSaveProblem } from '@/store/store';
-import { fonts, palette } from '@/theme/tokens';
+import { numeral, palette } from '@/theme/tokens';
 import { Button, IconButton } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Dialog } from '@/ui/Dialog';
@@ -29,7 +29,7 @@ function Volume({ label, value, onChange }: { label: string; value: number; onCh
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <AppText variant="heading">{label}</AppText>
-        <AppText variant="heading" style={{ fontFamily: fonts.monoBold }}>{level * 10}</AppText>
+        <AppText variant="heading" style={{ ...numeral }}>{level * 10}</AppText>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <IconButton icon="minus" label={`${label} down`} size={44} sound={null} onPress={() => set(level - 1)} />

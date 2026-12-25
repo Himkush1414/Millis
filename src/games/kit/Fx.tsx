@@ -14,7 +14,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { ease, MOTION } from '@/anim/motion';
 import { LATENCY_ALLOWANCE_MS } from '@/engine/difficulty';
 import { LIGHT, LightImage } from '@/fx/Light';
-import { fonts, palette, withAlpha } from '@/theme/tokens';
+import { fonts, numeral, numeralSoft, palette, withAlpha } from '@/theme/tokens';
 import { INK } from './primitives';
 import { STAGE_W, type Point } from './types';
 
@@ -271,8 +271,8 @@ const styles = StyleSheet.create({
   readWrap: { width: 280, alignItems: 'center' },
   // One dark plate: the time and the grade read on any of the fifty skies.
   read: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 6, paddingBottom: 10, borderRadius: 20, backgroundColor: withAlpha(INK, 0.84), borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.14)' },
-  rtText: { fontFamily: fonts.monoBold, fontSize: 46, lineHeight: 56, color: palette.white },
-  rtUnit: { fontFamily: fonts.mono, fontSize: 28, color: palette.textDim },
+  rtText: { ...numeral, fontSize: 46, lineHeight: 56, color: palette.white },
+  rtUnit: { ...numeralSoft, fontSize: 28, color: palette.textDim },
   grade: { fontFamily: fonts.displaySemi, fontSize: 28, lineHeight: 36, letterSpacing: 1 },
   miss: { position: 'absolute', width: 104, height: 104, borderRadius: 52, borderWidth: 4, borderColor: palette.bad, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(INK, 0.5) },
   missBar: { position: 'absolute', width: 48, height: 6, borderRadius: 3, backgroundColor: '#FF8FA3' },

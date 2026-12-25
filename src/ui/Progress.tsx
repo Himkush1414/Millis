@@ -11,7 +11,7 @@ import { useAnimatedStyle } from '@/anim/worklets';
 import { MAX_LEVEL } from '@/engine/difficulty';
 import { stretchOf } from '@/engine/progress';
 import { TIERS, tierFor } from '@/engine/tiers';
-import { fonts, palette, tierThemes, withAlpha } from '@/theme/tokens';
+import { numeral, numeralSoft, palette, tierThemes, withAlpha } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { AppText } from './Text';
 
@@ -141,8 +141,8 @@ export function BigTime({ ms, size = 60 }: { ms: number; size?: number }) {
   }, [end, reduce]);
   return (
     <View accessible accessibilityLabel={`${end} milliseconds`} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center' }}>
-      <AppText sign style={{ fontFamily: fonts.monoBold, fontSize: size, lineHeight: size * 1.14, letterSpacing: -1 }}>{n}</AppText>
-      <AppText sign style={{ fontFamily: fonts.mono, fontSize: size * 0.36, lineHeight: size * 0.5 }} color={palette.textDim}> ms</AppText>
+      <AppText sign style={{ ...numeral, fontSize: size, lineHeight: size * 1.14, letterSpacing: -1 }}>{n}</AppText>
+      <AppText sign style={{ ...numeralSoft, fontSize: size * 0.36, lineHeight: size * 0.5 }} color={palette.textDim}> ms</AppText>
     </View>
   );
 }
@@ -172,11 +172,11 @@ export function HumanScale({ ms, color }: { ms: number; color: string }) {
 const styles = StyleSheet.create({
   ticks: { flexDirection: 'row', alignItems: 'center', gap: GAP, alignSelf: 'stretch' },
   stretch: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' },
-  end: { fontFamily: fonts.monoBold, fontSize: 13, lineHeight: 17 },
+  end: { ...numeral, fontSize: 13, lineHeight: 17 },
   fact: { flex: 1, alignItems: 'center', paddingHorizontal: 6, gap: 1 },
   rule: { borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.14)' },
-  value: { fontFamily: fonts.monoBold, fontSize: 21, lineHeight: 27 },
-  unit: { fontFamily: fonts.mono, fontSize: 14 },
+  value: { ...numeral, fontSize: 21, lineHeight: 27 },
+  unit: { ...numeralSoft, fontSize: 14 },
   scale: { position: 'absolute', left: 0, right: 0, top: 10, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.4)' },
   mark: { width: 2, height: 10, marginLeft: -1, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.7)' },
   you: { width: 14, height: 14, marginLeft: -7, borderRadius: 7, borderWidth: 2.5 },

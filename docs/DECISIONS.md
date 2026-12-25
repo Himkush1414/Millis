@@ -340,3 +340,10 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Each platform must have the right shop:** Google's in the app, none on the web.
 - **The scan checks itself:** if a word it looks for disappears from the source, for example after a rename, it fails instead of finding nothing for ever.
 - Limits: 12 MB for the web, 12.5 MB for Android. The installed app is larger, because React Native's own libraries come on top.
+
+## 35. One light for every place (round 3)
+
+- **All scenery shares one light, from the upper left, as on the faces.** It comes from the shared parts in `src/games/scenes/draw.tsx`: crests catch light, the foot of a hill darkens, a sun glows without rings, clouds became banks of mist. `SceneView` lays the same key light and shade over all fifty places. Fifty scenes changed for the price of eight parts, and a scene is still one still picture that costs nothing per frame.
+- **Nothing round, bright or ringed stands in the play area unless you can tap it.** Moons, fruit, a plate and a false spark are gone from games 1, 12, 14, 18, 26, 29, 45 and 48.
+- **The cartoon parts became machines and lights.** Moles are drills and bombs are mines (level 2, now Drill Down), hearts are gems (9), ghosts are lights (18, now Lost in the Crowd), the ball and the triangle lost their faces (20, 29). The rules did not change, and neither did the ids, so saved times stay.
+- **Two typefaces in place of three.** Numbers use the text face with digits of equal width. The programming face with a dot in its zero is gone, and with it a package.

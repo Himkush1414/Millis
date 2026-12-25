@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Text, type StyleProp, type TextStyle } from 'react-native';
-import { fonts, palette, type as T } from '@/theme/tokens';
+import { fonts, numeral, numeralSoft, palette, type as T } from '@/theme/tokens';
 
 type Variant = 'hero' | 'display' | 'title' | 'heading' | 'body' | 'small' | 'caption' | 'micro' | 'label' | 'mono' | 'monoBig';
 
@@ -14,8 +14,8 @@ const VARIANTS: Record<Variant, TextStyle> = {
   caption: { fontFamily: fonts.bodySemi, ...T.caption },
   micro: { fontFamily: fonts.bodyBold, ...T.micro, letterSpacing: 1.2 },
   label: { fontFamily: fonts.displaySemi, fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
-  mono: { fontFamily: fonts.mono, fontSize: 15, lineHeight: 20 },
-  monoBig: { fontFamily: fonts.monoBold, fontSize: 40, lineHeight: 46 },
+  mono: { ...numeralSoft, fontSize: 15, lineHeight: 20 },
+  monoBig: { ...numeral, fontSize: 40, lineHeight: 46 },
 };
 
 const SIGN: TextStyle = { textShadowColor: 'rgba(18,16,58,0.75)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 };

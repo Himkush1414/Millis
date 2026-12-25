@@ -13,7 +13,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | # | Game | One-line rule | Input | Mistake | Difficulty levers | Category |
 |---|---|---|---|---|---|---|
 | 1 | **First Spark** | Tap each spark before it fades. | tap | A spark fades, or you tap empty space | window, spark size, spread across stage | tap |
-| 2 | **Mole Mash** | Whack every mole. Never whack a bomb. | tap | A mole escapes, or you hit a bomb (empty holes are harmless) | up-time, simultaneous moles, bomb ratio | tap / go-no-go |
+| 2 | **Drill Down** | Hit every drill. Never touch a mine. | tap | A drill gets away, or you hit a mine (empty hatches are harmless) | up-time, drills at once, share of mines | tap / go-no-go |
 | 3 | **Green Light** | Tap on GO. Freeze on STOP. | tap | Tapping a STOP, or missing a GO | window, STOP ratio, foreperiod jitter | go/no-go |
 | 4 | **Dot Trail** | Keep your finger on the gliding dot. | drag | Lifting, or straying off the dot longer than the grace time | speed, turn sharpness, dot size, grace | track |
 | 5 | **Light Chain** | Draw through the chain in one stroke. | drag | The chain goes cold (lifting early only restarts it) | time, chain length 3 to 5 | track |
@@ -25,7 +25,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | # | Game | One-line rule | Input | Mistake | Difficulty levers | Category |
 |---|---|---|---|---|---|---|
 | 8 | **Orbit** | Hold to swing out. Let go to come in. | hold | Flying past a star | orbit speed, where the stars sit | track |
-| 9 | **Twin Taps** | Two sparks, two taps — get both. | multi-touch | Either spark fades | window, distance between twins, size | multi-touch |
+| 9 | **Twin Taps** | Two gems at once. Get them both. | multi-touch | Either gem fades | window, distance between twins, size | multi-touch |
 | 10 | **Word Clash** | Tap the shape of the FRAME, not the word. | tap (choice) | Wrong shape, or too slow | window, congruent ratio, option count | Stroop / choice |
 | 11 | **Lane Dodge** | Tap left or right to dodge the falling walls. | tap | Colliding with a wall | fall speed, wave spacing, double walls | dodge |
 | 12 | **Odd One Out** | Find the one tile that is different. | tap (search) | Wrong tile, or too slow | grid size, difference subtlety, window | visual search |
@@ -39,7 +39,7 @@ sequential clicks). Windows are computed as `rtBase × levelFactor + 60 ms` (see
 | 15 | **Laser Gate** | Hold to shield. Release when the gate opens. | hold / release | Not holding when the laser fires, or not releasing in time | open window, laser rhythm, fake flickers | hold / go-no-go |
 | 16 | **Peripheral Ping** | Watch the center. Tap edge pings only when the center shows a ring. | tap | Tapping a ping while the center shows ✕, or missing a valid ping | window, ping distance, center switch rate | peripheral |
 | 17 | **Number Rush** | Tap the numbers in ascending order before they collapse. | tap (sequence) | Wrong order, or the cluster collapses | cluster size, window per cluster | choice / sequence |
-| 18 | **Ghost Tracking** | Follow the marked dot through the shuffle, then tap it. | tap (tracking) | Tapping the wrong dot, or too slow | decoys, shuffle speed, shuffle length | multiple-object tracking |
+| 18 | **Lost in the Crowd** | Follow the marked light through the shuffle, then tap it. | tap (tracking) | Tapping the wrong light, or too slow | decoys, shuffle speed, shuffle length | multiple-object tracking |
 | 19 | **Lights Out** | Tap the instant the lights go out — not before. | tap | Tapping before lights-out (false start), tapping on an aborted sequence, too slow | window, foreperiod, abort rate | fake-out |
 
 ## Legendary (levels 20–30) · gold & violet holographic · extra music layer

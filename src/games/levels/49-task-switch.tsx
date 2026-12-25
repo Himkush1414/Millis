@@ -3,7 +3,7 @@
  * number. SQUARE frame: tap the SMALLER one. The rule switches without warning.
  */
 import { Text, View } from 'react-native';
-import { fonts } from '@/theme/tokens';
+import { numeral } from '@/theme/tokens';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { DrainBar, Sprite, StageText } from '../kit/primitives';
@@ -78,7 +78,7 @@ function TaskSwitch({ api }: GameProps) {
             <View style={{ position: 'absolute', top: 104, width: BOX, height: BOX * 0.72, borderRadius: tr.round ? BOX : 24, backgroundColor: tr.round ? '#1B5E8A' : '#8A4A12' }} />
             <View style={{ width: BOX, height: BOX * 0.72, borderRadius: tr.round ? BOX : 24, borderWidth: 30, borderColor: tr.round ? ROUND : SQUARE, backgroundColor: '#FFF6E4', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
               {tr.nums.map((n, i) => (
-                <Text key={i} style={{ fontFamily: fonts.monoBold, fontSize: 140, color: '#14245C' }}>{n}</Text>
+                <Text key={i} style={{ ...numeral, fontSize: 140, color: '#14245C' }}>{n}</Text>
               ))}
             </View>
           </Sprite>

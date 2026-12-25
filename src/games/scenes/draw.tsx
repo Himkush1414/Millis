@@ -6,8 +6,9 @@
  * Scenes are drawn in stage units (900 × 1400) but reach well past the stage on every side,
  * because the same drawing fills phones, tablets and landscape windows edge to edge.
  */
-import { memo } from 'react';
-import { Circle, G, Path } from 'react-native-svg';
+import { memo, type ReactNode } from 'react';
+import { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import { mix } from '@/theme/tokens';
 
 /** The painted area. It covers a landscape phone, whose view is about 4000 units wide. */
 export const L = -1700;
@@ -25,6 +26,30 @@ const f = (n: number) => n.toFixed(1);
 export const disc = (x: number, y: number, r: number) => `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(r * 2)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-r * 2)} 0`;
 export const box = (x: number, y: number, w: number, h: number) => `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}z`;
 
+/** One name per look, so two drawings that share a name also share the paint. Safe in a `url(#…)`. */
+const paintId = (...parts: (string | number)[]) => `p${parts.join('_').replace(/[^a-zA-Z0-9_]/g, '')}`;
+
+/**
+ * Land under one light: the crest catches the sky, the body is its own colour, and the foot
+ * stands in haze. Near land is drawn over the foot of far land, so depth comes for free.
+ */
+function Land({ fill, top, bottom, flip, children }: { fill: string; top: number; bottom: number; flip?: boolean; children: (paint: string) => ReactNode }) {
+  const id = paintId('land', fill, top, bottom);
+  const [y1, y2] = flip ? [bottom, top] : [top, bottom];
+  return (
+    <G>
+      <Defs>
+        <LinearGradient id={id} gradientUnits="userSpaceOnUse" x1={0} y1={y1} x2={0} y2={y2}>
+          <Stop offset="0" stopColor={mix(fill, '#FFFFFF', 0.13)} />
+          <Stop offset="0.3" stopColor={fill} />
+          <Stop offset="1" stopColor={mix(fill, '#0B0A2A', 0.16)} />
+        </LinearGradient>
+      </Defs>
+      {children(`url(#${id})`)}
+    </G>
+  );
+}
+
 /** Rolling hills from edge to edge, filled down to the bottom. */
 export const Hills = memo(function Hills({ y, amp = 60, step = 420, fill, shift = 0, flip }: { y: number; amp?: number; step?: number; fill: string; shift?: number; flip?: boolean }) {
   let d = `M${L} ${flip ? T : B}V${y}`;
@@ -33,7 +58,7 @@ export const Hills = memo(function Hills({ y, amp = 60, step = 420, fill, shift 
     const s = (i % 2 ? 1 : -1) * amp * (0.7 + 0.6 * noise(i, shift));
     d += `q${step / 2} ${f(s * 2)} ${step} 0`;
   }
-  return <Path d={`${d}V${flip ? T : B}Z`} fill={fill} />;
+  return <Land fill={fill} top={flip ? y - 320 : y - amp * 1.3} bottom={flip ? y + amp * 1.3 : y + 320} flip={flip}>{(paint) => <Path d={`${d}V${flip ? T : B}Z`} fill={paint} />}</Land>;
 });
 
 /** Sharp mountains. */
@@ -45,7 +70,7 @@ export const Peaks = memo(function Peaks({ y, h, step = 300, fill, shift = 0, fl
     const p = h * (0.55 + 0.45 * noise(i, shift));
     d += `L${f(x + step * (0.35 + 0.3 * noise(i, shift + 3)))} ${f(y + s * p)}L${x + step} ${f(y + s * h * 0.12 * noise(i, shift + 5))}`;
   }
-  return <Path d={`${d}V${flip ? T : B}Z`} fill={fill} />;
+  return <Land fill={fill} top={flip ? y - 160 : y - h} bottom={flip ? y + h : y + 160} flip={flip}>{(paint) => <Path d={`${d}V${flip ? T : B}Z`} fill={paint} />}</Land>;
 });
 
 /** Scattered dots merged into one path. */
@@ -69,15 +94,43 @@ export const Skyline = memo(function Skyline({ y, h, fill, lit, seed = 1, w = 13
     x += bw;
   }
   return (
-    <G>
-      <Path d={d} fill={fill} />
-      {lit ? <Path d={win} fill={lit} /> : null}
-    </G>
+    <Land fill={fill} top={y - h} bottom={y}>
+      {(paint) => (
+        <>
+          <Path d={d} fill={paint} />
+          {lit ? <Path d={win} fill={lit} opacity={0.55} /> : null}
+        </>
+      )}
+    </Land>
   );
 });
 
-export function Cloud({ x, y, s = 1, fill }: { x: number; y: number; s?: number; fill: string }) {
-  return <Path d={`M${x} ${y}h${220 * s}a${46 * s} ${46 * s} 0 0 0 ${8 * s} ${-90 * s}a${74 * s} ${74 * s} 0 0 0 ${-136 * s} ${-34 * s}a${54 * s} ${54 * s} 0 0 0 ${-88 * s} ${36 * s}a${44 * s} ${44 * s} 0 0 0 ${-4 * s} ${88 * s}z`} fill={fill} />;
+/** A soft pool of light. Wide and flat it is a bank of mist, round it is a glow. It has no edge to mistake for a target. */
+export function Glow({ x, y, rx, ry = rx, fill, opacity = 1 }: { x: number; y: number; rx: number; ry?: number; fill: string; opacity?: number }) {
+  const id = paintId('glow', fill, opacity);
+  return (
+    <G>
+      <Defs>
+        <RadialGradient id={id} cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">
+          <Stop offset="0" stopColor={fill} stopOpacity={opacity} />
+          <Stop offset="0.45" stopColor={fill} stopOpacity={opacity * 0.5} />
+          <Stop offset="0.75" stopColor={fill} stopOpacity={opacity * 0.14} />
+          <Stop offset="1" stopColor={fill} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Ellipse cx={x} cy={y} rx={rx} ry={ry} fill={`url(#${id})`} />
+    </G>
+  );
+}
+
+/** A bank of mist: two long, overlapping pools. */
+export function Mist({ x, y, s = 1, fill }: { x: number; y: number; s?: number; fill: string }) {
+  return (
+    <G>
+      <Glow x={x + 110 * s} y={y - 40 * s} rx={330 * s} ry={74 * s} fill={fill} opacity={0.75} />
+      <Glow x={x + 250 * s} y={y - 78 * s} rx={250 * s} ry={52 * s} fill={fill} opacity={0.6} />
+    </G>
+  );
 }
 
 /** Wedges radiating from a point, like a sunburst. */
@@ -95,13 +148,20 @@ export function Rings({ x = 450, y = 700, rs, stroke, w = 40 }: { x?: number; y?
   return <Path d={rs.map((r) => disc(x, y, r)).join('')} fill="none" stroke={stroke} strokeWidth={w} />;
 }
 
-/** A glowing sun or moon: a disc inside two wide, faint halos. */
+/** A sun or moon: a disc shaded from the upper left, in light that falls away without a ring. */
 export function Sun({ x, y, r, fill, halo = fill }: { x: number; y: number; r: number; fill: string; halo?: string }) {
+  const id = paintId('sun', fill, x, y);
   return (
     <G>
-      <Circle cx={x} cy={y} r={r * 2.1} fill={halo} opacity={0.1} />
-      <Circle cx={x} cy={y} r={r * 1.5} fill={halo} opacity={0.14} />
-      <Circle cx={x} cy={y} r={r} fill={fill} />
+      <Glow x={x} y={y} rx={r * 3.4} fill={halo} opacity={0.42} />
+      <Defs>
+        <RadialGradient id={id} cx="0.38" cy="0.32" r="0.75" fx="0.38" fy="0.32">
+          <Stop offset="0" stopColor={mix(fill, '#FFFFFF', 0.4)} />
+          <Stop offset="0.6" stopColor={fill} />
+          <Stop offset="1" stopColor={mix(fill, halo, 0.5)} stopOpacity={0.85} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={x} cy={y} r={r} fill={`url(#${id})`} />
     </G>
   );
 }
