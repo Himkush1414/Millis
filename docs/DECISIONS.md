@@ -389,3 +389,15 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Text breaks into lines of even length**, everywhere, instead of leaving one word alone.
 - **Milli always greets you with a friendly face.** Stern looks are for boss moments.
 - **Store pictures are from this build.** The ones in `docs/store/graphics/` showed games and a HUD that no longer exist.
+
+## 41. Forgiving first, hard later (final round)
+
+The owner could not get past level 3 or 4 on a real phone. The full story and the numbers: `docs/PLAYABILITY.md`.
+
+- **Second chances instead of longer clocks.** The clocks were already generous. What stopped people was that one slip
+  ended everything. Making the clock longer would have made the game dull for everyone else.
+- **Levels 1 to 7 restart in place.** You are still learning what the game is. From 8 on the checkpoint rule is the game.
+- **A mistake starts the game's own round afresh** and keeps your hits. Trying to repair each of fifty games in the middle
+  of a mistake would have meant fifty ways to get stuck.
+- **Clumsy, steady and practised people live in the tests.** A bot that never errs had hidden this problem for three rounds.
+- **Each kind of long test has its own process** with a memory limit, because the computer is shared.

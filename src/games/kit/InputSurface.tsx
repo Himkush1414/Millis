@@ -43,6 +43,13 @@ export function InputSurface({ scale, onDown, onMove, onUp }: InputSurfaceProps)
       active.current.add(id);
       onDown(toPointer(t));
     });
+  /** The first finger of a new touch. Any finger still on the books is one whose end never arrived. */
+  const begin = (e: GestureResponderEvent) => {
+    const perf = now();
+    for (const id of active.current) onUp({ id, x: -1, y: -1, perf });
+    active.current.clear();
+    start(e);
+  };
   const move = (e: GestureResponderEvent) => {
     // On move, report every active touch (changedTouches can be partial on Android).
     const list = e.nativeEvent.touches?.length ? e.nativeEvent.touches : [e.nativeEvent];
@@ -68,7 +75,7 @@ export function InputSurface({ scale, onDown, onMove, onUp }: InputSurfaceProps)
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
-      onResponderGrant={start}
+      onResponderGrant={begin}
       onResponderStart={start}
       onResponderMove={move}
       onResponderEnd={end}

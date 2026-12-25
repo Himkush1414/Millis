@@ -12,10 +12,12 @@ import { useClock, usePointer, useRerender, useSim, useTicker } from '../kit/con
 import { defineGame } from '../kit/define';
 import { buildPath, pathPoint, randomWaypoints } from '../kit/path';
 import { Mover, Orb, Pulse, StageText } from '../kit/primitives';
-import { STAGE_H, STAGE_W, type GameProps, type Point } from '../kit/types';
+import { STAGE_H, STAGE_W, type GameProps, type Point, type Pointer } from '../kit/types';
 
 const ACCENT = '#FFB14A';
 const R = 70;
+/** How far from the dot a finger still counts as on it: about 60 dp, as a thumb hides the dot. */
+const REACH = R * 2.1;
 
 /** Stretches drawn ahead of the dot. The whole path at once is only a tangle. */
 const AHEAD = 3;
@@ -42,16 +44,16 @@ function Halo({ pos, off }: { pos: (t: number) => [number, number]; off: SharedV
   const clock = useClock();
   const st = useAnimatedStyle(() => {
     const [x, y] = pos(clock.value);
-    return { borderColor: off.value > 0 ? '#FFB020' : 'rgba(122,231,255,0.5)', transform: [{ translateX: x - R * 1.6 }, { translateY: y - R * 1.6 }, { scale: off.value > 0 ? 1.15 : 1 }] };
+    return { borderColor: off.value > 0 ? '#FFB020' : 'rgba(122,231,255,0.5)', transform: [{ translateX: x - REACH }, { translateY: y - REACH }, { scale: off.value > 0 ? 1.15 : 1 }] };
   });
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: R * 3.2, height: R * 3.2, borderRadius: R * 1.6, borderWidth: 5, borderStyle: 'dashed' }, st]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: REACH * 2, height: REACH * 2, borderRadius: REACH, borderWidth: 5, borderStyle: 'dashed' }, st]} />;
 }
 
 function DotTrail({ api }: GameProps) {
   const rerender = useRerender();
   const clock = useClock();
-  const speed = 230 * api.d.speed;
-  const grace = Math.round(140 + 40 * api.d.factor);
+  const speed = 200 * api.d.speed;
+  const grace = Math.round(140 + 75 * api.d.factor);
   const sim = useSim(() => {
     const pts = randomWaypoints(api.rng, api.target + 2, R + 30, 300, { x: STAGE_W / 2, y: 980 + api.extra * 0.8 }, api.extra);
     const path = buildPath(pts, speed);
@@ -72,7 +74,7 @@ function DotTrail({ api }: GameProps) {
     if (sim.start < 0 || !api.isActive()) return;
     const [x, y] = pathPoint(xs, ys, ts, t - sim.start);
     const f = sim.finger;
-    const on = !!f && Math.hypot(f.x - x, f.y - y) <= R * 1.6;
+    const on = !!f && Math.hypot(f.x - x, f.y - y) <= REACH;
     if (on) {
       if (sim.offSince >= 0) {
         sim.offSince = -1;
@@ -93,22 +95,24 @@ function DotTrail({ api }: GameProps) {
     }
   });
 
+  /** Landing on the dot starts it, and so does sliding onto it. */
+  const begin = (p: Pointer) => {
+    if (Math.hypot(p.x - (xs[0] as number), p.y - (ys[0] as number)) > REACH) return;
+    sim.start = p.t + 400;
+    sim.finger = { ...p };
+    api.sfx('cue', 0.8);
+    api.callout('Follow it!', 'info');
+    rerender();
+  };
+
   usePointer({
     down: (p) => {
-      if (sim.start < 0) {
-        if (Math.hypot(p.x - (xs[0] as number), p.y - (ys[0] as number)) <= R * 1.8) {
-          sim.start = p.t + 250;
-          sim.finger = { ...p };
-          api.sfx('cue', 0.8);
-          api.callout('Follow it!', 'info');
-          rerender();
-        }
-        return;
-      }
-      sim.finger = { ...p };
+      if (sim.start < 0) begin(p);
+      else sim.finger = { ...p };
     },
     move: (p) => {
-      if (sim.finger && sim.finger.id === p.id) sim.finger = { ...p };
+      if (sim.start < 0) begin(p);
+      else if (sim.finger && sim.finger.id === p.id) sim.finger = { ...p };
     },
     up: (p) => {
       if (sim.finger && sim.finger.id === p.id) sim.finger = null;

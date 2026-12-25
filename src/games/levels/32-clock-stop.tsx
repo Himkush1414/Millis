@@ -35,7 +35,7 @@ function Hand({ seg: { t0, a0, w } }: { seg: Seg }) {
 
 function ClockStop({ api }: GameProps) {
   const rerender = useRerender();
-  const tol = Math.round(25 + 30 * api.d.factor);
+  const tol = Math.round(42 + 30 * api.d.factor);
   const sim = useSim(() => {
     const w = ((Math.PI * 2) / (2600 / api.d.speed)) * (api.rng.chance(0.5) ? 1 : -1);
     return { seg: { t0: api.firstEventAt, a0: -Math.PI / 2, w } as Seg, markA: 0, markAt: -1, id: 0 };

@@ -9,6 +9,7 @@ import Animated, { FadeIn, useSharedValue, withTiming } from 'react-native-reani
 import { Appear, ease, exitFade, FadeAway, MOTION } from '@/anim/motion';
 import { useAnimatedStyle } from '@/anim/worklets';
 import { Audio } from '@/audio';
+import { plural } from '@/engine/plural';
 import type { TierInfo } from '@/engine/tiers';
 import { compareRt } from '@/engine/timing';
 import { Halo, Light } from '@/fx/Light';
@@ -66,14 +67,18 @@ export function IntroCard({ level, def, tier, theme, onReady, needsSoundWarning 
   );
 }
 
+/** A count you know, and one that leaves about three seconds to read a rule you have never seen. */
+const COUNT_MS = 450;
+export const FIRST_COUNT_MS = 800;
+
 /** 3-2-1 countdown (after the intro, after pause, and for revives). */
-export function Countdown({ onDone, label, rule }: { onDone: () => void; label?: string; rule?: string }) {
+export function Countdown({ onDone, label, rule, learn, stepMs = COUNT_MS }: { onDone: () => void; label?: string; rule?: string; /** Shows how your fingers play it. */ learn?: GameDef; stepMs?: number }) {
   const [n, setN] = useState(3);
   useEffect(() => {
     Audio.play('countdown_tick');
-    const t1 = setTimeout(() => { setN(2); Audio.play('countdown_tick'); }, 450);
-    const t2 = setTimeout(() => { setN(1); Audio.play('countdown_tick'); }, 900);
-    const t3 = setTimeout(() => { Audio.play('countdown_go'); onDone(); }, 1350);
+    const t1 = setTimeout(() => { setN(2); Audio.play('countdown_tick'); }, stepMs);
+    const t2 = setTimeout(() => { setN(1); Audio.play('countdown_tick'); }, stepMs * 2);
+    const t3 = setTimeout(() => { Audio.play('countdown_go'); onDone(); }, stepMs * 3);
     return () => [t1, t2, t3].forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -88,7 +93,8 @@ export function Countdown({ onDone, label, rule }: { onDone: () => void; label?:
       {label ? (
         <View style={styles.countLabel}>
           <AppText variant="title" align="center">{label}</AppText>
-          {rule ? <AppText variant="body" align="center" style={{ fontFamily: fonts.bodySemi }}>{rule}</AppText> : null}
+          {rule ? <AppText variant="title" align="center" style={{ fontFamily: fonts.bodyBold, fontSize: 20 }}>{rule}</AppText> : null}
+          {learn ? <View style={{ alignItems: 'center', marginTop: 8 }}><InputChips def={learn} /></View> : null}
         </View>
       ) : null}
     </Zoom>
@@ -116,6 +122,29 @@ export function VerbPop({ verb }: { verb: string }) {
           <AppText style={{ fontFamily: fonts.displaySemi, fontSize: verb.length > 9 ? 26 : 34, lineHeight: 44 }} align="center">{verb}</AppText>
         </Animated.View>
       ) : null}
+    </Zoom>
+  );
+}
+
+/** A forgiven mistake: what went wrong, the rule again, and what is left. Then the game goes on by itself. */
+export function SlipNote({ reason, rule, left, ms }: { reason: string; rule: string; left: number; ms: number }) {
+  const [on, setOn] = useState(true);
+  const seen = useSharedValue(0);
+  useEffect(() => {
+    seen.value = withTiming(1, { duration: MOTION.quickMs });
+    const out = setTimeout(() => { seen.value = withTiming(0, { duration: MOTION.exitMs }); }, ms);
+    const gone = setTimeout(() => setOn(false), ms + MOTION.exitMs);
+    return () => [out, gone].forEach(clearTimeout);
+  }, [seen, ms]);
+  const fade = useAnimatedStyle(() => ({ opacity: seen.value }));
+  if (!on) return null;
+  return (
+    <Zoom pointerEvents="none" style={styles.center}>
+      <Animated.View accessibilityLiveRegion="polite" style={[styles.countLabel, styles.slip, fade]}>
+        <AppText variant="title" align="center">{reason}</AppText>
+        <AppText variant="body" align="center" style={{ fontFamily: fonts.bodySemi }}>{rule}</AppText>
+        <AppText variant="small" align="center" color={palette.gold} style={{ fontFamily: fonts.bodyBold }}>{left > 0 ? `Keep going. ${plural(left, 'second chance')} left` : 'Keep going. The next miss counts'}</AppText>
+      </Animated.View>
     </Zoom>
   );
 }
@@ -151,13 +180,15 @@ export function ClearBanner({ level, theme, avgMs, bestMs, showComparison }: { l
 
 /** Long enough to read a title and one rule. */
 const NEXT_FLASH_MS = 1600;
+/** The first time there is a rule to learn, and the fingers want to know what to do. */
+const FIRST_FLASH_MS = 2800;
 
 /** Beast Mode and above: the next game flashes in almost instantly. */
-export function NextFlash({ level, def, theme, reduceFlashing, onDone }: { level: number; def: GameDef; theme: TierTheme; reduceFlashing: boolean; onDone: () => void }) {
+export function NextFlash({ level, def, theme, reduceFlashing, first, onDone }: { level: number; def: GameDef; theme: TierTheme; reduceFlashing: boolean; first?: boolean; onDone: () => void }) {
   const flash = useSharedValue(reduceFlashing ? 0 : 0.8);
   useEffect(() => {
     flash.value = withTiming(0, { duration: MOTION.flashMs, easing: ease.move });
-    const t = setTimeout(onDone, NEXT_FLASH_MS);
+    const t = setTimeout(onDone, first ? FIRST_FLASH_MS : NEXT_FLASH_MS);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -171,6 +202,7 @@ export function NextFlash({ level, def, theme, reduceFlashing, onDone }: { level
         <AppText sign style={[styles.bigLevel, { fontSize: 64, lineHeight: 72 }]} color={theme.primary}>{level}</AppText>
         <AppText variant="display" align="center" sign>{def.title}</AppText>
         <AppText variant="title" align="center" sign style={{ fontFamily: fonts.bodyBold, fontSize: 20 }}>{def.rule}</AppText>
+        {first ? <InputChips def={def} /> : null}
         <View style={{ alignSelf: 'stretch', marginTop: 18 }}>
           <Stretch level={level} color={theme.primary} />
         </View>
@@ -249,6 +281,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   cardWrap: { width: '100%', maxWidth: 480, paddingHorizontal: 16 },
   count: { width: 112, height: 112, borderRadius: 56, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(16,12,40,0.72)', alignItems: 'center', justifyContent: 'center' },
+  slip: { gap: 4, backgroundColor: 'rgba(16,12,40,0.94)' },
   countLabel: { marginTop: 14, maxWidth: 340, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 16, backgroundColor: 'rgba(16,12,40,0.72)' },
   verb: { paddingHorizontal: 28, paddingVertical: 12, borderRadius: 20, borderWidth: 1, borderColor: EDGE.panel, backgroundColor: 'rgba(16,12,40,0.86)' },
   fill: { left: 0, top: 0, width: '100%', height: '100%' },

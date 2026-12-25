@@ -1,4 +1,4 @@
-import { retryLevelFor, stretchOf } from '@/engine/progress';
+import { checkpointBelow, stretchOf } from '@/engine/progress';
 import { TIERS } from '@/engine/tiers';
 import { offsetOf, rowsOf } from '@/ui/chapters';
 
@@ -9,10 +9,10 @@ describe('the level map', () => {
     expect(rows.flat().filter((l) => l !== null)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
   });
 
-  it('starts a row where a miss takes you back to', () => {
+  it('starts a row at a checkpoint', () => {
     for (const row of rows) for (const level of row) if (level !== null) {
-      const whole = rows.filter((r) => r.some((l) => l !== null && retryLevelFor(l) === retryLevelFor(level))).flat();
-      expect(whole.find((l) => l !== null)).toBe(retryLevelFor(level));
+      const whole = rows.filter((r) => r.some((l) => l !== null && checkpointBelow(l) === checkpointBelow(level))).flat();
+      expect(whole.find((l) => l !== null)).toBe(checkpointBelow(level));
     }
   });
 

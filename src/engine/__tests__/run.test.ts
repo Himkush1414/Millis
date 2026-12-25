@@ -44,6 +44,16 @@ describe('run state machine', () => {
     expect(runReducer(s, { type: 'giveUp' }).phase).toBe('over');
   });
 
+  it('a forgiven mistake keeps the hits and is forgotten on the next level', () => {
+    let s = play(createRun(3, 2));
+    s = runReducer(s, { type: 'success' });
+    s = runReducer(s, { type: 'slip' });
+    expect(s).toMatchObject({ phase: 'playing', progress: 1, slips: 1 });
+    s = runReducer(s, { type: 'success' });
+    expect(runReducer(s, { type: 'slip' }).slips).toBe(1); // too late: the level is over
+    expect(runReducer(s, { type: 'advance', target: 5 }).slips).toBe(0);
+  });
+
   it('advances to the next level with a fresh target', () => {
     let s = play(createRun(7, 1));
     s = runReducer(s, { type: 'success', rt: 200 });

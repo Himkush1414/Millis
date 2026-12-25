@@ -11,7 +11,7 @@ import { Character } from '@/characters/Character';
 import { pickLine } from '@/characters/director';
 import { SpeechBubble } from '@/characters/SpeechBubble';
 import { plural } from '@/engine/plural';
-import { TITLES, unlockedCheckpoints } from '@/engine/progress';
+import { retryLevelFor, TITLES } from '@/engine/progress';
 import { tierFor } from '@/engine/tiers';
 import { gameForLevel } from '@/games/registry';
 import { contentWidth } from '@/stage/layout';
@@ -46,7 +46,7 @@ function Front() {
   const { width, height, insets } = useScreen();
   const progress = useSave((s) => s.progress);
   const bestRt = useSave((s) => s.stats.bestRt);
-  const checkpoint = Math.max(...unlockedCheckpoints(progress.highestReached));
+  const checkpoint = retryLevelFor(progress.highestReached);
   const fresh = progress.highestReached <= 1 && progress.highestCleared === 0;
   const title = progress.titles.includes('one-human-limit') ? TITLES['one-human-limit'].name : progress.titles.includes('millis-legend') ? TITLES['millis-legend'].name : null;
   const [hello] = useState(() => {

@@ -22,15 +22,24 @@ export function unlockedCheckpoints(highestReached: number): number[] {
   return allCheckpoints().filter((c) => c <= Math.max(1, highestReached));
 }
 
-/** Where "Try again" restarts: the highest checkpoint at or below the failed level. */
+/** While you are learning, every level you reach is kept: a miss on level 4 is no reason to see 1 to 3 again. */
+export const LEARNING_LEVELS = 7;
+
+export const checkpointBelow = (level: number) => (level < CHECKPOINT_STEP ? 1 : Math.floor(level / CHECKPOINT_STEP) * CHECKPOINT_STEP);
+
+/** Where "Try again" restarts: the same level in the warm-up, after that the checkpoint at or below it. */
 export function retryLevelFor(failedLevel: number): number {
-  if (failedLevel < CHECKPOINT_STEP) return 1;
-  return Math.floor(failedLevel / CHECKPOINT_STEP) * CHECKPOINT_STEP;
+  return failedLevel <= LEARNING_LEVELS ? Math.max(1, failedLevel) : checkpointBelow(failedLevel);
+}
+
+/** A run may begin here, if the player has been here before. */
+export function canStartAt(level: number, highestReached: number): boolean {
+  return level <= Math.max(1, highestReached) && retryLevelFor(level) === level;
 }
 
 /** The stretch a level belongs to: from the checkpoint a miss takes you back to, to the next one. */
 export function stretchOf(level: number): { from: number; to: number } {
-  const from = retryLevelFor(level);
+  const from = checkpointBelow(level);
   return { from, to: from === 1 ? CHECKPOINT_STEP : from + CHECKPOINT_STEP };
 }
 

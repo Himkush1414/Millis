@@ -102,7 +102,7 @@ function Placed({ b, depth, pushedAt }: { b: Block; depth: number; pushedAt: num
 
 function SandTower({ api }: GameProps) {
   const rerender = useRerender();
-  const tol = Math.round(40 + 30 * api.d.factor);
+  const tol = Math.round(55 + 42 * api.d.factor);
   const v = 0.34 * Math.sqrt(api.d.speed);
   const patience = (PASSES * (HI - LO)) / v;
   const sim = useSim(() => ({

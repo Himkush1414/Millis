@@ -101,7 +101,7 @@ export default function Shop() {
       {/* Facts only. Nobody from the cast stands here: a friend should not ask you for money. */}
       <View style={{ gap: 4, paddingHorizontal: 4, paddingBottom: 2 }}>
         <AppText variant="title" sign style={{ fontSize: 20 }}>What a key does</AppText>
-        <AppText variant="body" sign>After a miss, a key lets you carry on from that hit instead of the last checkpoint. One key per run. You never need one to finish the game.</AppText>
+        <AppText variant="body" sign>After a miss, a key lets you carry on from that hit instead of starting again. One key per run. You never need one to finish the game.</AppText>
       </View>
 
       {note ? (

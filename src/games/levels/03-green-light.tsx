@@ -8,7 +8,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { usePointer, useRerender, useSim, useTicker } from '../kit/context';
 import { defineGame } from '../kit/define';
 import { ApproachRing, Glyph, Sprite, StageText } from '../kit/primitives';
-import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
+import { EXPIRY_GRACE_MS, STAGE_W, TOO_SOON_MS, type GameProps } from '../kit/types';
 
 const ACCENT = '#3DFFA0';
 const STOP_C = '#FF5D73';
@@ -70,6 +70,7 @@ function GreenLight({ api }: GameProps) {
       const s = sim.sig;
       if (!s) return;
       if (s.kind === 'stop') {
+        if (p.t - s.t0 < TOO_SOON_MS) return; // nobody can have seen it yet
         api.fail('Tapped on STOP', { x: CX, y: CY });
         return;
       }

@@ -1,6 +1,6 @@
 import {
   addKeys, allCheckpoints, clearLabel, clearLevel, initialProgress, isCheckpoint, reachLevel,
-  registerFail, retryLevelFor, unlockedCheckpoints, WELCOME_KEYS,
+  canStartAt, registerFail, retryLevelFor, stretchOf, unlockedCheckpoints, WELCOME_KEYS,
 } from '../progress';
 
 describe('checkpoints', () => {
@@ -17,13 +17,25 @@ describe('checkpoints', () => {
     expect(unlockedCheckpoints(12)).toEqual([1, 5, 10]);
   });
 
-  it('retry goes to the highest checkpoint at or below the failed level', () => {
-    expect(retryLevelFor(1)).toBe(1);
-    expect(retryLevelFor(4)).toBe(1);
-    expect(retryLevelFor(5)).toBe(5);
+  it('in the warm-up you try the same level again; after it, retry goes to the checkpoint below', () => {
+    for (const l of [1, 2, 3, 4, 5, 6, 7]) expect(retryLevelFor(l)).toBe(l);
+    expect(retryLevelFor(8)).toBe(5);
     expect(retryLevelFor(13)).toBe(10);
     expect(retryLevelFor(30)).toBe(30);
     expect(retryLevelFor(49)).toBe(45);
+  });
+
+  it('a run starts only where the player has been: any warm-up level, or a checkpoint', () => {
+    expect(canStartAt(4, 4)).toBe(true);
+    expect(canStartAt(4, 3)).toBe(false);
+    expect(canStartAt(8, 50)).toBe(false);
+    expect(canStartAt(10, 12)).toBe(true);
+    expect(canStartAt(1, 0)).toBe(true);
+  });
+
+  it('the stretches on the map still run from checkpoint to checkpoint', () => {
+    expect(stretchOf(4)).toEqual({ from: 1, to: 5 });
+    expect(stretchOf(7)).toEqual({ from: 5, to: 10 });
   });
 });
 

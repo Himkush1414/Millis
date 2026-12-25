@@ -19,14 +19,15 @@ run tsc node node_modules/typescript/bin/tsc --noEmit --incremental --tsBuildInf
 lint() { node node_modules/eslint/bin/eslint.js "$1" --max-warnings 0 --cache --cache-strategy content --cache-location "$CACHE/eslint-$1"; }
 run lint lint src & b=$!
 run lint-scripts lint scripts & g=$!
-# The two long suites (human-speed players, random play) are cut into four files each, by level.
+# The three long suites (human-speed players, random play, crowds of people) are cut into four files each, by level.
 # Every part runs in its own process; unit-3 and unit-4 take whatever the others leave, so no test is missed.
-JEST="node node_modules/jest/bin/jest.js --maxWorkers=1 --cacheDirectory $CACHE/jest"
+# Capped: left alone, each one grows past a gigabyte before it cleans up, and other projects need memory too.
+JEST="node --max-old-space-size=900 node_modules/jest/bin/jest.js --maxWorkers=1 --cacheDirectory $CACHE/jest"
 run unit-1 $JEST src/games/__tests__/registry & c=$!
-run unit-4 $JEST src/games --testPathIgnorePatterns 'bots-' 'strict-captures-' 'registry' & w=$!
+run unit-4 $JEST src/games --testPathIgnorePatterns 'bots-' 'strict-captures-' 'people-' 'registry' & w=$!
 run unit-2 $JEST 'src/(engine|store|stage|anim)/' & u=$!
 run unit-3 $JEST --testPathIgnorePatterns 'src/(games|engine|store|stage|anim)/' & v=$!
-q=(); for i in 1 2 3 4; do run "games-$i" $JEST "(bots|strict-captures)-$i" & q+=($!); done
+q=(); for i in 1 2 3 4; do for kind in bots strict-captures people; do run "$kind-$i" $JEST "$kind-$i" & q+=($!); done; done
 run audio node scripts/check-audio.mjs & h=$!
 run release node scripts/check-release.mjs & r=$!
 wait_all $a $b $g $c $u $v $w $h $r "${q[@]}"

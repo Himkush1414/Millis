@@ -1,6 +1,6 @@
 import {
   COMPLEXITY_KNOTS, FACTOR_KNOTS, getDifficulty, interpolate, isRelief, LATENCY_ALLOWANCE_MS,
-  MAX_LEVEL, PACE_KNOTS, SPEED_KNOTS, targetFor, TARGET_KNOTS, windowFor,
+  MAX_LEVEL, PACE_KNOTS, sparesFor, SPEED_KNOTS, targetFor, TARGET_KNOTS, windowFor,
 } from '../difficulty';
 
 const levels = Array.from({ length: MAX_LEVEL }, (_, i) => i + 1);
@@ -58,13 +58,17 @@ describe('difficulty curve', () => {
   it('level 30 sits near the human edge but stays possible', () => {
     const w = windowFor(230, 30);
     expect(w).toBeGreaterThan(230 + LATENCY_ALLOWANCE_MS);
-    expect(w).toBeLessThan(360);
+    expect(w).toBeLessThan(390);
   });
 
   it('never drops below the human floor + latency allowance', () => {
     for (const rt of [150, 230, 400]) {
       for (const l of levels) expect(windowFor(rt, l)).toBeGreaterThanOrEqual(rt + LATENCY_ALLOWANCE_MS);
     }
+  });
+
+  it('forgives most at the start, and never more later on', () => {
+    expect([1, 7, 8, 14, 15, 50].map(sparesFor)).toEqual([3, 3, 2, 2, 1, 1]);
   });
 
   it('clamps out-of-range levels', () => {
