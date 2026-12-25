@@ -223,9 +223,21 @@ export const BOTS: Record<string, Play> = {
     });
     b.hold(to, 1200);
   },
-  'arrow-clash': (b) => {
-    const r = b.sim.tr;
-    if (r) b.at(r.id, r.t0 + HUMAN.choose, () => b.tap(r.dir === 'L' ? 225 : 675, 640));
+  'clean-cut': (b) => {
+    // One finger: a stroke takes four frames, so the next one starts after it.
+    const { fly, floor } = b.sim;
+    for (const p of b.sim.pieces) {
+      if (p.bad || p.gone) continue;
+      const y = (t: number) => floor - p.rise * 4 * ((t - p.t0) / fly) * (1 - (t - p.t0) / fly);
+      const when = Math.max(p.t0 + HUMAN.choose, (b.sim.lastCut ?? 0) + HUMAN.next);
+      if (b.t < when || y(b.t) > floor - 200) continue;
+      b.at(p.id, 0, () => {
+        b.sim.lastCut = b.t;
+        // Aim where it will be when the finger gets there.
+        b.swipe({ x: p.x + p.vx * (b.t - p.t0) - 95, y: y(b.t + 32) }, 190, 0);
+      });
+      return;
+    }
   },
   'pattern-flash': (b) => {
     const r = b.sim.r;
@@ -279,11 +291,9 @@ export const BOTS: Record<string, Play> = {
     if (s && (s.word === 'NOW') !== s.flipped) b.at(s.id, s.t0 + 260 - 120 * getDifficulty(b.level).complexity + HUMAN.decide, () => b.tap(450, 660));
   },
   'bounce-keeper': (b) => {
-    const l = b.sim.l;
-    const v = 130 / windowFor(150, b.level);
-    const g = (v * v) / 1040;
-    const dt = b.t - l.t0;
-    if (dt > 0 && l.vy + g * dt > 0 && l.y0 + l.vy * dt + 0.5 * g * dt * dt >= 1045) b.at(l.t0, 0, () => b.tap(MID.x, 1060));
+    const { l, g } = b.sim;
+    const fall = b.t - l.t0 - l.up;
+    if (fall > 0 && l.apex + 0.5 * g * fall * fall >= 1030) b.at(l.t0, 0, () => b.tap(MID.x, 1050));
   },
   'tunnel-weave': (b) => {
     const s = b.sim;
@@ -328,9 +338,10 @@ export const BOTS: Record<string, Play> = {
       });
     }
   },
-  'reflex-duel': (b) => {
-    const d = b.sim.d;
-    if (d) b.at(d.id, d.drawAt + HUMAN.decide, () => b.tap(450, 560));
+  'photo-finish': (b) => {
+    // Speed has to be seen before it can be judged: longer than a plain choice.
+    const r = b.sim.r;
+    if (r && r.picked === null) b.at(r.id, r.t0 + HUMAN.choose + 130, () => b.tap([170, 450, 730][r.first]!, 800));
   },
   'pitch-sort': (b) => {
     const n = b.sim.tone;

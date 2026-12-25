@@ -9,8 +9,8 @@ import { Mover, Orb, StageText } from '../kit/primitives';
 import { EXPIRY_GRACE_MS, STAGE_W, type GameProps } from '../kit/types';
 
 const ACCENT = '#C6FF5E';
-const BAND_TOP = 1000;
-const BAND_BOT = 1130;
+const BAND_TOP = 950;
+const BAND_BOT = 1150;
 const BAND_MID = (BAND_TOP + BAND_BOT) / 2;
 const R = 52;
 
@@ -19,15 +19,26 @@ interface Launch {
   x0: number;
   y0: number;
   vx: number;
-  vy: number; // px/ms, negative = up
+  /** The top of its flight, and how long it takes to get there. */
+  apex: number;
+  up: number;
 }
+
+/** It leaves the bat faster than it falls: the pull upward is three times as strong, so nobody waits for it. */
+const SNAP = 3;
+/** Height at `dt` ms after the hit. The same sum draws it, judges it and drives the test player. */
+const heightAt = (y0: number, apex: number, up: number, g: number, dt: number) => {
+  'worklet';
+  if (dt < up) return apex + (y0 - apex) * (1 - dt / up) * (1 - dt / up);
+  return apex + 0.5 * g * (dt - up) * (dt - up);
+};
 
 function BounceKeeper({ api }: GameProps) {
   const rerender = useRerender();
   const bandMs = api.window(150);
   const vBand = (BAND_BOT - BAND_TOP) / bandMs;
   const g = (vBand * vBand) / (2 * 520);
-  const sim = useSim(() => ({ l: { t0: api.firstEventAt, x0: STAGE_W / 2, y0: BAND_TOP - 520, vx: 0, vy: 0 } as Launch, wasIn: false }));
+  const sim = useSim(() => ({ l: { t0: api.firstEventAt, x0: STAGE_W / 2, y0: BAND_TOP - 520, vx: 0, apex: BAND_TOP - 520, up: 0 } as Launch, wasIn: false, g }));
 
   const at = (l: Launch, t: number) => {
     const dt = Math.max(0, t - l.t0);
@@ -39,7 +50,7 @@ function BounceKeeper({ api }: GameProps) {
     let u = (x - lo) % (2 * span);
     if (u < 0) u += 2 * span;
     x = lo + (u > span ? 2 * span - u : u);
-    return { x, y: l.y0 + l.vy * dt + 0.5 * g * dt * dt };
+    return { x, y: heightAt(l.y0, l.apex, l.up, g, dt) };
   };
 
   useTicker((t) => {
@@ -56,7 +67,7 @@ function BounceKeeper({ api }: GameProps) {
   usePointer({
     down: (p) => {
       const pos = at(sim.l, p.t);
-      const falling = sim.l.vy + g * (p.t - sim.l.t0) > 0;
+      const falling = p.t - sim.l.t0 > sim.l.up;
       if (pos.y < BAND_TOP) {
         if (!falling || pos.y < BAND_TOP - 260) return; // tapping while it's high up is harmless
         api.fail('Too early. Wait for the band', { x: pos.x, y: pos.y });
@@ -67,16 +78,16 @@ function BounceKeeper({ api }: GameProps) {
         return;
       }
       // knock it back up to a random apex
-      const apex = api.rng.range(380, 580);
-      const vy = -Math.sqrt(2 * g * (pos.y - apex));
+      const apex = api.rng.range(440, 660);
+      const up = Math.sqrt((2 * (pos.y - apex)) / (g * SNAP));
       const vx = api.rng.range(-0.25, 0.25) * (0.5 + api.d.complexity);
-      sim.l = { t0: p.t, x0: pos.x, y0: pos.y, vx, vy };
+      sim.l = { t0: p.t, x0: pos.x, y0: pos.y, vx, apex, up };
       api.success(undefined, { x: pos.x, y: pos.y });
       rerender();
     },
   });
 
-  const { t0, x0, y0, vx, vy } = sim.l;
+  const { t0, x0, y0, vx, apex, up } = sim.l;
   const lo = 90 + R;
   const span = STAGE_W - 90 - R - lo;
   const pos = (t: number): [number, number] => {
@@ -84,7 +95,7 @@ function BounceKeeper({ api }: GameProps) {
     const dt = Math.max(0, t - t0);
     let u = (x0 + vx * dt - lo) % (2 * span);
     if (u < 0) u += 2 * span;
-    return [lo + (u > span ? 2 * span - u : u), y0 + vy * dt + 0.5 * g * dt * dt];
+    return [lo + (u > span ? 2 * span - u : u), heightAt(y0, apex, up, g, dt)];
   };
 
   return (
@@ -108,7 +119,7 @@ export default defineGame({
   category: 'timing',
   inputs: ['tap'],
   rtBase: 260,
-  targetScale: 0.7,
+  targetScale: 0.75,
   accent: ACCENT,
   tall: { area: [900, 330, 1250] },
   burst: 'leaf',

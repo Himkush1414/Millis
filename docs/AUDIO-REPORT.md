@@ -8,8 +8,8 @@ Loudness is ITU-R BS.1770 (LUFS), peaks are true peaks between the samples (dBTP
 | Group | Files | MB | Loudness, LUFS | On a phone speaker, dB | True peak, dBTP | Heard for, s | Sharpness, dB |
 |---|---|---|---|---|---|---|---|
 | Music | 6 | 2.0 | -23.0 to -16.1 |  | -5.9 to -2.6 |  | -21.5 to -13.0 |
-| Cues | 45 | 0.9 | -22.3 to -14.7 | -15.0 to -12.0 | -5.9 to -4.1 | 0.1 to 0.5 | -28.8 to -6.2 |
-| Hits | 50 | 1.1 | -20.5 to -11.7 | -13.3 to -9.0 | -4.4 to -3.8 | 0.2 to 0.5 | -26.0 to -7.1 |
+| Cues | 45 | 0.9 | -22.3 to -14.7 | -15.0 to -12.0 | -5.9 to -4.1 | 0.1 to 0.5 | -28.8 to -7.6 |
+| Hits | 50 | 1.1 | -20.5 to -11.7 | -13.3 to -9.0 | -4.4 to -3.8 | 0.2 to 0.5 | -26.0 to -7.9 |
 | Sounds of one rule | 17 | 0.4 | -20.6 to -14.6 | -15.8 to -12.0 | -4.5 to -3.9 | 0.1 to 1.1 | -28.5 to -7.6 |
 | Misses | 5 | 0.1 | -15.0 to -13.3 | -13.2 to -11.0 | -3.1 to -3.1 | 0.4 to 0.5 | -29.8 to -20.9 |
 | Streak scale | 8 | 0.1 | -22.6 to -22.0 | -14.0 to -14.0 | -8.0 to -7.9 | 0.2 to 0.3 | -25.5 to -11.1 |
@@ -58,5 +58,5 @@ Sixteen seconds of each game at the default volumes: its music, a cue every 900 
 | warmup | -18.4 | first-spark (-17.6) | pulse-sync (-20.2) | -1.4 | 8.8 to 8.9 |
 | rising | -18.6 | lane-dodge (-17.2) | word-clash (-19.3) | -1.2 | 7.7 to 10.7 |
 | beast | -18.4 | ghost-tracking (-15.9) | number-rush (-20.0) | -0.4 | 10.1 to 10.6 |
-| legendary | -18.0 | pattern-flash (-16.7) | echo-rhythm (-19.3) | -0.5 | 7.4 to 7.4 |
-| beyond | -17.7 | hold-rings (-16.2) | beat-lanes (-19.3) | -0.5 | 5.3 to 7.4 |
+| legendary | -17.9 | pattern-flash (-16.7) | echo-rhythm (-19.3) | -0.5 | 7.4 to 7.4 |
+| beyond | -17.8 | hold-rings (-16.2) | beat-lanes (-19.3) | -0.5 | 5.3 to 7.4 |

@@ -138,6 +138,7 @@ export default defineGame({
   category: 'search',
   inputs: ['tap'],
   rtBase: 820,
+  targetScale: 0.7,
   accent: ACCENT,
   tall: { area: [870, 170, 1260] },
   burst: 'chip',

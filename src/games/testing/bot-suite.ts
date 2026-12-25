@@ -36,6 +36,14 @@ describe(`human-speed players, levels ${from}-${to}`, () => {
     expect(runs.filter((r) => !r.cleared)).toEqual([]);
     // and never by a whisker: every timed hit leaves at least a tenth of the reaction to spare
     for (const r of runs) expect(r.margin ?? 1).toBeGreaterThan(0.1);
+    // Pacing: something to do within five seconds, no long waits, and past level 20 a level that is
+    // neither over at once nor a chore. The finale (50) has six acts and may take longer.
+    for (const r of runs) {
+      expect(r.first).toBeLessThanOrEqual(5);
+      expect(r.wait).toBeLessThanOrEqual(8);
+      if (level > 20) expect(r.seconds).toBeGreaterThanOrEqual(10);
+      expect(r.seconds).toBeLessThanOrEqual(level === 50 ? 60 : 45);
+    }
     // Reanimated's guide: at most 100 animated components on a low-end Android phone
     for (const r of runs) {
       expect(r.animated).toBeGreaterThan(0); // a count of nothing would prove nothing

@@ -364,3 +364,13 @@ beeps, mostly above 880 Hz. And a good hit could play three bright sounds at onc
 - **Milli has a wider neck, broader shoulders and a collar close under the chin.** The head was too big for the body.
 - **The loud face opens its mouth.** Surge shouted with closed lips. Hair locks begin in a point, not in a blunt step.
 - Icons, splash picture and banner are drawn from the same art, so they were drawn again. The app config is untouched.
+
+## 38. Two new games, and a pace for all fifty (round 3)
+
+- **Arrow Clash (27) became Clean Cut.** Arrow Clash was Zenith's Trial with less in it, three levels earlier. In Clean Cut you draw a line through crystals in the air, and they part along your own stroke. No other level asks for that. A tap cuts nothing, a resting finger cuts nothing, and a spiked one has to be hit squarely to count against you.
+- **Reflex Duel (47) became Photo Finish.** Reflex Duel was Lights Out again with a cartoon in front. Photo Finish asks who will arrive first. Two times in three the winner starts from behind, so the leader is not the answer.
+- Both have new ids, so old best times are not shown for a game that no longer exists.
+- **Lights Out, Bounce Keeper, Echo Rhythm and Code Burst wait less.** Bounce Keeper's ball climbs quickly and falls slowly, with a taller band. The time you have in the band is the same as before.
+- **Lengths moved toward each other.** Ten games changed their number of hits. Played by the bots, levels past 20 now take between 10 and 42 seconds (7 to 57 before), and the finale 52.
+- **The bots guard the pace.** The suite fails if a first hit takes more than 5 seconds, if any wait is longer than 8, or if a level past 20 is shorter than 10 or longer than 45. These are bot times. A person who misses, looks around or reads takes longer.
+- Lights Out had borrowed its abort sound from Reflex Duel. It has its own name now.

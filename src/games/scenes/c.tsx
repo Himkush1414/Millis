@@ -1,6 +1,6 @@
 /** Worlds for levels 35–50. */
 import { Circle, G, Path, Rect } from 'react-native-svg';
-import { B, box, disc, Glow, Hills, L, Mist, noise, Peaks, R, Rings, Specks, Stripes, Sun, T, Tiles } from './draw';
+import { B, box, disc, Glow, Hills, L, Mist, noise, Peaks, R, Rings, Specks, Stripes, T, Tiles } from './draw';
 import type { Scene } from './types';
 
 const Balloon = ({ x, y, s, c, d }: { x: number; y: number; s: number; c: string; d: string }) => (
@@ -166,16 +166,17 @@ export const scenesC: Record<string, Scene> = {
       </>
     ),
   },
-  // High noon turning to sunset.
-  'reflex-duel': {
-    sky: ['#C2452E', '#F0913E'],
+  // A mountain lake on the evening of the race, seen from above the start.
+  'photo-finish': {
+    sky: ['#27467E', '#2C5E8C'],
     Art: () => (
       <>
-        <Sun x={450} y={520} r={250} fill="#FFC766" />
-        <Path d={`M${L} 900H-420l40-170h180l40 170h160l30-90h120l30 90H700l50-240h220l50 240h200l40-130h240l40 130H${R}V${B}H${L}Z`} fill="#A83A34" />
-        <Rect x={L} y={990} width={R - L} height={B} fill="#8A2C30" />
-        <Path d="M60 1230V830M60 1060H-30V930M60 990h84V880M880 1300V960M880 1160h-80v-110M880 1100h74V990" stroke="#5A1D2C" strokeWidth={52} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <Hills y={1240} amp={20} fill="#6E2230" shift={2} />
+        <Glow x={450} y={-40} rx={1500} ry={300} fill="#FFD3A0" opacity={0.6} />
+        <Peaks y={96} h={170} step={380} fill="#2B4A78" shift={6} />
+        <Rect x={L} y={96} width={R - L} height={B} fill="#1F5278" />
+        <Glow x={450} y={150} rx={900} ry={90} fill="#FFD9AE" opacity={0.35} />
+        <Path d={Array.from({ length: 26 }, (_, i) => `M${(L + noise(i, 5) * (R - L)).toFixed(0)} ${(200 + noise(i, 8) * 1500).toFixed(0)}q36-10 72 0t72 0`).join('')} stroke="#5E93B4" strokeOpacity={0.45} strokeWidth={5} strokeLinecap="round" fill="none" />
+        <Glow x={450} y={1300} rx={1500} ry={420} fill="#0E2B4E" opacity={0.75} />
       </>
     ),
   },

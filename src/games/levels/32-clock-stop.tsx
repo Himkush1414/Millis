@@ -117,6 +117,7 @@ export default defineGame({
   category: 'timing',
   inputs: ['tap'],
   rtBase: 260,
+  targetScale: 1.3,
   accent: ACCENT,
   tall: { area: [700, 370, 1200] },
   burst: 'shard',

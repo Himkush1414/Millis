@@ -130,6 +130,7 @@ export default defineGame({
   category: 'rhythm',
   inputs: ['tap', 'multi-touch'],
   rtBase: 260,
+  targetScale: 1.3,
   accent: '#7CF7FF',
   tall: { spread: 0.85 },
   burst: 'dot',

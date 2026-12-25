@@ -17,6 +17,7 @@ const AMBER = '#FFB020';
 const N = 5;
 const CY = 620;
 const GAP = 160;
+const ABORT_MS = 900;
 const LX = (i: number) => STAGE_W / 2 + (i - (N - 1) / 2) * GAP;
 
 interface Seq {
@@ -35,7 +36,7 @@ function Light({ i, seq, soft }: { i: number; seq: Seq; soft: boolean }) {
     const t = clock.value;
     const lit = t >= on && t < outAt;
     let blink = 0;
-    if (abort && t >= outAt && t < outAt + 900) blink = soft ? 0.6 : Math.floor((t - outAt) / 150) % 2 === 0 ? 1 : 0.2;
+    if (abort && t >= outAt && t < outAt + 800) blink = soft ? 0.6 : Math.floor((t - outAt) / 150) % 2 === 0 ? 1 : 0.2;
     return { opacity: lit ? 1 : blink, backgroundColor: blink > 0 ? AMBER : ACCENT };
   });
   return (
@@ -50,13 +51,13 @@ function LightsOut({ api }: GameProps) {
   const rerender = useRerender();
   const sim = useSim(() => ({ seq: null as Seq | null, nextAt: api.firstEventAt, id: 0, starts: 0, lastAbort: false, lit: 0, outCue: false }));
   const abortRate = 0.12 + 0.25 * api.d.complexity;
-  const step = 520 * api.d.pace + 200;
+  const step = 260 * api.d.pace + 190;
 
   useTicker((t) => {
     const s = sim.seq;
     if (!s && t >= sim.nextAt && api.isActive()) {
       const onTimes = Array.from({ length: N }, (_, i) => t + i * step);
-      const hold = api.rng.range(300, 1900);
+      const hold = api.rng.range(250, 1300);
       const abort = sim.starts > 0 && !sim.lastAbort && api.rng.chance(abortRate);
       sim.seq = { id: ++sim.id, onTimes, outAt: (onTimes[N - 1] as number) + step * 0.6 + hold, abort, win: api.window() };
       sim.lastAbort = abort;
@@ -75,11 +76,11 @@ function LightsOut({ api }: GameProps) {
       if (t >= s.outAt && !sim.outCue) {
         sim.outCue = true;
         if (!api.reduceFlashing) requestFlash();
-        api.play('g_reflex-duel_feint', 0.5);
+        api.play('g_lights-out_abort', 0.5);
       }
-      if (t >= s.outAt + 1100) {
+      if (t >= s.outAt + ABORT_MS) {
         sim.seq = null;
-        sim.nextAt = t + 400;
+        sim.nextAt = t + 200;
         api.callout('Restart', 'info');
         rerender();
       }
@@ -110,7 +111,7 @@ function LightsOut({ api }: GameProps) {
       }
       sim.seq = null;
       sim.starts++;
-      sim.nextAt = p.t + api.gap(1100) + 300;
+      sim.nextAt = p.t + api.gap(600) + 150;
       api.success(p.t - s.outAt, { x: STAGE_W / 2, y: CY });
       rerender();
     },
@@ -131,7 +132,7 @@ function LightsOut({ api }: GameProps) {
 
 function AbortSign({ at }: { at: number }) {
   const clock = useClock();
-  const st = useAnimatedStyle(() => ({ opacity: clock.value >= at && clock.value < at + 1100 ? 1 : 0 }));
+  const st = useAnimatedStyle(() => ({ opacity: clock.value >= at && clock.value < at + ABORT_MS ? 1 : 0 }));
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: CY - 300, width: STAGE_W, height: 120 }, st]}>
       <StageText x={STAGE_W / 2} y={0} width={STAGE_W} size={72} color={AMBER}>! ABORT !</StageText>
@@ -149,10 +150,10 @@ export default defineGame({
   category: 'fake-out',
   inputs: ['tap'],
   rtBase: 230,
-  targetScale: 0.65,
+  targetScale: 0.6,
   accent: ACCENT,
   tall: { area: [890, 480, 900] },
   burst: 'chip',
-  extraSounds: ['g_lights-out_light', 'g_reflex-duel_feint'],
+  extraSounds: ['g_lights-out_light', 'g_lights-out_abort'],
   Component: LightsOut,
 });

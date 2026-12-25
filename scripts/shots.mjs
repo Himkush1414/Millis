@@ -10,7 +10,7 @@
  *
  * jobs.json is a list of { name, size, path, save?, steps? }. `save` is merged into the saved
  * progress. Steps run in order: { wait: ms } | { tap: "button label" } | { js: "code" } |
- * { shot: "suffix" } | { audit: true }. Without a shot step, one picture is taken at the end.
+ * { swipe: [x0, y0, x1, y1] } | { shot: "suffix" } | { audit: true }. Without a shot step, one picture is taken at the end.
  *
  * An audit measures the screen as drawn: every button at least 44 px each way and named, no text
  * under 12 px, and with Reduce motion on, nothing that moves. scripts/a11y-jobs.json audits every
@@ -152,6 +152,14 @@ async function run(job) {
       const at = await js(`(() => { const r = ${find}.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
       await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
       await sleep(40);
+      await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    if (step.swipe) {
+      // Shares of the screen: from x, y to x, y, in eight moves.
+      const [x0, y0, x1, y1] = step.swipe.map((v, i) => v * (i % 2 ? height : width));
+      const at = (k) => [{ x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k }];
+      await s('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let i = 1; i <= 8; i++) await s('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 8) });
       await s('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
     if (step.js) await js(step.js);
