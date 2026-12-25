@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="640"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#BDD3FF"/></linearGradient><linearGradient id="word" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="138"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#BDD3FF"/></linearGradient><radialGradient id="blue" cx=".5" cy=".42" r=".78"><stop offset="0" stop-color="#3C86FF"/><stop offset=".5" stop-color="#2440D6"/><stop offset="1" stop-color="#15155F"/></radialGradient></defs>
+<linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B72F2"/><stop offset="1" stop-color="#2338B8"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB4FF"/><stop offset="1" stop-color="#3E57D6"/></linearGradient>
+<rect x="6" y="6" width="1012" height="1012" rx="225.28" fill="url(#card)" stroke="url(#edge)" stroke-width="12"/><g transform="translate(192 192) scale(1)"><path d="M58 555V95L158.4 327.7A176 176 0 0 0 481.6 327.7L582 95V555" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="116" stroke="url(#mark)"/><circle cx="320" cy="258" r="84" fill="#FFD84A"/></g>
+</svg>

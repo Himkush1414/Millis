@@ -429,3 +429,10 @@ and the accessibility check now covers How to play, the tip and a second chance.
   back with a separate decoder to be sure of the address.
 - **No release was made.** The link and the code work once the owner publishes one; the text is in
   `docs/RELEASE-NOTES-v1.0.0.md`.
+
+## 45. The top of the README (after the final round)
+
+- **The mark on a tile, like an app icon,** instead of a wide dark banner that looked like a box on a white page. Clear
+  outside the corners, a fine edge of its own, calm gradient. Checked with GitHub's own renderer and styles, light and dark.
+- **The name is plain text,** so it follows the reader's theme. It is a small heading on purpose: GitHub draws a line under
+  large ones, which would cut the name off from the tagline.
